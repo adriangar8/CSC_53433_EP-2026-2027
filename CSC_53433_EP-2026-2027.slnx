@@ -11,7 +11,7 @@
   <Project Path="EvoSim.Tests.PlayMode.csproj" />
   <Project Path="Student.Editor.csproj" />
   <Project Path="EvoSim.Neuro.Editor.csproj" />
-  <Project Path="Student.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="Student.csproj" />
   <Project Path="Student.Tests.csproj" />
 </Solution>
