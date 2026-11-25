@@ -38,9 +38,16 @@ public class CustomTerrain : MonoBehaviour {
     [SerializeField] Camera cam;
 
     // Initialization
+
+    void Awake()
+    {
+        terrain = GetComponent<Terrain>();
+
+        if (terrain == null)
+            Debug.LogError("CustomTerrain: Terrain component not found!", this);
+    }
+
     void Start () {
-        if (!terrain)
-            terrain = Terrain.activeTerrain;
         terrain_collider = terrain.GetComponent<Collider>();
         terrain_data = terrain.terrainData;
         terrain_size = terrain_data.size;
@@ -118,9 +125,8 @@ public class CustomTerrain : MonoBehaviour {
 
         TreePrototype proto = new TreePrototype();
         proto.bendFactor = 0.0f;
-        proto.prefab = object_prefab;
-        List<TreePrototype> protos = new List<TreePrototype>(terrain_data.treePrototypes);
-        protos.Add(proto);
+        proto.prefab = go;
+        List<TreePrototype> protos = new List<TreePrototype>(terrain_data.treePrototypes){proto};
         terrain_data.treePrototypes = protos.ToArray();
         return protos.Count - 1;
     }
