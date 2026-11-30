@@ -74,7 +74,7 @@ fi
 safe "$MUTATOR_MODEL" || die "MUTATOR_MODEL has odd characters"
 
 SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=6)   # probes: never prompt, fail fast
-SSH_OPTS_I=(-o ConnectTimeout=10)                 # interactive: tunnel, start, setup
+SSH_OPTS_I=(-o ConnectTimeout=10 -o ControlMaster=no -o ControlPath=none)   # interactive: tunnel, start, setup; never a shared (ControlMaster) connection, so Ctrl+C really frees the ports
 
 host_of() { case $1 in *.*) printf '%s' "$1" ;; *) printf '%s.%s' "$1" "$DOMAIN" ;; esac; }
 
@@ -182,7 +182,7 @@ free_ports() {
         for pid in $(port_pids "$port" | sort -u); do
             cmd=$(ps -o command= -p "$pid" 2> /dev/null || true)
             case $cmd in
-                ssh\ * | */ssh\ *)
+                ssh\ * | */ssh\ * | ssh:\ *)
                     if ask "port $port is held by an old ssh tunnel (pid $pid: ${cmd:0:70}); kill it?"; then
                         kill "$pid" 2> /dev/null || true
                         sleep 1
@@ -486,7 +486,7 @@ cmd_disconnect() {
         for pid in $(port_pids "$p" | sort -u); do
             cmd=$(ps -o command= -p "$pid" 2> /dev/null || true)
             case $cmd in
-                ssh\ * | */ssh\ *) kill "$pid" 2> /dev/null || true; ok "ssh tunnel pid $pid stopped"; n=$((n + 1)) ;;
+                ssh\ * | */ssh\ * | ssh:\ *) kill "$pid" 2> /dev/null || true; ok "ssh tunnel pid $pid stopped"; n=$((n + 1)) ;;
                 *) warn "port $p is held by pid $pid (${cmd:0:60}), not an ssh tunnel: left alone" ;;
             esac
         done
