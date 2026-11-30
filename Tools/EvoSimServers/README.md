@@ -23,6 +23,7 @@ set up your own on a free machine. Leave the terminal it opens running while Uni
 | `./evosim-connect.sh disconnect` | Closes a background tunnel (kills only ssh processes holding 8000 / 11434) |
 | `./evosim-connect.sh status` | Local ports, who holds them, health of every registry entry |
 | `./evosim-connect.sh start` / `stop` / `setup` | Run `evosim-servers.sh` on your machine (`MY_MACHINE`), copying it there if missing or changed |
+| `./evosim-connect.sh scan` | Free GPU memory on every room machine (salles 30-36), in parallel, ~10 s (`gpu-scan.sh`) |
 
 macOS and Linux: `evosim-connect.sh` (needs only ssh, scp, curl, lsof or ss; works with macOS's bash 3.2).
 Windows: `evosim-connect.ps1` does `connect` and `status`; to set up or start your own servers use the commands of
@@ -88,7 +89,9 @@ Known good: vendee (RTX 4000 Ada, 20 GB), albatros / hibou / verdier (RTX A5000,
 Also candidates: france (RTX A4000, 16 GB, 124 GB RAM) and vanda (RTX 2000 Ada, 16 GB, 61 GB RAM). Their 16 GB cards are
 just above FP8's 15 GB minimum, so they only work when almost nothing else uses the GPU (checked once, not run yet).
 Any machine on the DSI list may have a GPU: add it to `CANDIDATE_MACHINES` after checking with `nvidia-smi`.
-**One JEV per GPU**: vLLM takes 90 % of it; if someone already runs JEV on a machine, use another (`nvidia-smi` shows the memory in use).
+**One JEV per GPU**: vLLM takes 90 % of it, so the GPU must be almost idle. Other students' jobs often fill the room GPUs at night.
+`./evosim-connect.sh` checks this: if the GPU of your install is taken, it scans every room machine (`gpu-scan.sh`) and
+offers a second install on an idle one; `MY_MACHINE` then points to it and the old machine stays in `CANDIDATE_MACHINES`.
 **Always reuse the same machine**: everything goes to `/Data/<login>/evosim`, local to that machine (the script remembers it in `MY_MACHINE`).
 
 **Setup, once** (~30 min, ~55 GB downloaded; no root, no Docker):
@@ -134,7 +137,7 @@ your servers. Tell the others before long runs: the servers are shared.
 | `bind: Address already in use` on 8000 / 11434 | An old tunnel or a local Ollama holds the port. The script offers to kill an old ssh tunnel (it never kills without asking). Manually: macOS `lsof -i :8000 -i :11434`; Linux `ss -ltnp \| grep -E ':(8000\|11434) '`; then `kill -9 <pid>`. Windows: `netstat -ano \| findstr ":8000 :11434"` then `taskkill /PID <pid> /F`. A local Ollama: quit it (macOS/Windows: the app; Linux: `sudo systemctl stop ollama`) |
 | curl prints nothing or hangs | The tunnel is down or paused (rerun `./evosim-connect.sh`), or the servers stopped (`./evosim-connect.sh status`; `start` your own, or ask the owner) |
 | `cannot ssh` | No key (see "Once per laptop"), no network: from home use the campus network or the school VPN |
-| `start` says JEV stopped and shows its log | Send that log. `out of memory`: another JEV or job uses the GPU: pick another machine |
+| `start` says JEV stopped and shows its log | `Free memory on device ... is less than desired GPU memory utilization`: someone else's job uses the GPU (`nvidia-smi` on the machine). Run `./evosim-connect.sh stop`, then `./evosim-connect.sh`: it finds an idle machine. Other errors: send the log |
 | Servers vanished overnight / after a weekday | The DSI stops long jobs (below). `start` again; nothing is downloaded twice |
 | `/Data` wiped | Run `setup` again |
 
@@ -147,5 +150,5 @@ your servers. Tell the others before long runs: the servers are shared.
 
 ## Files
 
-`evosim-connect.sh` / `.ps1` (laptop), `evosim-servers.sh` (the course's reference install, runs on the machine; copied unchanged),
+`evosim-connect.sh` / `.ps1` (laptop), `gpu-scan.sh` (laptop, used by `connect` and `scan`), `evosim-servers.sh` (the course's reference install, runs on the machine; copied unchanged),
 `servers.example.env` (documented settings), `servers.local.env` (yours, git-ignored).

@@ -7,6 +7,7 @@
 #   ./evosim-connect.sh disconnect  close a background tunnel (kills only the ssh processes holding 8000 / 11434)
 #   ./evosim-connect.sh status      local ports, active tunnel, health of every registry entry
 #   ./evosim-connect.sh start       forward to evosim-servers.sh on MY_MACHINE (also: stop, setup)
+#   ./evosim-connect.sh scan        free GPU memory on every room machine (gpu-scan.sh)
 #   --dry-run                       print what would be run (ssh, curl, lsof) and run nothing
 #
 # Settings: servers.local.env (copy servers.example.env). Guide: README.md.
@@ -102,17 +103,20 @@ echo "OK $jev $oll"
 EOF
 }
 
-# prints: INFO own=<0|1> free=<free GPU MiB, -1 if no GPU>
+# prints: INFO own=<0|1> free=<free GPU MiB, -1 if no GPU> total=<GPU MiB, 0 if no GPU>
 remote_info() {
     cat << 'EOF'
 own=0
 [ -x "/Data/$(id -un)/evosim/venv/bin/vllm" ] && own=1
-free=-1
+free=-1; total=0
 if command -v nvidia-smi > /dev/null 2>&1; then
     line=$(nvidia-smi --query-gpu=memory.total,memory.used --format=csv,noheader,nounits 2>/dev/null | head -n 1)
-    [ -n "$line" ] && free=$(echo "$line" | awk -F, '{print int($1 - $2)}')
+    if [ -n "$line" ]; then
+        free=$(echo "$line" | awk -F, '{print int($1 - $2)}')
+        total=$(echo "$line" | awk -F, '{print int($1)}')
+    fi
 fi
-echo "INFO own=$own free=$free"
+echo "INFO own=$own free=$free total=$total"
 EOF
 }
 
@@ -151,9 +155,11 @@ ask() {
 
 # entries: "MACHINE:X" (X = owner login) or "MACHINE:JEV:OLLAMA"; yours first
 entries() {
-    if [ -n "$MY_MACHINE" ]; then printf '%s:%s\n' "$MY_MACHINE" "$X_LOGIN"; fi
-    local e
-    for e in $REGISTRY; do printf '%s\n' "$e"; done
+    {
+        if [ -n "$MY_MACHINE" ]; then printf '%s:%s\n' "$MY_MACHINE" "$X_LOGIN"; fi
+        local e
+        for e in $REGISTRY; do printf '%s\n' "$e"; done
+    } | awk '!seen[$0]++'
 }
 
 # ---- local ports --------------------------------------------------------------------------------------------
@@ -262,11 +268,15 @@ open_tunnel() {
 
 # ---- your own machine ---------------------------------------------------------------------------------------
 
-OWN_AT=""; BEST_AT=""; BEST_FREE=-1
+OWN_AT=""; OWN_BUSY=""; BEST_AT=""; BEST_FREE=-1
 
-# scan_machines: sets OWN_AT (first machine with your install) and BEST_AT / BEST_FREE (most free GPU memory)
+# JEV (vLLM) asks for 90 % of the GPU at start-up: a GPU is usable only if that much is free. args: FREE TOTAL
+gpu_usable() { [ "$2" -gt 0 ] && [ $(($1 * 10)) -ge $(($2 * 9)) ]; }
+
+# scan_machines: sets OWN_AT (a machine with your install and a free GPU), OWN_BUSY (your installs whose GPU is
+# taken by someone else) and BEST_AT / BEST_FREE (the machine with the most free GPU memory, usable for JEV)
 scan_machines() {
-    local m info own free seen=" "
+    local m info own free total seen=" "
     for m in $MY_MACHINE $CANDIDATE_MACHINES; do
         case $seen in *" $m "*) continue ;; esac
         seen="$seen$m "
@@ -276,26 +286,49 @@ scan_machines() {
             continue
         fi
         own=${info#*own=}; own=${own%% *}
-        free=${info##*free=}
-        case $free in '' | *[!0-9-]*) continue ;; esac
+        free=${info#*free=}; free=${free%% *}
+        total=${info##*total=}
+        case "$free$total" in '' | *[!0-9-]*) continue ;; esac
         if [ "$own" = 1 ]; then
-            OWN_AT=$m
-            ok "$m: your install is here (/Data/$X_LOGIN/evosim)"
-            return 0
+            if gpu_usable "$free" "$total"; then
+                OWN_AT=$m
+                ok "$m: your install is here (/Data/$X_LOGIN/evosim), GPU free ($free of $total MiB)"
+                return 0
+            fi
+            OWN_BUSY="$OWN_BUSY $m"
+            warn "$m: your install is here but someone else uses the GPU ($free of $total MiB free; JEV needs 90 %)"
+            continue
         fi
-        if [ "$free" -gt 0 ]; then
-            ok "$m: GPU with $free MiB free"
+        if gpu_usable "$free" "$total"; then
+            ok "$m: GPU free ($free of $total MiB)"
+            if [ "$free" -gt "$BEST_FREE" ]; then BEST_FREE=$free; BEST_AT=$m; fi
+        elif [ "$free" -gt 0 ]; then
+            warn "$m: GPU in use ($free of $total MiB free)"
         else
             warn "$m: no usable GPU"
         fi
-        if [ "$free" -gt "$BEST_FREE" ]; then BEST_FREE=$free; BEST_AT=$m; fi
     done
+}
+
+# scan_rooms: when no candidate is free, look at every room machine (gpu-scan.sh) for an idle GPU
+scan_rooms() {
+    local m
+    say "== no free GPU among the candidates; scanning every room machine (~10 s)"
+    if m=$(bash "$HERE/gpu-scan.sh" --best) && [ -n "$m" ]; then
+        ok "$m: idle GPU"
+        BEST_AT=$m; BEST_FREE=1
+        return 0
+    fi
+    return 1
 }
 
 save_my_machine() {
     MY_MACHINE=$1
-    { grep -v '^MY_MACHINE=' "$CFG" || true; printf 'MY_MACHINE="%s"\n' "$1"; } > "$CFG.tmp" && mv "$CFG.tmp" "$CFG"
-    ok "MY_MACHINE=$1 saved in $CFG: always reuse this machine (/Data is local to it)"
+    case " $CANDIDATE_MACHINES " in *" $1 "*) ;; *) CANDIDATE_MACHINES="$CANDIDATE_MACHINES $1" ;; esac
+    { grep -v -e '^MY_MACHINE=' -e '^CANDIDATE_MACHINES=' "$CFG" || true
+      printf 'CANDIDATE_MACHINES="%s"\n' "$CANDIDATE_MACHINES"
+      printf 'MY_MACHINE="%s"\n' "$1"; } > "$CFG.tmp" && mv "$CFG.tmp" "$CFG"
+    ok "MY_MACHINE=$1 saved in $CFG (also kept in CANDIDATE_MACHINES, so your other installs stay known)"
 }
 
 ensure_script() {
@@ -344,9 +377,14 @@ own_flow() {
         say "  Start them later with: ./evosim-connect.sh start"
         return 1
     fi
-    [ -n "$BEST_AT" ] && [ "$BEST_FREE" -gt 0 ] || die "no machine with a usable GPU among: $CANDIDATE_MACHINES"
-    warn "no healthy servers and no install of yours: set up your own on $BEST_AT (most free GPU memory, $BEST_FREE MiB)"
-    if [ "$BEST_FREE" -lt 15000 ]; then warn "under 15 GB free: JEV would run in 4-bit, less accurate"; fi
+    if [ -z "$BEST_AT" ]; then
+        scan_rooms || die "no idle GPU on any room machine right now: try later, or use KingdomsNeural (no servers)"
+    fi
+    if [ -n "$OWN_BUSY" ]; then
+        warn "your install on$OWN_BUSY: someone else uses the GPU. A second install on $BEST_AT is needed (/Data is local to each machine)"
+    else
+        warn "no healthy servers and no install of yours: set up your own on $BEST_AT"
+    fi
     if ask "run setup on $BEST_AT now (~30 min, ~55 GB in /Data/$X_LOGIN)?"; then
         save_my_machine "$BEST_AT"
         forward "$BEST_AT" setup
@@ -462,8 +500,8 @@ cmd_machine() {
         [ "$sub" = setup ] || die "MY_MACHINE is not set: run ./evosim-connect.sh (it finds or sets up your machine)"
         scan_machines
         [ -z "$OWN_AT" ] || die "you already have an install on $OWN_AT: set MY_MACHINE=\"$OWN_AT\" in $CFG"
-        [ -n "$BEST_AT" ] && [ "$BEST_FREE" -gt 0 ] || die "no machine with a usable GPU among: $CANDIDATE_MACHINES"
-        ask "run setup on $BEST_AT (most free GPU memory, $BEST_FREE MiB)?" || die "cancelled"
+        [ -n "$BEST_AT" ] || scan_rooms || die "no idle GPU on any room machine right now: try later"
+        ask "run setup on $BEST_AT (idle GPU)?" || die "cancelled"
         save_my_machine "$BEST_AT"
     fi
     forward "$MY_MACHINE" "$sub"
@@ -479,5 +517,6 @@ case $CMD in
     status) cmd_status ;;
     disconnect) cmd_disconnect ;;
     start | stop | setup) cmd_machine "$CMD" ;;
-    *) die "unknown command '$CMD': connect, status, start, stop, setup, disconnect (-b, --dry-run, --help)" ;;
+    scan) bash "$HERE/gpu-scan.sh" ;;
+    *) die "unknown command '$CMD': connect, status, start, stop, setup, disconnect, scan (-b, --dry-run, --help)" ;;
 esac
