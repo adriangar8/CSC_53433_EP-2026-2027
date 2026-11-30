@@ -700,7 +700,7 @@ MonoBehaviour:
   id: red
   displayName: red soldier
   brain: {fileID: 0}
-  initialPopulation: 6
+  initialPopulation: 80
   promptHeader: You decide what a red soldier does next in a medieval war.
   genesIntro: 'This soldier''s instincts (its genes). They define its personality:
     follow them
@@ -1244,7 +1244,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4be7c22785236fb4e906757d6a526865, type: 3}
   m_Name: 
   m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.FloorRule
-  floor: 3
+  floor: 10
 --- !u!114 &412979353
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1257,7 +1257,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55bb6030744b7748b7c75d0307c6e33, type: 3}
   m_Name: 
   m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.CapRule
-  cap: 15
+  cap: 160
   mode: 0
 --- !u!114 &412979354
 MonoBehaviour:
@@ -1345,6 +1345,154 @@ MonoBehaviour:
 
     breeds as soon as it reaches a ready partner, whatever the partner
     is doing.'
+--- !u!1 &456489079
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 456489080}
+  - component: {fileID: 456489082}
+  - component: {fileID: 456489081}
+  m_Layer: 0
+  m_Name: hide
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &456489080
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 456489079}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1826770474}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &456489081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 456489079}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85db3ad813cd33a47bf46cb262cfc3f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.TextGene
+  label: 
+  pool: {fileID: 0}
+  founders:
+  - Retreat to the castle when you are hungry and weak.
+  - Hide in the castle when an enemy is close.
+  - Stay out of the castle and keep fighting.
+  - Shelter in the castle only after a long chase.
+  hasNeutral: 1
+  neutral: No preference.
+  neutralMutates: 1
+  contrastPro: Always retreat to the castle.
+  contrastAnti: Never retreat to the castle.
+  free: 0
+  maxWords: 12
+--- !u!114 &456489082
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 456489079}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9d8c97878380b8e3af0ff8c6cfb04c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Student::CastleHideAction
+  description: 
+  run: 1
+  relevantSense: Castle
+--- !u!1 &478591735
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 478591736}
+  - component: {fileID: 478591738}
+  - component: {fileID: 478591737}
+  m_Layer: 0
+  m_Name: hide
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &478591736
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 478591735}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 676072460}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &478591737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 478591735}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85db3ad813cd33a47bf46cb262cfc3f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.TextGene
+  label: 
+  pool: {fileID: 0}
+  founders:
+  - Retreat to the castle when you are hungry and weak.
+  - Hide in the castle when an enemy is close.
+  - Stay out of the castle and keep fighting.
+  - Shelter in the castle only after a long chase.
+  hasNeutral: 1
+  neutral: No preference.
+  neutralMutates: 1
+  contrastPro: Always retreat to the castle.
+  contrastAnti: Never retreat to the castle.
+  free: 0
+  maxWords: 12
+--- !u!114 &478591738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 478591735}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9d8c97878380b8e3af0ff8c6cfb04c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Student::CastleHideAction
+  description: 
+  run: 1
+  relevantSense: Castle
 --- !u!1001 &505933966
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1827,7 +1975,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4be7c22785236fb4e906757d6a526865, type: 3}
   m_Name: 
   m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.FloorRule
-  floor: 3
+  floor: 10
 --- !u!114 &598763164
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1840,7 +1988,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55bb6030744b7748b7c75d0307c6e33, type: 3}
   m_Name: 
   m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.CapRule
-  cap: 15
+  cap: 160
   mode: 0
 --- !u!114 &598763165
 MonoBehaviour:
@@ -2109,6 +2257,7 @@ Transform:
   - {fileID: 1949723126}
   - {fileID: 1410482506}
   - {fileID: 1957644937}
+  - {fileID: 726645176}
   m_Father: {fileID: 634888646}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &634888645
@@ -2199,7 +2348,7 @@ MonoBehaviour:
   id: blue
   displayName: blue soldier
   brain: {fileID: 0}
-  initialPopulation: 6
+  initialPopulation: 80
   promptHeader: You decide what a blue soldier does next in a medieval war.
   genesIntro: 'This soldier''s instincts (its genes). They define its personality:
     follow them
@@ -2432,8 +2581,56 @@ Transform:
   - {fileID: 505933967}
   - {fileID: 617633867}
   - {fileID: 1078856759}
+  - {fileID: 478591736}
   m_Father: {fileID: 634888646}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &726645175
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 726645176}
+  - component: {fileID: 726645177}
+  m_Layer: 0
+  m_Name: Castle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &726645176
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 726645175}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 624977964}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &726645177
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 726645175}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98d13df1f490313799093a344e9a46a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Student::CastleSense
+  label: 
+  closeDistance: 5
+  nearDistance: 20
 --- !u!1 &780395281
 GameObject:
   m_ObjectHideFlags: 0
@@ -2715,6 +2912,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1621529640}
   - {fileID: 1038690409}
   - {fileID: 1325709714}
   - {fileID: 223960849}
@@ -2786,6 +2984,7 @@ GameObject:
   - component: {fileID: 1018909493}
   - component: {fileID: 1018909492}
   - component: {fileID: 1018909491}
+  - component: {fileID: 1018909496}
   m_Layer: 0
   m_Name: Run views
   m_TagString: Untagged
@@ -2874,6 +3073,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1018909496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1018909490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 626b48d441d741c6f8568c1cb3d9086d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Student::KingdomBoardView
+  world: {fileID: 0}
+  lowerColor: {r: 0.75, g: 0.15, b: 0.12, a: 1}
+  upperColor: {r: 0.15, g: 0.25, b: 0.75, a: 1}
+  fenceColor: {r: 0.45, g: 0.3, b: 0.15, a: 1}
+  borderColor: {r: 0.95, g: 0.9, b: 0.7, a: 1}
+  lowerSoil: {r: 0.66, g: 0.56, b: 0.4, a: 1}
+  upperSoil: {r: 0.58, g: 0.56, b: 0.45, a: 1}
+  castleFloor: {r: 0.1, g: 0.32, b: 0.12, a: 1}
+  gardenPlot: {r: 0.55, g: 0.95, b: 0.3, a: 1}
+  wallHeight: 1.2
+  wallThickness: 0.3
+  fenceHeight: 0.25
+  borderWidth: 1.2
 --- !u!1 &1038690408
 GameObject:
   m_ObjectHideFlags: 0
@@ -2883,8 +3107,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1038690409}
-  - component: {fileID: 1038690411}
   - component: {fileID: 1038690410}
+  - component: {fileID: 1038690411}
   m_Layer: 0
   m_Name: Grass
   m_TagString: Untagged
@@ -2933,15 +3157,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 1038690408}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 013c15bce21aef64098de06f087355b3, type: 3}
+  m_Script: {fileID: 11500000, guid: 836dd16786ee0e771a4b373ffbf90cc7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.FoodGrid
-  cellSize: 1
+  m_EditorClassIdentifier: Student::KingdomGardens
+  cellSize: 2
   initialFraction: 0.1
   regrowP: 0.0015
   noFoodInCover: 1
   nearWaterBonus: 2
   nearWaterRadius: 3
+  initialFill: 0.5
+  gardenRegrowP: 0.06
 --- !u!1 &1040671847
 GameObject:
   m_ObjectHideFlags: 0
@@ -3271,6 +3497,53 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ad11e30a94e384418e9f538796b9c59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.BreedPhase
+--- !u!1 &1239342825
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1239342826}
+  - component: {fileID: 1239342827}
+  m_Layer: 0
+  m_Name: Castle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1239342826
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1239342825}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2116563810}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1239342827
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1239342825}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98d13df1f490313799093a344e9a46a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Student::CastleSense
+  label: 
+  closeDistance: 5
+  nearDistance: 20
 --- !u!1 &1294464798
 GameObject:
   m_ObjectHideFlags: 0
@@ -3392,7 +3665,7 @@ GameObject:
   - component: {fileID: 1325709714}
   - component: {fileID: 1325709715}
   m_Layer: 0
-  m_Name: Thickets
+  m_Name: Castles
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3422,9 +3695,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1325709713}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c2b70a1dc74fa2d46b5c9f004e58973a, type: 3}
+  m_Script: {fileID: 11500000, guid: b443ddeb9520ee176b3fe83f931c5312, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.CoverLayer
+  m_EditorClassIdentifier: Student::KingdomCastles
   hidingSpecies: []
   fraction: 0.2
   octaves:
@@ -3578,6 +3851,73 @@ MonoBehaviour:
   wanderTurnP: 0.25
   promptRule: Soldiers run {Locomotion.runSpeed} meters per step when they hunt and
     walk {Locomotion.walkSpeed} meter otherwise.
+--- !u!1 &1621529639
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1621529640}
+  - component: {fileID: 1621529641}
+  m_Layer: 0
+  m_Name: Kingdom board
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1621529640
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1621529639}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 992320252}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1621529641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1621529639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474ccddb1fbfe665dbc841902ff20261, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Student::KingdomBoard
+  layoutSeed: 1
+  lowerKingdom: red
+  upperKingdom: blue
+  borderAmplitude: 0.24
+  borderOctaves: 6
+  borderRoughness: 0.65
+  borderBends: 2
+  castlesPerKingdom: 5
+  capitalSize: 14
+  castleSize: 6
+  frontWeight: 40
+  castleBorderGap: 16
+  edgeMargin: 9
+  lloydIterations: 40
+  gardensPerKingdom: 32
+  gardenSize: 3
+  gardenTile: 2
+  ringInner: 13
+  ringOuter: 32
+  gardenBorderGap: 4
+  gardenSpacing: 12
+  spawnAtHome: 1
+  spawnMinDepth: 0.2
 --- !u!1001 &1634350618
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4057,6 +4397,7 @@ Transform:
   - {fileID: 1052729089}
   - {fileID: 532508666}
   - {fileID: 567230679}
+  - {fileID: 456489080}
   m_Father: {fileID: 243128933}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1863075973
@@ -4508,8 +4849,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d3886c54b27cf140a62c0c56e8d4b4f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.FlatGround
-  width: 48
-  depth: 48
+  width: 192
+  depth: 192
 --- !u!1 &2094615796
 GameObject:
   m_ObjectHideFlags: 0
@@ -4658,6 +4999,7 @@ Transform:
   - {fileID: 526063807}
   - {fileID: 1798714486}
   - {fileID: 56779029}
+  - {fileID: 1239342826}
   m_Father: {fileID: 243128933}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
