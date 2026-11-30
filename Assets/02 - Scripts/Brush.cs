@@ -13,22 +13,46 @@ abstract public class Brush : MonoBehaviour {
         }
     }
 
-    void Start() {
-        terrain = GetComponent<CustomTerrain>();
+    void Awake()
+    {
+        Initialize();
     }
 
+    private void Initialize()
+    {
+        if (terrain == null)
+        {
+            terrain = GetComponent<CustomTerrain>();
+        }
+
+        if (terrain == null)
+        {
+            Debug.LogError("Brush: CustomTerrain component not found!", this);
+        }
+    }
+
+    public void activate()
+    {
+        Initialize();
+
+        if (terrain == null)
+            return;
+
+        Brush active_brush = terrain.getBrush();
+
+        if (active_brush)
+            active_brush.deactivate();
+
+        terrain.setBrush(this);
+        active = true;
+    }
+  
     public void deactivate() {
         if (active)
             terrain.setBrush(null);
         active = false;
     }
-    public void activate() {
-        Brush active_brush = terrain.getBrush();
-        if (active_brush)
-            active_brush.deactivate();
-        terrain.setBrush(this);
-        active = true;
-    }
+
     public void toggle() {
         if (isActive())
             deactivate();
