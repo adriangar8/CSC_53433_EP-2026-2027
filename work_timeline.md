@@ -274,7 +274,7 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
-### 2026-12-01: Training T3b: how often does an army take off on the board? (IN PROGRESS)
+### 2026-12-01: Training T3b: how often does an army take off on the board? (stage A done)
 
 - Builds on: T3 (below): K05, `make_board_scenario.py`, `board_demography.py` (its run finder and override check are reused).
 - What I added: 5 variants `r3_*` in K05, all built from `r2_low` (L: armies 40/10/80, maturity 20, mateEnergy 30, kill 0.25,
@@ -287,10 +287,16 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
   >= 1 meal and the starvation share, for generation 0 and generation >= 11 (learning indicator). `--max-t N` cuts rows and events
   at t = N so runs of different length are comparable. Why a rate: T3 found only 2 takeoffs in 42 army-runs, so "2 of 3 seeds" is too
   strict for a rare event.
-- Results and evidence: so far seed 1 of the 7 configs at 8000 ticks (failures 0, overrides applied, `r2_low` seed 1 twice with the
-  same events_sha 052c3e02abc4c19e); `r3_vlow` blue takes off at tick 4300 and took 202 s. The T3 takeoff rule finds exactly the
-  2 known takeoffs in the T3 folders and none in the other 40 army-runs. Stage A (seeds 2 to 5 at 5000 ticks) running; numbers follow.
-- Status: in progress. Seeds 6 to 10 not run.
+- Results and evidence (stage A: 7 configs x seeds 1 to 5, 35 runs, failures 0, overrides applied; seed 1 was run at 8000 ticks,
+  seeds 2 to 5 at 5000, all read with `--max-t 5000`; timings in Logs/EvoSim/t3b_timings.json, not committed). Takeoffs within 5000
+  ticks, runs with any army taking off: r2_low 1/5, r2_meal50_low_dense 3/5, r3_low_f20 1/5, r3_low_dense 1/5, r3_vlow 2/5,
+  r3_low_easy 0/5, r3_low_en100 2/5. With n = 5 every 95 % Wilson interval is wide (about 0.04 to 0.62 for 1/5), so no config can be
+  told apart from another yet. Caveats: a takeoff at tick 100 (r2_meal50_low_dense s4 blue and s5 red, r3_low_en100 s5 red) only means
+  the starting population never dropped below 1.5 x floor; r3_low_en100 s1 red "takes off" at the very last row (tick 5000).
+  `r2_low` seed 1 twice at 8000 ticks: same events_sha 052c3e02abc4c19e. Takeoff runs are the slow ones (r2_meal50_low_dense s5,
+  both armies at the cap: 450 s; s4: about 294 s, both over or at the 300 s limit, MCP call timed out but Unity finished).
+  The T3 takeoff rule finds exactly the 2 known takeoffs in the T3 folders and none in the other 40 army-runs.
+- Status: stage A done, seeds 6 to 10 not run (waiting for a decision). No winner picked.
 - AI assistance: Claude Code wrote the scripts, ran the study and wrote this entry.
 
 ### 2026-12-01: Training T3: round 2 of the board demography screening
