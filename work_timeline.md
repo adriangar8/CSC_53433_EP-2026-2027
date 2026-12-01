@@ -274,11 +274,83 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
-To be written by Karl, with the template above. His commits on master, to start from (git log --author=zeen):
-team docs (Docs/Kingdoms: README, DESIGN, CONVENTIONS, CHECKLIST, UNITY-MCP), the model-server guide and connect scripts
-(Tools/EvoSimServers), Unity MCP setup, new seed per run (RandomSeedPerRun), the Kingdoms scenarios K01 to K04 and
-KingdomsBatch, the neural Kingdoms scene builder, the common-garden experiment and its analysis
-(Docs/Kingdoms/EVOLUTION.md, Tools/Evolution).
+### 2026-12-01: Housekeeping: tag, checklist, design, timeline
+
+- Builds on: the teachers' grading grid of 2026-12-01 and Adrián's board entries.
+- What I added: tag `evo-48m` on f6ba04b (the 48 m evidence, before the board); CHECKLIST.md rewritten to the new grid;
+  DESIGN.md World section matched to the board code; this section.
+- Files and commits: Docs/Kingdoms/CHECKLIST.md, DESIGN.md, work_timeline.md (branch docs/refresh-dec1).
+- Status: done; the tag is local, not pushed.
+- AI assistance: Claude (chat for planning and review, Claude Code for implementation).
+
+### 2026-11-26: Evolution on the 48 m world (neural genomes, scenarios, common garden)
+
+- Builds on: EvoSim's neural species, its scenario system and Adrián's Kingdoms scene. The original scene (6 soldiers,
+  JEV brain) had too few births and took 6 to 60 minutes per 5000-tick run, so it could not show evolution.
+- What I added: scenarios K01 to K04, the batch runner, builders for a neural and a garden scene, a genome gene for
+  the garden experiment, and the analysis scripts.
+  - K01 (demography variants, random brain) and K02 (JEV showcase, 4 variants × 3 seeds).
+  - K03 `KingdomsNeural`: both armies get NeuralBrain, the weights are the genome; 30 000 ticks in about 25 s, no servers.
+  - K04 common garden: three groups of 20 networks per army (evolved, founder, drifted) released into a fresh world and
+    compared by death rate.
+- How it works: the evolved group is the living soldiers (generation ≥ 1) of the better army of a K03 run; the drifted
+  group is founder networks given as many random mutations as the evolved ones carry (mutation without selection).
+  Death-rate ratios with 95 % confidence intervals are pooled over 3 seeds and both armies (Tools/Evolution/garden.py).
+- Files and commits (87c5339 … f6ba04b): Assets/Student/Scenarios/K01 to K04 (.asset), Assets/Student/Editor/KingdomsBatch.cs,
+  KingdomsNeuralScene.cs, KingdomsGardenScene.cs, Assets/Student/Garden/GardenNeuralGenomeGene.cs, Assets/Student/Scenes/
+  KingdomsNeural.unity, KingdomsGarden.unity, Tools/Evolution/ (demography.py, neural_trends.py, make_garden_scenario.py,
+  garden.py, jev_alleles.py, run_night.sh, requirements.txt), Docs/Kingdoms/EVOLUTION.md (how to rerun). Tag `evo-48m`.
+- Results and evidence (EVOLUTION.md, 10 source runs): evolved/founder death-rate ratio 0.63 (95 % CI 0.56–0.71),
+  below 1 in 7 of 10 source runs; drifted/founder 0.94 (0.84–1.05). Sources without mutation: evolved 0.76 (0.68–0.85).
+  Neural runs replay exactly (same events hash on two launches of cap20 seed 1).
+- Limits: on the 48 m world one army wins the shared grass; the other lives on floor immigrants. JEV changes are mostly
+  drift. Not yet rerun on the 192 m board.
+- Status: done on 48 m; rerun on the board pending.
+- Grading item: "Agents learning new behaviors with genetic algorithms".
+- AI assistance: Claude (chat for planning and review, Claude Code for implementation).
+
+### 2026-11-25: Unity MCP
+
+- Builds on: nothing (the MCP for Unity package, v10.3.0).
+- What I added: the package in the project, team defaults, and a guide for the group.
+- How it works: McpTeamDefaults (editor script, runs on load) sets the EditorPrefs for auto-register off and telemetry off
+  when they are not set yet, before the package's own startup rewrite of client configs; the guide covers the team setup
+  and the rule that shared scenes are never edited or saved through the MCP.
+- Files and commits (f2fdff2 … c0f7eea): Packages/manifest.json and packages-lock.json (MCP for Unity v10.3.0), Assets/Student/Editor/McpTeamDefaults.cs,
+  Docs/Kingdoms/UNITY-MCP.md.
+- Status: done; verified on macOS only.
+- Grading item: infrastructure.
+- AI assistance: Claude (chat for planning and review, Claude Code for implementation).
+
+### 2026-11-25: Team docs
+
+- Builds on: nothing.
+- What I added: Docs/Kingdoms (README, DESIGN, CONVENTIONS, CHECKLIST; UNITY-MCP.md came with the MCP entry) so that everyone and every AI assistant works
+  with the same rules and grading tracker (d7ad439).
+- Status: done; CHECKLIST and DESIGN updated 2026-12-01.
+- Grading item: infrastructure.
+- AI assistance: Claude (chat for planning and review, Claude Code for implementation).
+
+### 2026-11-24: Model servers guide and connect scripts
+
+- Builds on: the course's Docker setup and Adrián's evosim-servers.sh (see his entry "EvoSim model servers on the
+  Polytechnique machines"; he wrote the install and start script, I integrated it).
+- What I added: a guide and laptop-side scripts to reach the servers (ssh tunnel to localhost:8000 and :11434),
+  background tunnel (-b) and disconnect, a candidate list of machines (france and vanda added), a reminder after setup.
+  Later changes for busy GPUs and gpu-scan.sh are Adrián's (entry 2026-11-30).
+- Files and commits (237ccf6 … 96f7c8f): Tools/EvoSimServers/ (README.md, evosim-connect.sh, evosim-servers.sh).
+- Status: done.
+- Grading item: infrastructure.
+- AI assistance: Claude (chat for planning and review, Claude Code for implementation).
+
+### 2026-11-18: New seed for each run
+
+- Builds on: EvoSim's run seed and run folders.
+- What I added: RandomSeedPerRun, so each run in Kingdoms gets a new seed and its folder is named after it
+  (573beb3). Also gave Kingdoms its own scene GUID (the .meta) and restored Lab1_Small (204f8f0).
+- Files and commits: Assets/Student/RandomSeedPerRun.cs; Assets/EvoSim/Scenes/Kingdoms.unity.meta.
+- Status: done.
+- AI assistance: Claude (chat for planning and review, Claude Code for implementation).
 
 ---
 
