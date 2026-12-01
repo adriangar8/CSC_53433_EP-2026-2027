@@ -1,0 +1,53 @@
+"""Writes Assets/Student/Scenarios/K05_BoardNeural.asset: the board demography screening grid (task T1).
+
+Usage: python3 Tools/Evolution/make_board_scenario.py
+Same scene and neural brains as K03 (Assets/Student/Scenes/KingdomsNeural.unity, mutation on), 5000 ticks, seeds 1-3.
+Every variant lists all eight values on BOTH armies, so it never depends on the scene's defaults; variant "a" (b00)
+is the reference and the others change one or two values of an earlier variant.
+"""
+
+import struct
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SCENARIO = ROOT / "Assets/Student/Scenarios"
+
+PATHS = {"pop": "Species/initialPopulation", "floor": "FloorRule/floor", "cap": "CapRule/cap", "maturity": "MatingRule/maturity",
+         "mateEnergy": "MatingRule/mateEnergy", "kill": "Diet/killChance", "baseCost": "Stats/Metabolism/baseCost",
+         "start": "Stats/Energy/start"}
+GRASS = "Environment/Grass/Edible/energy"          # scene-level, not per army
+A = dict(pop=40, floor=10, cap=80, maturity=50, mateEnergy=50, kill=0.25, baseCost=0.7, start=60)
+
+# (name, parent or None, changes, grass meal energy or None)
+VARIANTS = [
+    ("b00", None, {}, None),
+    ("m20", "b00", dict(maturity=20), None),
+    ("m20e30", "m20", dict(mateEnergy=30), None),
+    ("m20e30_met", "m20e30", dict(baseCost=0.35), None),
+    ("m20e30_en100", "m20e30", dict(start=100), None),
+    ("m20e30_met_pop160", "m20e30_met", dict(pop=80, floor=20, cap=160), None),
+    ("m20e30_met_k10", "m20e30_met", dict(kill=0.10), None),
+    ("m20e30_meal", "m20e30", {}, 50),
+]
+
+
+def main():
+    values = {}
+    out = (SCENARIO / "K03_KingdomsNeural.asset").read_text().split("  title:")[0].replace("K03_KingdomsNeural", "K05_BoardNeural")
+    out += "  title: K05 Board neural\n  scene: Assets/Student/Scenes/KingdomsNeural.unity\n  set: []\n  variants:\n"
+    for name, parent, changes, meal in VARIANTS:
+        values[name] = {**(values[parent] if parent else A), **changes}
+        out += f"  - name: {name}\n    brain: \n    tier: T2\n    set:\n"
+        for army in ("red", "blue"):
+            for key, path in PATHS.items():
+                out += f"    - path: {army}/{path}\n      value: {values[name][key]}\n"
+        if meal is not None:
+            out += f"    - path: {GRASS}\n      value: {meal}\n"
+        out += "    remove: []\n"
+    out += "  seeds: " + "".join(struct.pack("<i", n).hex() for n in (1, 2, 3)) + "\n  ticks: 5000\n  brain: \n  expect:\n  - invariants\n  tier: T2\n"
+    (SCENARIO / "K05_BoardNeural.asset").write_text(out)
+    print(f"{len(VARIANTS)} variants written")
+
+
+if __name__ == "__main__":
+    main()

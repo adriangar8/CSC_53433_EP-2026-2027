@@ -274,6 +274,23 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-01: Training T1: screening grid for board demography (K05)
+
+- Builds on: T0 (below), K03 and `KingdomsBatch`, `Tools/Evolution/demography.py` (same idea, written for the old 48 m world).
+- What I added: scenario K05 `BoardNeural` (8 variants, 5000 ticks, seeds 1 to 3, same scene as K03), its generator
+  `Tools/Evolution/make_board_scenario.py`, and `Tools/Evolution/board_demography.py` (stdlib only: per variant, pooled over
+  seeds, births and immigrants after t > 2000, starvation share, kills by army, meals per tick, max generation, share at the floor).
+- How it works: every variant lists all eight values on both armies (initialPopulation, floor, cap, maturity, mateEnergy,
+  killChance, baseCost, energy start); a variant changes one or two values of an earlier one. The script compares each
+  override in run_info.json with the value the World held (settings) and fails on a mismatch or a missing one.
+- Files and commits: Assets/Student/Scenarios/K05_BoardNeural.asset, Tools/Evolution/make_board_scenario.py, board_demography.py
+  (branch train/t1-board-demography). K03 untouched.
+- Results and evidence: 6 of 8 variants run (18 runs, failures 0, all overrides applied); the grid stopped at
+  `m20e30_met_pop160` because seed 2 took 64 s (> 60 s). `m20e30_met_k10` and `m20e30_meal` not run. The tool reproduces T0
+  (immigrants 186/188 and 82/96, 0 births). Rerun of b00 seed 1 gives the same events_sha 3d58c59a44713f58. Table: see the Handoff of T1.
+- Status: partly done (2 variants missing). No winner picked.
+- AI assistance: Claude Code wrote the scripts, ran the grid and wrote this entry.
+
 ### 2026-12-01: Training T0: checks of the neural pipeline (no code changed)
 
 - Builds on: my K03 scenario, KingdomsBatch and KingdomsNeuralScene (entry of 2026-11-26), Unity MCP (Docs/Kingdoms/UNITY-MCP.md).

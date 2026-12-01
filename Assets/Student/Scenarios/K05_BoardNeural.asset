@@ -1,0 +1,322 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a848ffdcb441a8448c1b33aeb415ce1, type: 3}
+  m_Name: K05_BoardNeural
+  m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.ScenarioAsset
+  title: K05 Board neural
+  scene: Assets/Student/Scenes/KingdomsNeural.unity
+  set: []
+  variants:
+  - name: b00
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 40
+    - path: red/FloorRule/floor
+      value: 10
+    - path: red/CapRule/cap
+      value: 80
+    - path: red/MatingRule/maturity
+      value: 50
+    - path: red/MatingRule/mateEnergy
+      value: 50
+    - path: red/Diet/killChance
+      value: 0.25
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.7
+    - path: red/Stats/Energy/start
+      value: 60
+    - path: blue/Species/initialPopulation
+      value: 40
+    - path: blue/FloorRule/floor
+      value: 10
+    - path: blue/CapRule/cap
+      value: 80
+    - path: blue/MatingRule/maturity
+      value: 50
+    - path: blue/MatingRule/mateEnergy
+      value: 50
+    - path: blue/Diet/killChance
+      value: 0.25
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.7
+    - path: blue/Stats/Energy/start
+      value: 60
+    remove: []
+  - name: m20
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 40
+    - path: red/FloorRule/floor
+      value: 10
+    - path: red/CapRule/cap
+      value: 80
+    - path: red/MatingRule/maturity
+      value: 20
+    - path: red/MatingRule/mateEnergy
+      value: 50
+    - path: red/Diet/killChance
+      value: 0.25
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.7
+    - path: red/Stats/Energy/start
+      value: 60
+    - path: blue/Species/initialPopulation
+      value: 40
+    - path: blue/FloorRule/floor
+      value: 10
+    - path: blue/CapRule/cap
+      value: 80
+    - path: blue/MatingRule/maturity
+      value: 20
+    - path: blue/MatingRule/mateEnergy
+      value: 50
+    - path: blue/Diet/killChance
+      value: 0.25
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.7
+    - path: blue/Stats/Energy/start
+      value: 60
+    remove: []
+  - name: m20e30
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 40
+    - path: red/FloorRule/floor
+      value: 10
+    - path: red/CapRule/cap
+      value: 80
+    - path: red/MatingRule/maturity
+      value: 20
+    - path: red/MatingRule/mateEnergy
+      value: 30
+    - path: red/Diet/killChance
+      value: 0.25
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.7
+    - path: red/Stats/Energy/start
+      value: 60
+    - path: blue/Species/initialPopulation
+      value: 40
+    - path: blue/FloorRule/floor
+      value: 10
+    - path: blue/CapRule/cap
+      value: 80
+    - path: blue/MatingRule/maturity
+      value: 20
+    - path: blue/MatingRule/mateEnergy
+      value: 30
+    - path: blue/Diet/killChance
+      value: 0.25
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.7
+    - path: blue/Stats/Energy/start
+      value: 60
+    remove: []
+  - name: m20e30_met
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 40
+    - path: red/FloorRule/floor
+      value: 10
+    - path: red/CapRule/cap
+      value: 80
+    - path: red/MatingRule/maturity
+      value: 20
+    - path: red/MatingRule/mateEnergy
+      value: 30
+    - path: red/Diet/killChance
+      value: 0.25
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.35
+    - path: red/Stats/Energy/start
+      value: 60
+    - path: blue/Species/initialPopulation
+      value: 40
+    - path: blue/FloorRule/floor
+      value: 10
+    - path: blue/CapRule/cap
+      value: 80
+    - path: blue/MatingRule/maturity
+      value: 20
+    - path: blue/MatingRule/mateEnergy
+      value: 30
+    - path: blue/Diet/killChance
+      value: 0.25
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.35
+    - path: blue/Stats/Energy/start
+      value: 60
+    remove: []
+  - name: m20e30_en100
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 40
+    - path: red/FloorRule/floor
+      value: 10
+    - path: red/CapRule/cap
+      value: 80
+    - path: red/MatingRule/maturity
+      value: 20
+    - path: red/MatingRule/mateEnergy
+      value: 30
+    - path: red/Diet/killChance
+      value: 0.25
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.7
+    - path: red/Stats/Energy/start
+      value: 100
+    - path: blue/Species/initialPopulation
+      value: 40
+    - path: blue/FloorRule/floor
+      value: 10
+    - path: blue/CapRule/cap
+      value: 80
+    - path: blue/MatingRule/maturity
+      value: 20
+    - path: blue/MatingRule/mateEnergy
+      value: 30
+    - path: blue/Diet/killChance
+      value: 0.25
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.7
+    - path: blue/Stats/Energy/start
+      value: 100
+    remove: []
+  - name: m20e30_met_pop160
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 80
+    - path: red/FloorRule/floor
+      value: 20
+    - path: red/CapRule/cap
+      value: 160
+    - path: red/MatingRule/maturity
+      value: 20
+    - path: red/MatingRule/mateEnergy
+      value: 30
+    - path: red/Diet/killChance
+      value: 0.25
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.35
+    - path: red/Stats/Energy/start
+      value: 60
+    - path: blue/Species/initialPopulation
+      value: 80
+    - path: blue/FloorRule/floor
+      value: 20
+    - path: blue/CapRule/cap
+      value: 160
+    - path: blue/MatingRule/maturity
+      value: 20
+    - path: blue/MatingRule/mateEnergy
+      value: 30
+    - path: blue/Diet/killChance
+      value: 0.25
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.35
+    - path: blue/Stats/Energy/start
+      value: 60
+    remove: []
+  - name: m20e30_met_k10
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 40
+    - path: red/FloorRule/floor
+      value: 10
+    - path: red/CapRule/cap
+      value: 80
+    - path: red/MatingRule/maturity
+      value: 20
+    - path: red/MatingRule/mateEnergy
+      value: 30
+    - path: red/Diet/killChance
+      value: 0.1
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.35
+    - path: red/Stats/Energy/start
+      value: 60
+    - path: blue/Species/initialPopulation
+      value: 40
+    - path: blue/FloorRule/floor
+      value: 10
+    - path: blue/CapRule/cap
+      value: 80
+    - path: blue/MatingRule/maturity
+      value: 20
+    - path: blue/MatingRule/mateEnergy
+      value: 30
+    - path: blue/Diet/killChance
+      value: 0.1
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.35
+    - path: blue/Stats/Energy/start
+      value: 60
+    remove: []
+  - name: m20e30_meal
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 40
+    - path: red/FloorRule/floor
+      value: 10
+    - path: red/CapRule/cap
+      value: 80
+    - path: red/MatingRule/maturity
+      value: 20
+    - path: red/MatingRule/mateEnergy
+      value: 30
+    - path: red/Diet/killChance
+      value: 0.25
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.7
+    - path: red/Stats/Energy/start
+      value: 60
+    - path: blue/Species/initialPopulation
+      value: 40
+    - path: blue/FloorRule/floor
+      value: 10
+    - path: blue/CapRule/cap
+      value: 80
+    - path: blue/MatingRule/maturity
+      value: 20
+    - path: blue/MatingRule/mateEnergy
+      value: 30
+    - path: blue/Diet/killChance
+      value: 0.25
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.7
+    - path: blue/Stats/Energy/start
+      value: 60
+    - path: Environment/Grass/Edible/energy
+      value: 50
+    remove: []
+  seeds: 010000000200000003000000
+  ticks: 5000
+  brain: 
+  expect:
+  - invariants
+  tier: T2
