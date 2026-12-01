@@ -1,6 +1,7 @@
 # MARL: one army learns to fight together (MA-POCA)
 
-Status: design, 2026-12-01. Not implemented yet. Builds on the Kingdoms board (`Assets/Student/Kingdoms`).
+Status: 2026-12-01, implemented (MarlBrain, SoldierAgent, KingdomsMARL.unity), runs in the Editor with red acting at random
+when no trainer is connected; not trained yet. How to train: [Tools/MARL/README.md](../../Tools/MARL/README.md).
 
 ## The idea
 
@@ -39,11 +40,11 @@ MA-POCA is centralised training with decentralised execution:
 | Piece | What it does |
 |---|---|
 | ML-Agents package `com.unity.ml-agents` 4.0.0 (Release 23), Python `mlagents` 1.1.0 | the toolkit |
-| `MlAgentsBrain` (new brain on red) | EvoSim's Ask-brains phase steps the Academy by hand (`AutomaticSteppingEnabled = false`), every living red soldier requests a decision, the answer is the index of an EvoSim action |
-| `SoldierAgent` (one Agent proxy per red soldier, pooled) | observations and actions of one soldier; registered in the army's `SimpleMultiAgentGroup` when born, removed when it dies |
+| `MarlBrain` (new brain on red, `Assets/Student/MARL`) | EvoSim's Ask-brains phase steps the Academy by hand (`AutomaticSteppingEnabled = false`), every living red soldier requests a decision, the answer is the index of an EvoSim action |
+| `SoldierAgent` (one Agent per living red soldier, made at its first decision, destroyed at its death) | observations and actions of one soldier; registered in the army's `SimpleMultiAgentGroup` when born, removed when it dies |
 | Observations | the soldier's sense tokens one-hot (Energy, Stamina, Enemy, Other soldier, Food, Carcass, Castle, Age), plus its signed distance to the border and the directions to the nearest castle, enemy and garden |
 | Actions | one discrete branch: eat, hunt, follow, rest, mate, hide (the same actions as the genome soldiers, so the comparison is fair) |
-| Group rewards | +1 per enemy killed, -1 per red soldier killed, ±1 at the end of an episode for winning or losing (the enemy army held at its floor for N ticks, or the tick limit) |
+| Group rewards | +1 per enemy killed by red, -1 per red soldier killed, and every 2000 ticks (one episode) (red − blue) / (red + blue) living soldiers |
 | Small individual rewards | +0.05 per meal (shaping, keep it small) |
 | Training opponent | blue with the neural brain (no servers, about 1000x faster than JEV); evaluate at the end against JEV blue too |
 
@@ -59,6 +60,6 @@ MA-POCA is centralised training with decentralised execution:
 
 1. Board compiled and applied (needs Unity).
 2. Add the ML-Agents package; `MlAgentsBrain`, `SoldierAgent`, the group and the rewards; a scene builder for
-   `KingdomsMARL.unity` (red learns, blue neural).
+   `KingdomsMARL.unity` (red learns, blue neural). Done 2026-12-01.
 3. A short training run on a laptop to check that the reward goes up; then long runs on the room machines.
 4. Evaluation runs: trained red against neural blue and JEV blue, several seeds.

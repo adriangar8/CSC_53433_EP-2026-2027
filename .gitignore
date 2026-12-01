@@ -72,13 +72,15 @@ crashlytics-build.properties
 
 .vscode/
 *.slnx
-<<<<<<< HEAD
 Assets/_Recovery/
-=======
 
 # EvoSim model servers: personal settings
 Tools/EvoSimServers/servers.local.env
 
 # Python
 __pycache__/
->>>>>>> f6ba04b830e4436bb3ce90cf9063319855a2538a
+
+# MARL training and local screenshots
+Tools/MARL/.venv/
+Tools/MARL/results/
+Captures/

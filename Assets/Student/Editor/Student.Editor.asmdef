@@ -1,6 +1,15 @@
 {
     "name": "Student.Editor",
-    "references": ["Student", "EvoSim.Runtime", "EvoSim.Editor", "EvoSim.Neuro"],
-    "includePlatforms": ["Editor"],
+    "references": [
+        "Student",
+        "EvoSim.Runtime",
+        "EvoSim.Editor",
+        "EvoSim.Neuro",
+        "Student.MARL",
+        "Unity.ML-Agents"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
     "autoReferenced": false
 }

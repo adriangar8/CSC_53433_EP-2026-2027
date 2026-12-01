@@ -1,0 +1,5 @@
+{
+    "name": "Student.MARL",
+    "references": ["EvoSim.Runtime", "Student", "Unity.ML-Agents"],
+    "autoReferenced": true
+}
