@@ -42,7 +42,11 @@ VARIANTS = [
     ("r3_vlow", "r2_low", dict(baseCost=0.1, moveCost=0.1), None),
     ("r3_low_easy", "r2_low", dict(maturity=10, mateEnergy=20), None),
     ("r3_low_en100", "r2_low", dict(start=100), None),
+    # round 4 (T3d, takeoff harvest): r2_meal50_low_dense with cap 100; _nomut also sets World/noMutation (as K03's _nomut variants)
+    ("r4_d100_c100", "r2_meal50_low_dense", dict(cap=100), 50),
+    ("r4_d100_c100_nomut", "r2_meal50_low_dense", dict(cap=100), 50),
 ]
+NOMUT = {"r4_d100_c100_nomut"}
 
 
 def main():
@@ -57,6 +61,8 @@ def main():
                 out += f"    - path: {army}/{path}\n      value: {values[name][key]}\n"
             if "moveCost" in values[name]:
                 out += f"    - path: {army}/{MOVE}\n      value: {values[name]['moveCost']}\n"
+        if name in NOMUT:
+            out += "    - path: World/noMutation\n      value: true\n"
         if meal is not None:
             out += f"    - path: {GRASS}\n      value: {meal}\n"
         out += "    remove: []\n"

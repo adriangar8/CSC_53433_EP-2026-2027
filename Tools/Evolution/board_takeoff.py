@@ -4,13 +4,16 @@ Usage, from anywhere:
     python3 Tools/Evolution/board_takeoff.py "K05_BoardNeural-r3_*" "K05_BoardNeural-r2_low-s*" ...   # run folders, globs or name prefixes
     options: --factor 1.5          takeoff threshold, times the floor
              --timings FILE.json   {run folder name: wall-clock seconds}, adds timing lines
+             --min-stretch N --min-gen G   the stretch and generation conditions above (T3b rule: 0 and 0)
              --max-t N             ignore stats.csv rows and events with t > N: every takeoff number is then "within N ticks"
                                    (T3b: 5000, so 8000-tick and 5000-tick runs are comparable; "last row" = the last row <= N)
              --expect-ticks N      fail if a run did not reach N ticks
 Same run-finding rules as board_demography.py (the newest folder of a variant and seed wins).
 
 Definitions (stats.csv rows, every 100 ticks):
-  takeoff     an army takes off in a run when its population is >= factor x its floor from some row to the LAST row.
+  takeoff     an army takes off in a run when its population is >= factor x its floor from some row to the LAST row,
+              that stretch lasts >= --min-stretch ticks (default 1000) and its mean generation in the last row is
+              >= --min-gen (default 5).  --min-stretch 0 --min-gen 0 is the T3b rule.
   takeoff time  the tick of the first such row (the earliest row from which the condition holds to the end).
 Per config and army: takeoffs / runs, rate with a 95 % Wilson interval, median takeoff tick. Per config also the rate of
 "any army takes off" and "both armies take off" over runs, with the same interval.
@@ -67,7 +70,7 @@ def takeoff_tick(ticks, pops, floor, factor):
     return first
 
 
-def load(run, factor, max_t):
+def load(run, factor, max_t, min_stretch, min_gen):
     info = json.loads((run / "run_info.json").read_text())
     summary = json.loads((run / "summary.json").read_text())
     with open(run / "stats.csv", newline="") as f:
@@ -82,8 +85,11 @@ def load(run, factor, max_t):
         pops = [float(r[f"{sp}_pop"]) for r in stats]
         fpops = [float(r[f"{sp}_pop"]) for r in full]
         fticks = [float(r["t"]) for r in full]
-        res["armies"][sp] = dict(floor=floor, takeoff=takeoff_tick(ticks, pops, floor, factor),
-                                 final_gen=float(stats[-1][f"{sp}_mean_gen"]),
+        gen = float(stats[-1][f"{sp}_mean_gen"])
+        first = takeoff_tick(ticks, pops, floor, factor)
+        if first is not None and (ticks[-1] - first < min_stretch or gen < min_gen):
+            first = None
+        res["armies"][sp] = dict(floor=floor, takeoff=first, final_gen=gen, final_pop=pops[-1],
                                  soldier_ticks=sum(p * (b - a) for p, a, b in zip(fpops, [0.0] + fticks, fticks)))
     return res
 
@@ -111,12 +117,12 @@ def report(config, runs, folders, timings, factor, max_t):
     n = len(runs)
     seeds = ", ".join(str(r["seed"]) for r in runs)
     lines = [f"### {config} ({n} runs: seeds {seeds}; rows up to t = {int(min(r['last_t'] for r in runs))}; takeoff = pop >= {factor} x floor to the last row)", "",
-             "| army | takeoffs / runs, rate [95 % Wilson] | median takeoff tick | takeoff ticks |", "|---|---|---|---|"]
+             "| army | takeoffs / runs, rate [95 % Wilson] | median takeoff tick | seed:takeoff tick (final mean gen, final pop) |", "|---|---|---|---|"]
     took = {sp: [r for r in runs if r["armies"][sp]["takeoff"] is not None] for sp in ARMIES}
     for sp in ARMIES:
         ts = [r["armies"][sp]["takeoff"] for r in took[sp]]
         lines.append(f"| {sp} | {rate(len(took[sp]), n)} | {median_tick(ts)} | "
-                     f"{', '.join(f's{r['seed']}:{int(t)}' for r, t in zip(took[sp], ts)) or '-'} |")
+                     f"{', '.join(f's{r['seed']}:{int(t)} (gen {r['armies'][sp]['final_gen']:.0f}, pop {r['armies'][sp]['final_pop']:.0f})' for r, t in zip(took[sp], ts)) or '-'} |")
     anyk = [r for r in runs if any(r["armies"][sp]["takeoff"] is not None for sp in ARMIES)]
     both = [r for r in runs if all(r["armies"][sp]["takeoff"] is not None for sp in ARMIES)]
     lines += ["", f"p(any army takes off) = {rate(len(anyk), n)}; p(both) = {rate(len(both), n)}", ""]
@@ -160,6 +166,8 @@ def main():
     ap.add_argument("runs", nargs="*")
     ap.add_argument("--factor", type=float, default=1.5)
     ap.add_argument("--timings")
+    ap.add_argument("--min-stretch", type=float, default=1000)
+    ap.add_argument("--min-gen", type=float, default=5)
     ap.add_argument("--max-t", type=float, default=float("inf"))
     ap.add_argument("--expect-ticks", type=int)
     args = ap.parse_args()
@@ -169,7 +177,7 @@ def main():
         sys.exit("no run folders found")
     latest = {}
     for name, folder in sorted(folders.items()):             # sorted by name = by start time: the newest of a config and seed wins
-        res = load(folder, args.factor, args.max_t)
+        res = load(folder, args.factor, args.max_t, args.min_stretch, args.min_gen)
         latest[(res["variant"], res["seed"])] = res
     by_config = defaultdict(list)
     for (variant, _), res in sorted(latest.items()):

@@ -85,7 +85,7 @@ def same(a, b):
     try:
         return abs(float(a) - float(b)) < 1e-9
     except (TypeError, ValueError):
-        return str(a) == str(b)
+        return str(a).lower() == str(b).lower()                # a bool setting True against the override "true"
 
 
 def analyse(run, warmup, timings):

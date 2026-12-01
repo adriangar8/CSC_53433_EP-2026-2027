@@ -771,6 +771,94 @@ MonoBehaviour:
     - path: blue/Stats/Metabolism/moveCost
       value: 0.2
     remove: []
+  - name: r4_d100_c100
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 100
+    - path: red/FloorRule/floor
+      value: 10
+    - path: red/CapRule/cap
+      value: 100
+    - path: red/MatingRule/maturity
+      value: 20
+    - path: red/MatingRule/mateEnergy
+      value: 30
+    - path: red/Diet/killChance
+      value: 0.25
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.2
+    - path: red/Stats/Energy/start
+      value: 60
+    - path: red/Stats/Metabolism/moveCost
+      value: 0.2
+    - path: blue/Species/initialPopulation
+      value: 100
+    - path: blue/FloorRule/floor
+      value: 10
+    - path: blue/CapRule/cap
+      value: 100
+    - path: blue/MatingRule/maturity
+      value: 20
+    - path: blue/MatingRule/mateEnergy
+      value: 30
+    - path: blue/Diet/killChance
+      value: 0.25
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.2
+    - path: blue/Stats/Energy/start
+      value: 60
+    - path: blue/Stats/Metabolism/moveCost
+      value: 0.2
+    - path: Environment/Grass/Edible/energy
+      value: 50
+    remove: []
+  - name: r4_d100_c100_nomut
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 100
+    - path: red/FloorRule/floor
+      value: 10
+    - path: red/CapRule/cap
+      value: 100
+    - path: red/MatingRule/maturity
+      value: 20
+    - path: red/MatingRule/mateEnergy
+      value: 30
+    - path: red/Diet/killChance
+      value: 0.25
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.2
+    - path: red/Stats/Energy/start
+      value: 60
+    - path: red/Stats/Metabolism/moveCost
+      value: 0.2
+    - path: blue/Species/initialPopulation
+      value: 100
+    - path: blue/FloorRule/floor
+      value: 10
+    - path: blue/CapRule/cap
+      value: 100
+    - path: blue/MatingRule/maturity
+      value: 20
+    - path: blue/MatingRule/mateEnergy
+      value: 30
+    - path: blue/Diet/killChance
+      value: 0.25
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.2
+    - path: blue/Stats/Energy/start
+      value: 60
+    - path: blue/Stats/Metabolism/moveCost
+      value: 0.2
+    - path: World/noMutation
+      value: true
+    - path: Environment/Grass/Edible/energy
+      value: 50
+    remove: []
   seeds: 010000000200000003000000
   ticks: 5000
   brain: 

@@ -274,6 +274,27 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-02: Training T3d: takeoff harvest at 100/10/100 (K05 r4)
+
+- Builds on: T3b (below): `board_takeoff.py`, the `r3_*` study; T3 `r2_meal50_low_dense` (100/10/200, meal energy 50).
+- What I added: variants `r4_d100_c100` (= `r2_meal50_low_dense` with cap 100, meal energy 50 kept) and `r4_d100_c100_nomut`
+  (same plus `World/noMutation = true`, as K03's `_nomut` variants) in K05; the 19 older variants are byte-identical, K03 untouched.
+  `board_takeoff.py`: the takeoff rule now also needs the stretch to last >= 1000 ticks (`--min-stretch`) and mean generation >= 5
+  in the last row (`--min-gen`); `--min-stretch 0 --min-gen 0` is the T3b rule. `board_demography.py`: the override check now
+  compares non-numbers without case (a bool setting `True` against the override `true`); before, it flagged `World/noMutation`.
+- How it works: the harvest is 20 seeds per variant at 3000 ticks (seed-major, 2 runs per MCP call), read with `--max-t 3000`.
+- Results and evidence (runs `Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100[_nomut]-s1..20-*`, timings `Logs/EvoSim/t3d_timings.json`,
+  none committed; failures 0, overrides applied, `mutations.tried` 0 in the nomut runs):
+  - `r4_d100_c100`: red 7/20 = 0.35 [0.18, 0.57], blue 4/20 = 0.20 [0.08, 0.42], p(any) 10/20 = 0.50 [0.30, 0.70], p(both) 1/20.
+  - `r4_d100_c100_nomut`: red 6/20 = 0.30 [0.15, 0.52], blue 5/20 = 0.25 [0.11, 0.47], p(any) 9/20 = 0.45 [0.26, 0.66], p(both) 2/20.
+  - Cap 200 (`r2_meal50_low_dense`, seeds 1 to 5, 3000 ticks): 4/10 army-runs, p(any) 3/5; cap 100 gives 11/40 army-runs
+    [0.16, 0.43] and p(any) 10/20 [0.30, 0.70]: no difference the data can show.
+  - Takeoff runs take 55 s (plain) and 41 s (nomut) on average against 13.5 s and 14.8 s without; the rerun of seed 10 (plain)
+    gives the same events_sha 16d62a473ef41ad8. New rule on the T3b table: drops `r3_low_en100` s1 red and also `r3_vlow` s1 blue
+    (takeoff at 4300, only 700 ticks of stretch within 5000).
+- Status: done for seeds 1 to 20 at 3000 ticks; takeoff seeds not rerun longer. No winner picked.
+- AI assistance: Claude Code wrote the scripts, ran the harvest and wrote this entry.
+
 ### 2026-12-01: Training T3b: how often does an army take off on the board? (stage A done)
 
 - Builds on: T3 (below): K05, `make_board_scenario.py`, `board_demography.py` (its run finder and override check are reused).
