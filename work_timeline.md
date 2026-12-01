@@ -274,6 +274,25 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-01: Training T3b: how often does an army take off on the board? (IN PROGRESS)
+
+- Builds on: T3 (below): K05, `make_board_scenario.py`, `board_demography.py` (its run finder and override check are reused).
+- What I added: 5 variants `r3_*` in K05, all built from `r2_low` (L: armies 40/10/80, maturity 20, mateEnergy 30, kill 0.25,
+  baseCost 0.2, moveCost 0.2, start energy 60, scene grass): `r3_low_f20` (floor 20), `r3_low_dense` (100/10/200), `r3_vlow`
+  (baseCost and moveCost 0.1), `r3_low_easy` (maturity 10, mateEnergy 20), `r3_low_en100` (start energy 100). The 14 older variants are
+  byte-identical in the asset; K03 untouched. New script `Tools/Evolution/board_takeoff.py` (stdlib only).
+- How it works: an army takes off in a run when its population in stats.csv is >= 1.5 x its floor from some row to the last row;
+  takeoff time = tick of the first such row. Per config and army: takeoffs / runs with a 95 % Wilson interval, median takeoff tick,
+  p(any army), p(both); for takeoff armies the mean final generation and, from the death rows, the share of dead soldiers that ate
+  >= 1 meal and the starvation share, for generation 0 and generation >= 11 (learning indicator). `--max-t N` cuts rows and events
+  at t = N so runs of different length are comparable. Why a rate: T3 found only 2 takeoffs in 42 army-runs, so "2 of 3 seeds" is too
+  strict for a rare event.
+- Results and evidence: so far seed 1 of the 7 configs at 8000 ticks (failures 0, overrides applied, `r2_low` seed 1 twice with the
+  same events_sha 052c3e02abc4c19e); `r3_vlow` blue takes off at tick 4300 and took 202 s. The T3 takeoff rule finds exactly the
+  2 known takeoffs in the T3 folders and none in the other 40 army-runs. Stage A (seeds 2 to 5 at 5000 ticks) running; numbers follow.
+- Status: in progress. Seeds 6 to 10 not run.
+- AI assistance: Claude Code wrote the scripts, ran the study and wrote this entry.
+
 ### 2026-12-01: Training T3: round 2 of the board demography screening
 
 - Builds on: T1 (below): K05, `make_board_scenario.py`, `board_demography.py`.

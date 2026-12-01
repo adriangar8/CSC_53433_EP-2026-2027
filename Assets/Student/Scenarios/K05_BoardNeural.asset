@@ -566,6 +566,211 @@ MonoBehaviour:
     - path: Environment/Grass/Edible/energy
       value: 50
     remove: []
+  - name: r3_low_f20
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 40
+    - path: red/FloorRule/floor
+      value: 20
+    - path: red/CapRule/cap
+      value: 80
+    - path: red/MatingRule/maturity
+      value: 20
+    - path: red/MatingRule/mateEnergy
+      value: 30
+    - path: red/Diet/killChance
+      value: 0.25
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.2
+    - path: red/Stats/Energy/start
+      value: 60
+    - path: red/Stats/Metabolism/moveCost
+      value: 0.2
+    - path: blue/Species/initialPopulation
+      value: 40
+    - path: blue/FloorRule/floor
+      value: 20
+    - path: blue/CapRule/cap
+      value: 80
+    - path: blue/MatingRule/maturity
+      value: 20
+    - path: blue/MatingRule/mateEnergy
+      value: 30
+    - path: blue/Diet/killChance
+      value: 0.25
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.2
+    - path: blue/Stats/Energy/start
+      value: 60
+    - path: blue/Stats/Metabolism/moveCost
+      value: 0.2
+    remove: []
+  - name: r3_low_dense
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 100
+    - path: red/FloorRule/floor
+      value: 10
+    - path: red/CapRule/cap
+      value: 200
+    - path: red/MatingRule/maturity
+      value: 20
+    - path: red/MatingRule/mateEnergy
+      value: 30
+    - path: red/Diet/killChance
+      value: 0.25
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.2
+    - path: red/Stats/Energy/start
+      value: 60
+    - path: red/Stats/Metabolism/moveCost
+      value: 0.2
+    - path: blue/Species/initialPopulation
+      value: 100
+    - path: blue/FloorRule/floor
+      value: 10
+    - path: blue/CapRule/cap
+      value: 200
+    - path: blue/MatingRule/maturity
+      value: 20
+    - path: blue/MatingRule/mateEnergy
+      value: 30
+    - path: blue/Diet/killChance
+      value: 0.25
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.2
+    - path: blue/Stats/Energy/start
+      value: 60
+    - path: blue/Stats/Metabolism/moveCost
+      value: 0.2
+    remove: []
+  - name: r3_vlow
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 40
+    - path: red/FloorRule/floor
+      value: 10
+    - path: red/CapRule/cap
+      value: 80
+    - path: red/MatingRule/maturity
+      value: 20
+    - path: red/MatingRule/mateEnergy
+      value: 30
+    - path: red/Diet/killChance
+      value: 0.25
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.1
+    - path: red/Stats/Energy/start
+      value: 60
+    - path: red/Stats/Metabolism/moveCost
+      value: 0.1
+    - path: blue/Species/initialPopulation
+      value: 40
+    - path: blue/FloorRule/floor
+      value: 10
+    - path: blue/CapRule/cap
+      value: 80
+    - path: blue/MatingRule/maturity
+      value: 20
+    - path: blue/MatingRule/mateEnergy
+      value: 30
+    - path: blue/Diet/killChance
+      value: 0.25
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.1
+    - path: blue/Stats/Energy/start
+      value: 60
+    - path: blue/Stats/Metabolism/moveCost
+      value: 0.1
+    remove: []
+  - name: r3_low_easy
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 40
+    - path: red/FloorRule/floor
+      value: 10
+    - path: red/CapRule/cap
+      value: 80
+    - path: red/MatingRule/maturity
+      value: 10
+    - path: red/MatingRule/mateEnergy
+      value: 20
+    - path: red/Diet/killChance
+      value: 0.25
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.2
+    - path: red/Stats/Energy/start
+      value: 60
+    - path: red/Stats/Metabolism/moveCost
+      value: 0.2
+    - path: blue/Species/initialPopulation
+      value: 40
+    - path: blue/FloorRule/floor
+      value: 10
+    - path: blue/CapRule/cap
+      value: 80
+    - path: blue/MatingRule/maturity
+      value: 10
+    - path: blue/MatingRule/mateEnergy
+      value: 20
+    - path: blue/Diet/killChance
+      value: 0.25
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.2
+    - path: blue/Stats/Energy/start
+      value: 60
+    - path: blue/Stats/Metabolism/moveCost
+      value: 0.2
+    remove: []
+  - name: r3_low_en100
+    brain: 
+    tier: T2
+    set:
+    - path: red/Species/initialPopulation
+      value: 40
+    - path: red/FloorRule/floor
+      value: 10
+    - path: red/CapRule/cap
+      value: 80
+    - path: red/MatingRule/maturity
+      value: 20
+    - path: red/MatingRule/mateEnergy
+      value: 30
+    - path: red/Diet/killChance
+      value: 0.25
+    - path: red/Stats/Metabolism/baseCost
+      value: 0.2
+    - path: red/Stats/Energy/start
+      value: 100
+    - path: red/Stats/Metabolism/moveCost
+      value: 0.2
+    - path: blue/Species/initialPopulation
+      value: 40
+    - path: blue/FloorRule/floor
+      value: 10
+    - path: blue/CapRule/cap
+      value: 80
+    - path: blue/MatingRule/maturity
+      value: 20
+    - path: blue/MatingRule/mateEnergy
+      value: 30
+    - path: blue/Diet/killChance
+      value: 0.25
+    - path: blue/Stats/Metabolism/baseCost
+      value: 0.2
+    - path: blue/Stats/Energy/start
+      value: 100
+    - path: blue/Stats/Metabolism/moveCost
+      value: 0.2
+    remove: []
   seeds: 010000000200000003000000
   ticks: 5000
   brain: 

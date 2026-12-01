@@ -36,6 +36,12 @@ VARIANTS = [
     ("r2_meal100_low", "m20e30", dict(baseCost=0.2, moveCost=0.2), 100),
     ("r2_meal50_low_f2", "m20e30", dict(baseCost=0.2, moveCost=0.2, floor=2), 50),
     ("r2_meal50_low_dense", "m20e30", dict(baseCost=0.2, moveCost=0.2, pop=100, cap=200), 50),
+    # round 3 (T3b, takeoff rate): L = r2_low; the study runs 8000 ticks, seeds 1-10, passed from the call (the asset keeps 5000 / 1-3)
+    ("r3_low_f20", "r2_low", dict(floor=20), None),
+    ("r3_low_dense", "r2_low", dict(pop=100, cap=200), None),
+    ("r3_vlow", "r2_low", dict(baseCost=0.1, moveCost=0.1), None),
+    ("r3_low_easy", "r2_low", dict(maturity=10, mateEnergy=20), None),
+    ("r3_low_en100", "r2_low", dict(start=100), None),
 ]
 
 
