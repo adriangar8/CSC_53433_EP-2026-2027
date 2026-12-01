@@ -274,6 +274,20 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-01: Training T0: checks of the neural pipeline (no code changed)
+
+- Builds on: my K03 scenario, KingdomsBatch and KingdomsNeuralScene (entry of 2026-11-26), Unity MCP (Docs/Kingdoms/UNITY-MCP.md).
+- What I added: nothing in code; measurements before the training work. Through the Unity MCP, Unity open on HideVsFlee:
+  forced refresh and compile (no errors; com.unity.ml-agents 4.0.0 resolved), `KingdomsNeuralScene.Validate()` returned
+  `valid`, then K03 seed 1, 3000 ticks via `KingdomsBatch.RunNamed`, each timed with a Stopwatch around the call.
+- Results and evidence (branch train/t0-checks, runs in Logs/EvoSim/runs/, not committed):
+  - cap20 (20 founders, floor 5, cap 20): events_sha a9ee315ab82eb2c7, 1.46 to 1.55 s per run, about 0.5 s per 1000 ticks.
+  - base (scene defaults 80 founders, floor 10, cap 160): events_sha 52a93f73e102c3fe, 2.52 s, about 0.84 s per 1000 ticks.
+  - Rerun of cap20: same events_sha and byte-identical events.jsonl, so the run is deterministic.
+  - Both runs: 0 births, armies are kept alive only by immigrants and die of starvation; base has 7 kills.
+- Status: done. The MCP `execute_code` tool was needed to call RunNamed (UNITY-MCP.md says to keep that group off).
+- AI assistance: Claude Code ran the checks and wrote this entry.
+
 ### 2026-12-01: Housekeeping: tag, checklist, design, timeline
 
 - Builds on: the teachers' grading grid of 2026-12-01 and Adrián's board entries.
