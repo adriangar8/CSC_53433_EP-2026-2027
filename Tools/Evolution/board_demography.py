@@ -4,7 +4,8 @@ Usage, from anywhere:
     python3 Tools/Evolution/board_demography.py                          # every Logs/EvoSim/runs/K05_BoardNeural-*
     python3 Tools/Evolution/board_demography.py RUN_FOLDER ...           # run folders
     python3 Tools/Evolution/board_demography.py "K05_BoardNeural-m20-s*"  # a glob or a name prefix, under Logs/EvoSim/runs
-    options: --warmup 2000 (births and immigrants count from t > warmup; use 0 for whole-run totals)
+    options: --warmup 1000 (births and immigrants count from t > warmup; use 0 for whole-run totals; T1 used 2000)
+             --timings FILE.json   {run folder name: wall-clock seconds}, adds ms per 1000 soldier-ticks
 
 One markdown table per variant, pooled over its seeds (a rerun of the same variant and seed: the newest folder is used),
 one row per army:
@@ -16,6 +17,15 @@ one row per army:
   meals/tick           mean of <army>_nn_meals_per_tick over every stats.csv row (a window average, rows every 100 ticks)
   max gen              largest <army>_max_gen
   at floor             share of stats.csv rows (every 100 ticks) where the population is at or below the floor
+A second table per variant (diagnostics, per army, pooled over seeds):
+  ate >= 1             share of dead soldiers whose death row has food >= 1
+  meals mean / max     meals eaten by the dead (death row "food")
+  median age           median age at death, in ticks
+  offspring share      share of dead soldiers with offspring > 0
+  births / 1000 t      births after the warm-up per 1000 ticks (stats.csv, cumulative births column)
+  above floor          share of stats.csv rows after the warm-up with the population above the floor
+"regime found" in a variant's heading: for both armies births > immigrants in at least 2 seeds and above floor >= 0.5.
+ms per 1000 soldier-ticks: wall-clock ms / (sum over rows of both armies' population x the row spacing / 1000).
 Below each table: the red/blue kill ratio and the override check. The override check compares run_info.json "overrides"
 with "settings" (what the World really held) and, for K05, requires all eight values on both armies; exit code 1 on a mismatch.
 """
@@ -25,6 +35,7 @@ import csv
 import glob
 import json
 import re
+import statistics
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -77,7 +88,7 @@ def same(a, b):
         return str(a) == str(b)
 
 
-def analyse(run, warmup):
+def analyse(run, warmup, timings):
     """Per-army measures of one run folder."""
     info = json.loads((run / "run_info.json").read_text())
     summary = json.loads((run / "summary.json").read_text())
@@ -95,7 +106,16 @@ def analyse(run, warmup):
         deaths = [e for e in mine if e["kind"] == "death"]
         floor = float(info["settings"][f"{sp}/Life/FloorRule/floor"])
         pops = [float(r[f"{sp}_pop"]) for r in stats]
+        spacing = [float(b["t"]) - float(a["t"]) for a, b in zip([{"t": 0}] + stats, stats)]
+        after = [(float(r["t"]), p) for r, p in zip(stats, pops) if float(r["t"]) > warmup]
+        before = [r for r in stats if float(r["t"]) <= warmup]
         out[sp] = dict(
+            ages=[e.get("age", 0) for e in deaths], foods=[e.get("food", 0) for e in deaths],
+            with_offspring=sum(1 for e in deaths if e.get("offspring", 0) > 0),
+            births_stats=int(float(stats[-1][f"{sp}_births"])) - (int(float(before[-1][f"{sp}_births"])) if before else 0),
+            span=float(stats[-1]["t"]) - (float(before[-1]["t"]) if before else 0),
+            above=sum(p > floor for _, p in after), rows_after=len(after),
+            soldier_ticks=sum(p * dt for p, dt in zip(pops, spacing)),
             pop_final=summary["species"][sp]["pop_final"],
             births=sum(1 for e in mine if e["kind"] == "birth" and e["t"] > warmup),
             immigrants=sum(1 for e in mine if e["kind"] == "immigrant" and e["t"] > warmup),
@@ -103,7 +123,7 @@ def analyse(run, warmup):
             kills=kills[sp], meals=[float(r[f"{sp}_nn_meals_per_tick"]) for r in stats],
             max_gen=max(int(r[f"{sp}_max_gen"]) for r in stats), at_floor=sum(p <= floor for p in pops), rows=len(pops))
     return dict(variant=info.get("variant") or run.name, seed=summary["seed"], failures=summary.get("failures", 0),
-                problems=check_overrides(info), armies=out, run=run.name)
+                problems=check_overrides(info), armies=out, run=run.name, seconds=timings.get(run.name))
 
 
 def ratio(a, b):
@@ -112,7 +132,7 @@ def ratio(a, b):
 
 def table(variant, runs, warmup):
     n = len(runs)
-    lines = [f"### {variant} ({n} seeds: {', '.join(str(r['seed']) for r in runs)}; births and immigrants after t > {warmup})", "",
+    lines = [f"### {variant}{{regime}} ({n} seeds: {', '.join(str(r['seed']) for r in runs)}; births and immigrants after t > {warmup})", "",
              "| army | final pop | births | immigrants | births > immigr. | starvation share | kills | meals/tick | max gen | at floor |",
              "|---|---|---|---|---|---|---|---|---|---|"]
     kills = {}
@@ -127,22 +147,44 @@ def table(variant, runs, warmup):
             f"| {kills[sp]} | {sum(meals) / max(len(meals), 1):.4f} | {max(x['max_gen'] for x in a)} "
             f"| {sum(x['at_floor'] for x in a) / max(sum(x['rows'] for x in a), 1):.2f} |")
     bad = [f"{r['run']}: {p}" for r in runs for p in r["problems"]] + [f"{r['run']}: failures {r['failures']}" for r in runs if r["failures"]]
+    lines += ["", "| army | ate >= 1 | meals mean | meals max | median age | offspring share | births / 1000 t | above floor |",
+              "|---|---|---|---|---|---|---|---|"]
+    regime = True
+    for sp in ("red", "blue"):
+        a = [r["armies"][sp] for r in runs]
+        dead = sum(len(x["ages"]) for x in a)
+        foods = [f for x in a for f in x["foods"]]
+        ages = [g for x in a for g in x["ages"]]
+        above = sum(x["above"] for x in a) / max(sum(x["rows_after"] for x in a), 1)
+        regime &= sum(x["births"] > x["immigrants"] for x in a) >= 2 and above >= 0.5
+        lines.append(f"| {sp} | {sum(f >= 1 for f in foods) / max(dead, 1):.2f} | {sum(foods) / max(dead, 1):.2f} | {max(foods, default=0)} "
+                     f"| {statistics.median(ages) if ages else 0:.0f} | {sum(x['with_offspring'] for x in a) / max(dead, 1):.3f} "
+                     f"| {1000 * sum(x['births_stats'] for x in a) / max(sum(x['span'] for x in a), 1):.2f} | {above:.2f} |")
+    timed = [r for r in runs if r["seconds"] is not None]
+    ms = ""
+    if timed:
+        ticks = sum(sum(x["soldier_ticks"] for x in r["armies"].values()) for r in timed)
+        ms = f" ms per 1000 soldier-ticks: {1000 * sum(r['seconds'] for r in timed) / (ticks / 1000):.2f} ({sum(r['seconds'] for r in timed) / len(timed):.1f} s per run)."
     lines += ["", f"red/blue kill ratio: {ratio(kills['red'], kills['blue'])} ({kills['red']}/{kills['blue']}). "
-              f"Override check: {'OK' if not bad else 'FAILED'}.", *[f"- {b}" for b in bad], ""]
+              f"Override check: {'OK' if not bad else 'FAILED'}.{ms}", *[f"- {b}" for b in bad], ""]
+    lines[0] = lines[0].replace("{regime}", " [REGIME FOUND]" if regime else "")
     return lines, bool(bad)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("runs", nargs="*")
-    ap.add_argument("--warmup", type=int, default=2000)
+    ap.add_argument("--warmup", type=int, default=1000)
+    ap.add_argument("--timings", help="JSON file {run folder name: wall-clock seconds}")
     args = ap.parse_args()
+    timings = json.loads(Path(args.timings).read_text()) if args.timings else {}
+    timings = {Path(k).name: v for k, v in timings.items()}
     runs = find_runs(args.runs)
     if not runs:
         sys.exit("no run folders found")
     latest = {}
     for r in runs:                                     # sorted by name = by start time: the newest of a variant and seed wins
-        res = analyse(r, args.warmup)
+        res = analyse(r, args.warmup, timings)
         latest[(res["variant"], res["seed"])] = res
     by_variant = defaultdict(list)
     for (variant, _), res in sorted(latest.items()):

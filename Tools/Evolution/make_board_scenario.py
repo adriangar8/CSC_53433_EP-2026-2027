@@ -15,7 +15,8 @@ SCENARIO = ROOT / "Assets/Student/Scenarios"
 PATHS = {"pop": "Species/initialPopulation", "floor": "FloorRule/floor", "cap": "CapRule/cap", "maturity": "MatingRule/maturity",
          "mateEnergy": "MatingRule/mateEnergy", "kill": "Diet/killChance", "baseCost": "Stats/Metabolism/baseCost",
          "start": "Stats/Energy/start"}
-GRASS = "Environment/Grass/Edible/energy"          # scene-level, not per army
+MOVE = "Stats/Metabolism/moveCost"                   # only in the variants that change it (the scene's value is 0.5)
+GRASS = "Environment/Grass/Edible/energy"          # scene-level, not per army, only where a variant changes it
 A = dict(pop=40, floor=10, cap=80, maturity=50, mateEnergy=50, kill=0.25, baseCost=0.7, start=60)
 
 # (name, parent or None, changes, grass meal energy or None)
@@ -28,6 +29,13 @@ VARIANTS = [
     ("m20e30_met_pop160", "m20e30_met", dict(pop=80, floor=20, cap=160), None),
     ("m20e30_met_k10", "m20e30_met", dict(kill=0.10), None),
     ("m20e30_meal", "m20e30", {}, 50),
+    # round 2 (T3): a2 = m20e30 (40/10/80, maturity 20, mateEnergy 30, kill 0.25, baseCost 0.7, moveCost 0.5, start 60, scene meal)
+    ("r2_meal100", "m20e30", {}, 100),
+    ("r2_low", "m20e30", dict(baseCost=0.2, moveCost=0.2), None),
+    ("r2_meal50_low", "m20e30", dict(baseCost=0.2, moveCost=0.2), 50),
+    ("r2_meal100_low", "m20e30", dict(baseCost=0.2, moveCost=0.2), 100),
+    ("r2_meal50_low_f2", "m20e30", dict(baseCost=0.2, moveCost=0.2, floor=2), 50),
+    ("r2_meal50_low_dense", "m20e30", dict(baseCost=0.2, moveCost=0.2, pop=100, cap=200), 50),
 ]
 
 
@@ -41,6 +49,8 @@ def main():
         for army in ("red", "blue"):
             for key, path in PATHS.items():
                 out += f"    - path: {army}/{path}\n      value: {values[name][key]}\n"
+            if "moveCost" in values[name]:
+                out += f"    - path: {army}/{MOVE}\n      value: {values[name]['moveCost']}\n"
         if meal is not None:
             out += f"    - path: {GRASS}\n      value: {meal}\n"
         out += "    remove: []\n"

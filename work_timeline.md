@@ -274,6 +274,22 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-01: Training T3: round 2 of the board demography screening
+
+- Builds on: T1 (below): K05, `make_board_scenario.py`, `board_demography.py`.
+- What I added: 6 variants `r2_*` in K05 (food and metabolism levers, floor 2, 100/10/200 armies; the 8 old variants are
+  byte-identical in the asset); `board_demography.py` now also reports, per army, how many dead soldiers ate and
+  had offspring, median age at death, births per 1000 ticks, share of rows above the floor, ms per 1000 soldier-ticks
+  (`--timings`) and marks a variant `[REGIME FOUND]` (births > immigrants in 2 of 3 seeds and above the floor in half the rows,
+  both armies). Default warm-up now 1000 (T1 used 2000).
+- Results and evidence: 7 variants (6 `r2_*` and `m20e30_meal`) x seeds 1 to 3 x 5000 ticks, failures 0, all overrides
+  applied, no variant meets the regime rule. Self-sustaining populations appear in single seeds only: `r2_low` red seed 1
+  (3531 births, 2 immigrants after t > 1000) and `r2_meal50_low_dense` blue seed 2 (13520 births, population at the cap
+  of 200). The T1 table is reproduced by the new script. Wall-clock per run varies a lot for identical runs (4.7 s and
+  25.3 s for the same hash), so ms per 1000 soldier-ticks is only indicative.
+- Status: done; no winner picked, round 3 to be decided.
+- AI assistance: Claude Code wrote the scripts, ran the grid and wrote this entry.
+
 ### 2026-12-01: Training T1: screening grid for board demography (K05)
 
 - Builds on: T0 (below), K03 and `KingdomsBatch`, `Tools/Evolution/demography.py` (same idea, written for the old 48 m world).
