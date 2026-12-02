@@ -274,6 +274,25 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-02: Training T4a2: garden rules (takeoff filter, no-mutation garden)
+
+- Builds on: T4a (`run_board.sh`, `board_pipeline.py`, `make_garden_scenario.py --board`), `board_takeoff.py`, `garden.py`, the K05 variant
+  `r4_d100_c100_nomut` (`World/noMutation` true). No C#, board code or EvoSim change; 48 m files untouched.
+- What I added: (1) `board_pipeline.py folders --takeoff [--min-stretch 1000 --min-gen 5] [--report FILE]`: keeps only runs in which an army takes off by the
+  `board_takeoff.py` rule, judged at the run's own last row; the garden stage uses it and writes `$DIR/garden-sources.txt` (every candidate extended run:
+  included / excluded, with the reason per army: no takeoff at the end, stretch < 1000, or generation < 5). (2) `make_garden_scenario.py --board` turns a source
+  run of `r4_d100_c100_nomut` into a variant `nomut-src-...` that also sets `World/noMutation` true (same path as the K05 nomut variant); the garden stage
+  passes both kinds. (3) `garden.py` pools `nomut-src-` variants apart from the others (each with its own "evolved/founder, drifted/founder, evolved/drifted" and
+  count of source runs below 1); in the no-mutation block "drifted" is labelled a second founder set, not a control (EVOLUTION.md, 48 m evidence).
+- Files and commits: `Tools/Evolution/{run_board.sh,board_pipeline.py,make_garden_scenario.py,garden.py}`, this entry; branch `train/t4a2-garden-rules`.
+- Results and evidence: `bash -n` and `run_board.sh --only garden --dry-run` clean. The filter on the 42 harvest runs (3000 ticks, relabelled "extend" in a scratch
+  manifest, since no 10 000-tick run exists yet): 11 of 21 `r4_d100_c100` and 10 of 21 `r4_d100_c100_nomut` included; reasons read correctly (e.g. nomut s14
+  "red: stretch 900 < 1000"). MCP smoke, 300 ticks, seed 1: `src-` variant (s10) mutations tried 26, `nomut-src-` variant (s10) mutations tried 0, `World/noMutation`
+  true in its run_info; failures 0 in both; `garden.py` prints the two pooled blocks separately.
+- Status: the filter and variant naming are tested on 3000-tick folders and the smoke only; the real extend runs and `run_board.sh` garden launch are not run. The
+  Kaplan-Meier plot still pools all variants (not split by kind).
+- AI assistance: Claude Code wrote the changes and ran the checks; Karl reviews.
+
 ### 2026-12-02: Training T4a: the one-command board pipeline (code and smoke tests; the long runs are T4b)
 
 - Builds on: `run_night.sh` (one Unity launch per run, manifest-like log), `make_garden_scenario.py` and K04 (garden scenario per source

@@ -9,7 +9,8 @@ lifetime offspring per initial soldier (children named as a parent in events.jso
 at the end that comes from each origin (each baby inherits the mean of its two parents' ancestry; the largest is the winner).
 Rate ratio evolved/founder and drifted/founder with a 95 % interval from the log rate ratio, SE = sqrt(1/d1 + 1/d2), pooled
 over the seeds and both armies of each variant (one source run) and over everything. Writes
-Logs/EvoSim/garden-<timestamp>.csv (per run and army) and, with matplotlib, a pooled Kaplan-Meier plot by origin.
+Variants named nomut-src-... (K06, no mutation in the garden) are pooled apart from the others; there "drifted" is a second founder
+set, not a mutation control. Writes Logs/EvoSim/garden-<timestamp>.csv (per run and army) and, with matplotlib, a pooled Kaplan-Meier plot by origin.
 """
 
 import argparse
@@ -130,21 +131,24 @@ def main():
     print("Death-rate ratio (95 % CI), pooled over the seeds and both armies of each source run. Offspring: per initial soldier.\n")
     print("| source run | cohort e/f/d | offspring e/f/d | evolved/founder | drifted/founder | ancestry at end e/f/d |")
     print("|---|---|---|---|---|---|")
-    wins = {"evolved": 0, "drifted": 0}
     for v, rs in by_variant.items():
         agg = lambda o, k: sum(r[k] for r in rs if r["origin"] == o)
         mean_off = lambda o: sum(r["offspring_per_soldier"] * r["cohort"] for r in rs if r["origin"] == o) / max(1, agg(o, "cohort"))
         share = lambda o: sum(r["ancestry_share_end"] for r in rs if r["origin"] == o and r["ancestry_share_end"] == r["ancestry_share_end"]) / max(1, sum(1 for r in rs if r["origin"] == o and r["ancestry_share_end"] == r["ancestry_share_end"]))
         ef, df = rate_ratio(rs, "evolved", "founder"), rate_ratio(rs, "drifted", "founder")
-        for key, x in (("evolved", ef), ("drifted", df)):
-            wins[key] += x is not None and x[2] < 1
         print(f"| {v} | {'/'.join(str(agg(o, 'cohort')) for o in ORIGINS)} | {'/'.join(f'{mean_off(o):.2f}' for o in ORIGINS)} | "
               f"{fmt(ef)} | {fmt(df)} | {'/'.join(f'{share(o):.2f}' for o in ORIGINS)} |")
-    allr = [r for rs in by_variant.values() for r in rs]
-    print(f"\nAll source runs pooled: evolved/founder {fmt(rate_ratio(allr, 'evolved', 'founder'))}, "
-          f"drifted/founder {fmt(rate_ratio(allr, 'drifted', 'founder'))}, evolved/drifted {fmt(rate_ratio(allr, 'evolved', 'drifted'))}")
-    print(f"Source runs where the CI is entirely below 1 (lower death rate than founders): evolved {wins['evolved']} of {len(by_variant)}, "
-          f"drifted {wins['drifted']} of {len(by_variant)}")
+    kinds = [("full (mutation)", [v for v in by_variant if not v.startswith("nomut-")]),
+             ("no mutation (drifted = a second founder set, not a control)", [v for v in by_variant if v.startswith("nomut-")])]
+    for label, names in kinds:
+        if not names:
+            continue
+        allr = [r for v in names for r in by_variant[v]]
+        w = {o: sum(1 for v in names if (x := rate_ratio(by_variant[v], o, "founder")) is not None and x[2] < 1) for o in ("evolved", "drifted")}
+        print(f"\n{label}, {len(names)} source runs pooled: evolved/founder {fmt(rate_ratio(allr, 'evolved', 'founder'))}, "
+              f"drifted/founder {fmt(rate_ratio(allr, 'drifted', 'founder'))}, evolved/drifted {fmt(rate_ratio(allr, 'evolved', 'drifted'))}")
+        print(f"Source runs where the CI is entirely below 1 (lower death rate than founders): evolved {w['evolved']} of {len(names)}, "
+              f"drifted {w['drifted']} of {len(names)}")
 
     stamp = time.strftime("%Y%m%d-%H%M%S")
     out = ROOT / "Logs/EvoSim" / f"garden-{stamp}.csv"

@@ -7,7 +7,9 @@
 #   extend   every harvest run in which an army takes off (board_takeoff.py rule: pop >= 1.5 x floor to the end for >= 1000 ticks,
 #            mean generation >= 5), of either arm, is rerun with the same seed at --long-ticks (default 10000)
 #   trends   neural_trends.py on the extended runs (winner and loser armies); also board_takeoff.py on the harvest runs
-#   garden   K06_BoardGarden.asset from the extended r4_d100_c100 runs (make_garden_scenario.py --board), the board garden scene,
+#   garden   K06_BoardGarden.asset from the extended r4_d100_c100 runs (src- variants) and r4_d100_c100_nomut runs (nomut-src- variants,
+#            World/noMutation true), only those in which an army takes off at the run's own end (board_takeoff.py rule, --takeoff);
+#            $DIR/garden-sources.txt lists every candidate as included or excluded with the reason. Then the board garden scene,
 #            then one launch per K06 variant (3 seeds each)
 #   analyse  garden.py on the K06 runs
 # Takeoff-aware: with --want M, after the harvest of seeds A-B more seeds (B+1, B+2 ...) are added, both arms each, until every
@@ -41,7 +43,7 @@ UNITY=${UNITY:-/Applications/Unity/Hub/Editor/6000.3.9f1/Unity.app/Contents/MacO
 DIR=Logs/EvoSim/board-${BOARD_DATE:-$(date +%Y%m%d)}
 MANIFEST=$DIR/manifest.csv
 PIPE="python3 -I Tools/Evolution/board_pipeline.py"
-ARMS="r4_d100_c100 r4_d100_c100_nomut"; FULL=r4_d100_c100
+ARMS="r4_d100_c100 r4_d100_c100_nomut"; FULL=r4_d100_c100; NOMUT=r4_d100_c100_nomut
 BOARD_SCENE=Assets/Student/Scenes/KingdomsBoardGarden.unity
 [ $DRY -eq 1 ] || mkdir -p "$DIR"
 say() { if [ $DRY -eq 1 ]; then echo "$*"; else echo "$(date +%H:%M:%S) $*" | tee -a "$DIR/board.log"; fi; }
@@ -119,16 +121,19 @@ fi
 
 # ---------------------------------------------------------------- garden
 if want_stage garden; then
-    say "== garden: K06_BoardGarden from the extended $FULL runs"
+    say "== garden: K06_BoardGarden from the extended $FULL and $NOMUT runs with a takeoff"
     if [ $DRY -eq 1 ]; then
-        say "python3 -I Tools/Evolution/make_garden_scenario.py --board \$(extended $FULL run folders)"
+        say "$PIPE folders $MANIFEST --stage extend --variant $FULL --ticks $LONG --takeoff --report $DIR/garden-sources.txt   (and $NOMUT)"
+        say "python3 -I Tools/Evolution/make_garden_scenario.py --board \$(those run folders)"
         say "$UNITY -batchmode -nographics -projectPath . -executeMethod KingdomsGardenScene.RunCommandLine -out $BOARD_SCENE -logFile $DIR/garden-scene.log"
         for s in "<variant>"; do
             say "$UNITY -batchmode -nographics -projectPath . -executeMethod KingdomsBatch.RunCommandLine -asset K06_BoardGarden -variant $s -logFile $DIR/garden-$s.log   (once per K06 variant, 3 seeds each)"
         done
     else
-        src=$($PIPE folders "$MANIFEST" --stage extend --variant "$FULL" --ticks "$LONG")
-        if [ -z "$src" ]; then say "no extended $FULL run in the manifest: no garden"; else
+        : > "$DIR/garden-sources.txt"
+        src=$(for v in $FULL $NOMUT; do $PIPE folders "$MANIFEST" --stage extend --variant "$v" --ticks "$LONG" --takeoff --report "$DIR/garden-sources.txt"; done)
+        say "garden sources: $(grep -c '^included' "$DIR/garden-sources.txt") included, $(grep -c '^excluded' "$DIR/garden-sources.txt") excluded, see $DIR/garden-sources.txt"
+        if [ -z "$src" ]; then say "no extended run with a takeoff in the manifest: no garden"; else
             python3 -I Tools/Evolution/make_garden_scenario.py --board $src | tee -a "$DIR/board.log"
             variants=$(grep -E "^  - name: " Assets/Student/Scenarios/K06_BoardGarden.asset | sed 's/^  - name: //')
             gseeds=$(python3 -I - <<'PY'
