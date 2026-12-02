@@ -626,7 +626,7 @@ GameObject:
   - component: {fileID: 243128934}
   - component: {fileID: 243128937}
   m_Layer: 0
-  m_Name: red
+  m_Name: Red
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2274,7 +2274,7 @@ GameObject:
   - component: {fileID: 634888647}
   - component: {fileID: 634888650}
   m_Layer: 0
-  m_Name: blue
+  m_Name: Blue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3085,7 +3085,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 626b48d441d741c6f8568c1cb3d9086d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Student::KingdomBoardView
-  world: {fileID: 0}
+  world: {fileID: 1819779173}
   lowerColor: {r: 0.75, g: 0.15, b: 0.12, a: 1}
   upperColor: {r: 0.15, g: 0.25, b: 0.75, a: 1}
   fenceColor: {r: 0.45, g: 0.3, b: 0.15, a: 1}
@@ -3851,6 +3851,99 @@ MonoBehaviour:
   wanderTurnP: 0.25
   promptRule: Soldiers run {Locomotion.runSpeed} meters per step when they hunt and
     walk {Locomotion.walkSpeed} meter otherwise.
+--- !u!1 &1567605829
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1567605830}
+  - component: {fileID: 1567605832}
+  - component: {fileID: 1567605831}
+  m_Layer: 0
+  m_Name: Terrain
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!4 &1567605830
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1567605829}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2084827985}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!154 &1567605831
+TerrainCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1567605829}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_TerrainData: {fileID: 15600000, guid: cb5d150b172c9da5a97f736cf84a29b4, type: 2}
+  m_EnableTreeColliders: 1
+--- !u!218 &1567605832
+Terrain:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1567605829}
+  m_Enabled: 1
+  serializedVersion: 6
+  m_TerrainData: {fileID: 15600000, guid: cb5d150b172c9da5a97f736cf84a29b4, type: 2}
+  m_TreeDistance: 5000
+  m_TreeBillboardDistance: 50
+  m_TreeCrossFadeLength: 5
+  m_TreeMaximumFullLODCount: 50
+  m_DetailObjectDistance: 80
+  m_DetailObjectDensity: 1
+  m_HeightmapPixelError: 5
+  m_SplatMapDistance: 1000
+  m_HeightmapMinimumLODSimplification: 0
+  m_HeightmapMaximumLOD: 0
+  m_ShadowCastingMode: 2
+  m_DrawHeightmap: 1
+  m_DrawInstanced: 0
+  m_DrawTreesAndFoliage: 1
+  m_StaticShadowCaster: 0
+  m_IgnoreQualitySettings: 0
+  m_ReflectionProbeUsage: 1
+  m_MaterialTemplate: {fileID: 10652, guid: 0000000000000000f000000000000000, type: 0}
+  m_BakeLightProbesForTrees: 1
+  m_PreserveTreePrototypeLayers: 0
+  m_DeringLightProbesForTrees: 1
+  m_ReceiveGI: 1
+  m_ScaleInLightmap: 0.0256
+  m_LightmapParameters: {fileID: 15203, guid: 0000000000000000f000000000000000, type: 0}
+  m_GroupingID: 0
+  m_RenderingLayerMask: 1
+  m_AllowAutoConnect: 1
+  m_EnableHeightmapRayTracing: 1
+  m_EnableTreesAndDetailsRayTracing: 0
+  m_TreeMotionVectorModeOverride: 3
 --- !u!1 &1621529639
 GameObject:
   m_ObjectHideFlags: 0
@@ -4257,7 +4350,7 @@ GameObject:
   - component: {fileID: 1819779174}
   - component: {fileID: 1819779173}
   m_Layer: 0
-  m_Name: Lab1 World
+  m_Name: Kingdom World
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4834,7 +4927,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1567605830}
   m_Father: {fileID: 1819779174}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2084827986
@@ -4846,11 +4940,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 2084827984}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9d3886c54b27cf140a62c0c56e8d4b4f, type: 3}
+  m_Script: {fileID: 11500000, guid: 7a224624b0427e44a84389468bf856a2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.FlatGround
-  width: 192
-  depth: 192
+  m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.TerrainGround
+  terrain: {fileID: 0}
+  waterLevel: 0
+  maxSteepness: 35
+  treeFootprint: 0.5
+  cellSize: 1
+  keepLargestRegion: 1
 --- !u!1 &2094615796
 GameObject:
   m_ObjectHideFlags: 0
