@@ -19,6 +19,12 @@ public class KingdomTerrainShaperEditor : Editor
                 Debug.Log("KingdomTerrainShaper: " + shaper.Shape());
                 EditorUtility.SetDirty(data);
             }
+            if (GUILayout.Button("Level squares (after erosion or hand edits)", GUILayout.Height(28)))
+            {
+                Undo.RegisterCompleteObjectUndo(data, "Level squares");
+                Debug.Log("KingdomTerrainShaper: " + shaper.LevelSquares());
+                EditorUtility.SetDirty(data);
+            }
             if (GUILayout.Button("Paint terrain (textures)", GUILayout.Height(28)))
             {
                 Undo.RegisterCompleteObjectUndo(data, "Paint terrain");
@@ -26,8 +32,8 @@ public class KingdomTerrainShaperEditor : Editor
                 EditorUtility.SetDirty(data);
             }
         }
-        EditorGUILayout.HelpBox("Edit mode only. Ctrl+Z undoes a button. Shape first, then touch up by hand, then Paint " +
-                                "(painting again overwrites hand-painted textures). Flat-colour layers: Tools > Kingdoms > " +
-                                "Create Low-Poly Terrain Layers.", MessageType.Info);
+        EditorGUILayout.HelpBox("Edit mode only. Ctrl+Z undoes a button. Order: Shape, then Erode (Stream Power Erosion component) " +
+                                "or hand edits, then Level squares, then Paint (painting again overwrites hand-painted textures). " +
+                                "Flat-colour layers: Tools > Kingdoms > Create Low-Poly Terrain Layers.", MessageType.Info);
     }
 }

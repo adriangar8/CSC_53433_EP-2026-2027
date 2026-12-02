@@ -33,6 +33,15 @@ public class KingdomBoardView : MonoBehaviour
     [SerializeField, Min(0.05f)] float fenceHeight = 0.6f;
     [SerializeField, Min(0.05f)] float borderWidth = 1.2f;
 
+    [Header("What is drawn")]
+    [SerializeField, Tooltip("Edit mode: the two territories' soil colours over the ground (untick to see the terrain's own textures).")]
+    bool drawTerritories = true;
+    [SerializeField, Tooltip("The placeholder castles: dark green floor and walls in the kingdom's colour (untick once buildings stand there).")]
+    bool drawCastles = true;
+    [SerializeField, Tooltip("The placeholder gardens: light green plot and fence.")]
+    bool drawGardens = true;
+    [SerializeField, Tooltip("The border line.")]
+    bool drawBorder = true;
     [SerializeField, Min(0.5f), Tooltip("Edit mode on a terrain: spacing of the preview mesh's vertices, in meters.")]
     float previewStep = 2f;
     [SerializeField, Min(0f), Tooltip("Edit mode on a terrain: height of the preview above the terrain, in meters.")]
@@ -49,6 +58,9 @@ public class KingdomBoardView : MonoBehaviour
     Mesh previewMesh;
 
     void Update() => Refresh();
+
+    /// <summary>A setting changed in the inspector: draw again.</summary>
+    void OnValidate() => builtVersion = -1;
 
     void OnEnable()
     {
@@ -137,16 +149,18 @@ public class KingdomBoardView : MonoBehaviour
         terrainSignature = TerrainSignature();
 
         string previous = null;
-        foreach (var (r, owner) in board.Castles)
-        {
-            bool capital = owner != previous;                                  // each kingdom's first castle is its capital
-            previous = owner;
-            Walls(r, owner == board.LowerKingdom ? lowerColor : upperColor, capital ? wallHeight * 1.6f : wallHeight, wallThickness, ground);
-        }
-        foreach (var (r, _) in board.Gardens)
-            Walls(r, fenceColor, fenceHeight, 0.15f, ground);
-        Border(board, ground);
-        if (!playing && ground != null) GroundPreview(board, ground);
+        if (drawCastles)
+            foreach (var (r, owner) in board.Castles)
+            {
+                bool capital = owner != previous;                              // each kingdom's first castle is its capital
+                previous = owner;
+                Walls(r, owner == board.LowerKingdom ? lowerColor : upperColor, capital ? wallHeight * 1.6f : wallHeight, wallThickness, ground);
+            }
+        if (drawGardens)
+            foreach (var (r, _) in board.Gardens)
+                Walls(r, fenceColor, fenceHeight, 0.15f, ground);
+        if (drawBorder) Border(board, ground);
+        if (!playing && drawTerritories && ground != null) GroundPreview(board, ground);
         builtVersion = board.LayoutVersion;
     }
 
@@ -192,8 +206,8 @@ public class KingdomBoardView : MonoBehaviour
         for (int z = 0; z < h; z++)
             for (int x = 0; x < w; x++)
                 pixels[z * w + x] = board.SignedDepth(new Vector3(b.xMin + x + 0.5f, 0f, b.yMin + z + 0.5f)) > 0f ? low : up;
-        Paint(pixels, w, h, b, board.Castles, castleFloor);
-        Paint(pixels, w, h, b, board.Gardens, gardenPlot);
+        if (drawCastles) Paint(pixels, w, h, b, board.Castles, castleFloor);
+        if (drawGardens) Paint(pixels, w, h, b, board.Gardens, gardenPlot);
         groundTexture = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
         groundTexture.SetPixels32(pixels);
         groundTexture.Apply(false);

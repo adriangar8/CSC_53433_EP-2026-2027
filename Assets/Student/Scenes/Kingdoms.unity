@@ -1719,6 +1719,66 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 532508665}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &557513349
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 557513350}
+  - component: {fileID: 557513351}
+  m_Layer: 0
+  m_Name: Castles
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &557513350
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 557513349}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1819779174}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &557513351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 557513349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 108081dc1b6722f65860a88b03fb867f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Student::KingdomCastleBuilder
+  keep: {fileID: 919132149155446097, guid: d2cddb085034e3c42a66737addac9760, type: 3}
+  tower: {fileID: 919132149155446097, guid: 2dbcc0461b88e2d43a33fc095de82992, type: 3}
+  houses:
+  - {fileID: 919132149155446097, guid: 2cbdbadab19f2c249b6e5724862ba05f, type: 3}
+  - {fileID: 919132149155446097, guid: 321e20554b43b314ca34cec921e1a3b6, type: 3}
+  - {fileID: 919132149155446097, guid: 64f93412ef01a9542b2e764aee276c01, type: 3}
+  - {fileID: 919132149155446097, guid: 4cac2dbe183648f4f835f74c2b0361cb, type: 3}
+  keepFill: 0.75
+  towerFill: 0.6
+  houseSize: 4
+  housesPerCapital: 6
+  houseGap: 4
+  doorYaw: 0
+  teamSlot: Main
+  lowerKingdom: {fileID: 2100000, guid: 93ad1194d9b2f5bf5ae4d14733b4de18, type: 2}
+  upperKingdom: {fileID: 2100000, guid: cf0f5fb8f07e47d48864f5f5c9ce44a6, type: 2}
 --- !u!1 &559800566
 GameObject:
   m_ObjectHideFlags: 0
@@ -3080,7 +3140,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1018909490}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 626b48d441d741c6f8568c1cb3d9086d, type: 3}
   m_Name: 
@@ -3098,6 +3158,10 @@ MonoBehaviour:
   wallThickness: 0.3
   fenceHeight: 0.25
   borderWidth: 1.2
+  drawTerritories: 1
+  drawCastles: 1
+  drawGardens: 0
+  drawBorder: 1
   previewStep: 2
   previewLift: 0.05
 --- !u!1 &1038690408
@@ -3701,7 +3765,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Student::KingdomCastles
   hidingSpecies: []
-  fraction: 0.2
+  fraction: 0
   octaves:
   - 8
   - 4
@@ -3960,8 +4024,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Student::KingdomTerrainShaper
   seed: 23
-  baseHeight: 5
-  hillHeight: 3
+  baseHeight: 12
+  hillHeight: 10
   hillScale: 55
   rimWidth: 0
   rimHeight: 10
@@ -3969,14 +4033,19 @@ MonoBehaviour:
   castleMargin: 5
   gardenMargin: 1.5
   blend: 8
+  gardenBlend: 4
   settlePasses: 6
-  grass: {fileID: 8574412962073106934, guid: 4d87ebf7e49efec44aa3421bc8a8e77b, type: 2}
-  rock: {fileID: 8574412962073106934, guid: f19800836cae2d746b23a51d3154b9d8, type: 2}
-  path: {fileID: 8574412962073106934, guid: 608e8c5bf150f6249bed4570006780d5, type: 2}
-  stone: {fileID: 8574412962073106934, guid: c71551d73e56e4246bc864c61439ddf0, type: 2}
-  soil: {fileID: 0}
-  rockSlope: 30
+  grass: {fileID: 8574412962073106934, guid: b9e90d25a117d19beb13e00846534464, type: 2}
+  grassDark: {fileID: 8574412962073106934, guid: f7d289c33517cd0228ea708b438c5619,
+    type: 2}
+  rock: {fileID: 8574412962073106934, guid: 6f90b8c2c59d3c64082df37d584a39f4, type: 2}
+  path: {fileID: 8574412962073106934, guid: 716f6526ac9410ffb846a2e4f37c3b77, type: 2}
+  stone: {fileID: 8574412962073106934, guid: 1c4376b40a4233ad282c7ca1f8a3f6f3, type: 2}
+  soil: {fileID: 8574412962073106934, guid: c537503f97e1507959320926eddd6ec5, type: 2}
+  rockSlope: 18
   borderBand: 3
+  dirtPatches: 0.35
+  stoneHeight: 0.72
 --- !u!1 &1621529639
 GameObject:
   m_ObjectHideFlags: 0
@@ -4487,6 +4556,7 @@ Transform:
   - {fileID: 156854483}
   - {fileID: 243128933}
   - {fileID: 634888646}
+  - {fileID: 557513350}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1826770473
