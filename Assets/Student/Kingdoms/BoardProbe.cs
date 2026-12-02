@@ -45,15 +45,19 @@ using UnityEngine;
 /// columns are at most the army columns). Per army <c>A</c> and group <c>G</c>: <c>A_pbg_G_</c> + <c>n</c>, <c>garden</c>,
 /// <c>hungry_n</c>, <c>hungry_garden</c>, <c>out_hungry_n</c>, <c>out_hungry_closing</c>, <c>out_sated_n</c>,
 /// <c>out_sated_closing</c> (as above), <c>near_same_n</c>, <c>near_same_away</c>, <c>in_n</c>, <c>in_disp</c>, <c>out_n</c>,
-/// <c>out_disp</c>. The same six counters without the group are army columns: <c>A_pb_near_same_n</c>, <c>_near_same_away</c>,
-/// <c>_in_n</c>, <c>_in_disp</c>, <c>_out_n</c>, <c>_out_disp</c> (all soldiers).</para>
+/// <c>out_disp</c>, <c>in_stay</c>, <c>out_enter</c>. The same eight counters without the group are army columns: <c>A_pb_near_same_n</c>, <c>_near_same_away</c>,
+/// <c>_in_n</c>, <c>_in_disp</c>, <c>_out_n</c>, <c>_out_disp</c>, <c>_in_stay</c>, <c>_out_enter</c> (all soldiers).</para>
 /// <para><b>Same-enemy near-away.</b> <c>_near_away</c> compares the distance to the nearest enemy at two samples, but the nearest
 /// enemy may be another one at the second. <c>_near_same_*</c> counts a soldier whose nearest enemy at the previous sample was
 /// closer than <c>nearBelow</c> only if that enemy (by animal id) is still alive now, and adds current − previous distance to
 /// <i>that</i> enemy. <b>Displacement</b>: for a soldier seen at two samples in a row, the straight ground-plane distance
 /// between its two positions goes to <c>_in_*</c> when it was in a garden (distance 0 to a garden square, the test of the approach
 /// counters) at the previous sample, else to <c>_out_*</c>; mean m per sample = <c>disp / n</c>, to compare with
-/// <c>sampleEvery</c> ticks × speed.</para>
+/// <c>sampleEvery</c> ticks × speed. <b>Stay and enter</b> (T8), on exactly the sets of those two counters (soldiers alive at the previous and the
+/// current sample, in or outside a garden at the previous one, by the same distance-0 test): <c>_in_stay</c> counts those of
+/// <c>_in_n</c> that are in a garden now, <c>_out_enter</c> those of <c>_out_n</c> that are in a garden now; P(stay) = in_stay / in_n,
+/// P(enter) = out_enter / out_n. This test counts the garden square's whole closed rectangle, castle or not, so it differs from
+/// <c>_garden</c> (<see cref="Classify"/>: castle first, half-open) on the border and under a castle.</para>
 /// <para><b>In a scene.</b> On a new child of the World's <c>Phases</c> object, just before <c>Record</c> (the builder
 /// <c>KingdomsNeuralScene</c> adds it). It needs a <see cref="KingdomBoard"/> in the World.</para>
 /// </remarks>
@@ -77,15 +81,15 @@ public class BoardProbe : TickPhase, IStatsColumns
     const int N = 0, OwnCastle = 1, EnemyCastle = 2, Garden = 3, HungryN = 4, HungryGarden = 5, SatedN = 6, SatedGarden = 7,
               NearN = 8, NearOwnCastle = 9, FarN = 10, FarOwnCastle = 11,
               OutHungryN = 12, OutHungryClosing = 13, OutSatedN = 14, OutSatedClosing = 15, NearAwayN = 16, NearAway = 17, Base = 18,
-              NearSameN = 18, NearSame = 19, InN = 20, InDisp = 21, OutN = 22, OutDisp = 23, ArmyCounters = 24;
+              NearSameN = 18, NearSame = 19, InN = 20, InDisp = 21, OutN = 22, OutDisp = 23, InStay = 24, OutEnter = 25, ArmyCounters = 26;
     // The counters of one group, from ArmyCounters + group * GroupCounters.
     const int GN = 0, GGarden = 1, GHungryN = 2, GHungryGarden = 3, GOutHungryN = 4, GOutHungryClosing = 5, GOutSatedN = 6,
-              GOutSatedClosing = 7, GNearSameN = 8, GNearSame = 9, GInN = 10, GInDisp = 11, GOutN = 12, GOutDisp = 13, GroupCounters = 14;
+              GOutSatedClosing = 7, GNearSameN = 8, GNearSame = 9, GInN = 10, GInDisp = 11, GOutN = 12, GOutDisp = 13, GInStay = 14, GOutEnter = 15, GroupCounters = 16;
     static readonly string[] Groups = { "evolved", "founder", "drifted", "other" };
     static readonly string[] GroupNames =
     {
         "n", "garden", "hungry_n", "hungry_garden", "out_hungry_n", "out_hungry_closing", "out_sated_n", "out_sated_closing",
-        "near_same_n", "near_same_away", "in_n", "in_disp", "out_n", "out_disp",
+        "near_same_n", "near_same_away", "in_n", "in_disp", "out_n", "out_disp", "in_stay", "out_enter",
     };
     static readonly string[] Names = BuildNames();
     static readonly int Counters = Names.Length;
@@ -97,7 +101,7 @@ public class BoardProbe : TickPhase, IStatsColumns
             "pb_n", "pb_own_castle", "pb_enemy_castle", "pb_garden", "pb_hungry_n", "pb_hungry_garden", "pb_sated_n",
             "pb_sated_garden", "pb_near_n", "pb_near_own_castle", "pb_far_n", "pb_far_own_castle",
             "pb_out_hungry_n", "pb_out_hungry_closing", "pb_out_sated_n", "pb_out_sated_closing", "pb_near_away_n", "pb_near_away",
-            "pb_near_same_n", "pb_near_same_away", "pb_in_n", "pb_in_disp", "pb_out_n", "pb_out_disp",
+            "pb_near_same_n", "pb_near_same_away", "pb_in_n", "pb_in_disp", "pb_out_n", "pb_out_disp", "pb_in_stay", "pb_out_enter",
         };
         foreach (var g in Groups) foreach (var c in GroupNames) names.Add("pbg_" + g + "_" + c);
         return names.ToArray();
@@ -339,11 +343,13 @@ public class BoardProbe : TickPhase, IStatsColumns
         {
             c[InN]++; c[InDisp] += moved;
             if (o >= 0) { c[o + GInN]++; c[o + GInDisp] += moved; }
+            if (now.Garden == 0f) { c[InStay]++; if (o >= 0) c[o + GInStay]++; }
         }
         else
         {
             c[OutN]++; c[OutDisp] += moved;
             if (o >= 0) { c[o + GOutN]++; c[o + GOutDisp] += moved; }
+            if (now.Garden == 0f) { c[OutEnter]++; if (o >= 0) c[o + GOutEnter]++; }
         }
     }
 

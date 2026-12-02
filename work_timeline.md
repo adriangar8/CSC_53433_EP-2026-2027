@@ -274,6 +274,26 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-02: Training T8: responding to the environment (source-level `--groups`, stay / enter counters, first-meal check)
+
+- Builds on: T2c (`BoardProbe` groups, `board_probe.py --groups`), T6 / T6b (tournament and contact runs, `tournament.py`).
+- What I added: (1) `board_probe.py --groups` now takes the source run as the unit (the variant part after `src-`): per source the mean over its garden seeds of
+  evolved - founder, then mean, t 95 % interval over sources, sources with a positive difference, two-sided exact sign-test p; per-run blocks unchanged; two exposure rows
+  (near-enemy events per sample = near_same_n / n, hungry-outside samples per sample = out_hungry_n / n). (2) Two read-only counters in `BoardProbe`, `in_stay` and
+  `out_enter` (army columns `A_pb_*` and group columns `A_pbg_<group>_*`), and P(stay) = in_stay / in_n, P(enter) = out_enter / out_n in `--groups`. (3) `Tools/Evolution/first_meal.py`
+  (offline, called at the end of the contact stage of `run_board.sh`, writes `first-meal.txt` in the board folder): of the 40 soldiers of each army in the K07 far-start and
+  K08 w10 / w25 runs of a10000 v founders and a3000 v founders (full arm), the shares dead before tick 200 with no meal, dead before 200 having eaten, alive at 200.
+- How it works: the counters sit in `BoardProbe.Approach`, on the same set as the displacement columns: a soldier alive at the previous and the current sample, in a garden at
+  the previous one when its distance to the nearest garden square is 0 (`Seen.Garden == 0`), the same test for "now". So `in_n` and `out_n` are exactly the denominators
+  (nothing new is read). This test is the closed garden rectangle with no castle precedence, so it differs from the `garden` column (`Classify`) on the border and under a castle.
+  `first_meal.py` uses the death row's `food`, which is `Animal.Meals` (every call of `InteractionResolver.Eat`, lifetime), so 0 means never ate. Shares: died at t < 200
+  / alive = no death row at t < 200, so the three add up to 1; unit = source run, mean over its matches, as in `tournament.py`.
+- Files and commits: `Assets/Student/Kingdoms/BoardProbe.cs`, `Assets/Student/Tests/BoardProbeTests.cs` (`StayAndEnterAGarden`; column-count test updated),
+  `Tools/Evolution/{board_probe.py,first_meal.py,run_board.sh}`; branch `train/t8-response`.
+- Results and evidence: the numbers are in the task handoff, not interpreted here. The C# change is untested (editor not run): Test Runner, `BoardProbeTests`, and the K06 events hashes (garden rerun) are Karl's check.
+- Status: Python done and run on the existing runs; C# not compiled.
+- AI assistance: Claude Code wrote the code, tests and script and this entry.
+
 ### 2026-12-02: Training T6b: contact tournament (ContactStart, K08, `--stage contact`)
 
 - Builds on: T6 (tournament stage, armies, `tournament.py`), `KingdomBoard` (read only: `SignedDepth`, `LowerKingdom`, `CastleAt`; same placement pattern as its `OnBorn`).

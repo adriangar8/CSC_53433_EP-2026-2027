@@ -330,6 +330,46 @@ public class BoardProbeTests : WorldFixture
         Assert.AreEqual(4f, Col(w, "red_pbg_founder_out_disp"), 1e-3);
     }
 
+    [Test, Description("Stay and enter: in_stay / out_enter are counted on the in_n / out_n sets (alive at both samples), per army and per group; a soldier that died or is in no group is not counted where it should not be")]
+    public void StayAndEnterAGarden()
+    {
+        var w = BoardNeural(true, "probe stay enter");
+        var garden = w.Service<KingdomBoard>().Gardens.First(g => g.owner == "red").rect;
+        var inside = Place.At(garden.center.x, garden.center.y);
+        var stayer = Cohort(w, "red", inside, "evolved");                          // in a garden at both samples
+        var enterer = Cohort(w, "red", Place.At(5f, 187f), "founder");             // outside, then in the garden
+        var leaver = Cohort(w, "red", Place.At(garden.center.x, garden.center.y - 1f), "evolved");   // in, then outside
+        var dies = Cohort(w, "red", Place.At(garden.center.x + 1f, garden.center.y), "founder");     // in a garden, dead at the next sample
+        var walker = Cohort(w, "red", Open(w, 0), "drifted");                      // outside at both samples
+        w.Advance(1);                                                                 // tick 0: the first sample, no previous one
+        Assert.AreEqual(0, Col(w, "red_pb_in_stay") + Col(w, "red_pb_out_enter"));
+        var late = Soldier(w, "red", Place.At(garden.center.x - 1f, garden.center.y));   // born after the first sample: in no group
+        MoveTo(w, stayer, garden.center.x + 0.6f, garden.center.y + 0.8f);
+        MoveTo(w, enterer, garden.center.x, garden.center.y + 1f);
+        MoveTo(w, leaver, garden.xMax + 30f, garden.center.y);
+        w.RecordDeath(dies, "test");
+        MoveTo(w, walker, walker.Position.x + 2f, walker.Position.z);
+        w.Advance(5);                                                                 // tick 5
+        Assert.AreEqual(2, Col(w, "red_pb_in_n"), "stayer and leaver: the dead soldier and the new one have no pair of samples");
+        Assert.AreEqual(1, Col(w, "red_pb_in_stay"));
+        Assert.AreEqual(2, Col(w, "red_pb_out_n"));
+        Assert.AreEqual(1, Col(w, "red_pb_out_enter"));
+        Assert.AreEqual(2, Col(w, "red_pbg_evolved_in_n"));
+        Assert.AreEqual(1, Col(w, "red_pbg_evolved_in_stay"));
+        Assert.AreEqual(0, Col(w, "red_pbg_founder_in_n"), "the founder that was in a garden died");
+        Assert.AreEqual(0, Col(w, "red_pbg_founder_in_stay"));
+        Assert.AreEqual(1, Col(w, "red_pbg_founder_out_n"));
+        Assert.AreEqual(1, Col(w, "red_pbg_founder_out_enter"));
+        Assert.AreEqual(1, Col(w, "red_pbg_drifted_out_n"));
+        Assert.AreEqual(0, Col(w, "red_pbg_drifted_out_enter"));
+        w.Advance(5);                                                                 // tick 10: nobody moves
+        Assert.AreEqual(3, Col(w, "red_pb_in_n"), "stayer, the soldier that entered, the new one");
+        Assert.AreEqual(3, Col(w, "red_pb_in_stay"));
+        Assert.AreEqual(2, Col(w, "red_pbg_evolved_in_n") + Col(w, "red_pbg_founder_in_n"), "the new soldier is in no group");
+        Assert.AreEqual(2, Col(w, "red_pbg_evolved_in_stay") + Col(w, "red_pbg_founder_in_stay"));
+        Assert.IsTrue(late.IsAlive);
+    }
+
     [Test, Description("groupSplit off: no new columns, and the old columns have the same values as with groupSplit on")]
     public void GroupSplitOffLeavesTheOldColumnsAlone()
     {
@@ -346,7 +386,8 @@ public class BoardProbeTests : WorldFixture
         CollectionAssert.AreEqual(old, off.GetComponentInChildren<BoardProbe>(true).StatColumns.ToList(), "the old columns, in the old order");
         var onColumns = on.GetComponentInChildren<BoardProbe>(true).StatColumns.ToList();
         CollectionAssert.AreEqual(old, onColumns.Where(old.Contains).ToList(), "with groupSplit on the old columns are the same and first for each army");
-        Assert.AreEqual(old.Count + 2 * (6 + 4 * 14), onColumns.Count, "six army columns and four groups of 14 per army");
+        Assert.AreEqual(old.Count + 2 * (8 + 4 * 16), onColumns.Count, "eight army columns and four groups of 16 per army");
+        Assert.IsTrue(onColumns.Contains("red_pb_in_stay") && onColumns.Contains("blue_pbg_founder_out_enter"));
         Assert.IsTrue(onColumns.Contains("red_pbg_drifted_out_disp") && onColumns.Contains("blue_pb_near_same_away"));
 
         var garden = off.Service<KingdomBoard>().Gardens.First(g => g.owner == "red").rect;

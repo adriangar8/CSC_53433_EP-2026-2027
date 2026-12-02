@@ -35,9 +35,14 @@ group), over the whole run and both armies pooled (the sums of the stats.csv row
            out_hungry_n), and as a share of the mean displacement outside (clos / out)
   away     same-enemy near-away, m per sample: change of the distance to the enemy that was nearest at the first sample (< 15 m),
            counted only if it is alive at the second (near_same_away / near_same_n); positive = moved away
-Then, per arm (full: variants src-...; nomut: nomut-src-...) and over the runs (one run = one variant and seed, evolved and
-founder paired within the run): the mean of evolved - founder for each measure, its t 95 % interval over the runs and the number
-of runs with a positive difference. A run without a measure for both groups (a 0 / 0) is left out of that measure. Runs without
+  stay/enter (runs made after T8) P(stay) = in_stay / in_n, the share of the soldiers in a garden at one sample that are in one at the
+           next, and P(enter) = out_enter / out_n, the same for soldiers outside; printed as a second small table per run
+Then, per arm (full: variants src-...; nomut: nomut-src-...) and over the source runs (the part of the variant after "src-": source
+seed and timestamp; the garden runs of a source are its seeds): per source the mean over its garden seeds of evolved - founder for
+each measure (evolved and founder paired within the garden run), then the mean over sources, its t 95 % interval, the number of
+sources with a positive difference and the two-sided exact sign-test p (zero differences left out). Two rows are exposure measures
+(how much of the situation each group meets, not how it behaves): near-enemy events per sample (near_same_n / n) and hungry-outside
+samples per sample (out_hungry_n / n). A run without a measure for both groups (a 0 / 0) is left out of that measure. Runs without
 the group columns are skipped with a note. Checks per run: the groups add up to at most the army column in every row, and to
 exactly the army column in a row whose window is the first sample alone (t < --sample-every, only a run made with a few ticks
 has one: stats.csv rows are 100 ticks apart, so a normal run's first row already holds descendants).
@@ -49,6 +54,7 @@ import csv
 import glob
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -58,11 +64,14 @@ from board_demography import find_runs  # noqa: E402
 GROUPS = ["evolved", "founder", "drifted", "other"]
 GROUP_PARTS = ["n", "garden", "hungry_n", "hungry_garden", "out_hungry_n", "out_hungry_closing", "out_sated_n", "out_sated_closing",
                "near_same_n", "near_same_away", "in_n", "in_disp", "out_n", "out_disp"]
+GROUP_PARTS_T8 = ["in_stay", "out_enter"]     # T8: columns of runs made after the stay / enter counters; older runs have none
 T95 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101,
        2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042]
 MEASURES = [("gar", "garden share"), ("in", "displacement in a garden, m/sample"), ("out", "displacement outside, m/sample"),
             ("clos", "hungry closing outside, m/sample"), ("closs", "closing as a share of the displacement outside"),
-            ("away", "same-enemy near-away, m/sample")]
+            ("away", "same-enemy near-away, m/sample"),
+            ("near_exp", "near-enemy events per sample [exposure]"), ("hung_exp", "hungry-outside samples per sample [exposure]"),
+            ("stay", "P(stay) = in garden now | in garden before"), ("enter", "P(enter) = in garden now | outside before")]
 
 APPROACH = ["out_hungry_n", "out_hungry_closing", "out_sated_n", "out_sated_closing", "near_away_n", "near_away"]
 PARTS = ["n", "own_castle", "enemy_castle", "garden", "hungry_n", "hungry_garden", "sated_n", "sated_garden",
@@ -178,15 +187,21 @@ def group_sums(rows, armies):
     """{group: {part: sum over the rows and the armies}}, or None when a run has no group columns."""
     if not rows or not all(f"{a}_pbg_evolved_n" in rows[0] for a in armies):
         return None
-    return {g: {c: sum(float(r[f"{a}_pbg_{g}_{c}"]) for r in rows for a in armies) for c in GROUP_PARTS} for g in GROUPS}
+    parts = list(GROUP_PARTS)
+    if all(f"{a}_pbg_evolved_{c}" in rows[0] for a in armies for c in GROUP_PARTS_T8):
+        parts += GROUP_PARTS_T8
+    return {g: {c: sum(float(r[f"{a}_pbg_{g}_{c}"]) for r in rows for a in armies) for c in parts} for g in GROUPS}
 
 
 def group_measures(s):
-    """The six measures of one group's sums (None for a 0 / 0)."""
+    """The measures of one group's sums (None for a 0 / 0, or for P(stay) and P(enter) of a run without those columns)."""
     out_mean = ratio(s["out_disp"], s["out_n"])
     clos = ratio(s["out_hungry_closing"], s["out_hungry_n"])
     return {"gar": ratio(s["garden"], s["n"]), "in": ratio(s["in_disp"], s["in_n"]), "out": out_mean, "clos": clos,
-            "closs": ratio(clos, out_mean) if clos is not None and out_mean else None, "away": ratio(s["near_same_away"], s["near_same_n"])}
+            "closs": ratio(clos, out_mean) if clos is not None and out_mean else None, "away": ratio(s["near_same_away"], s["near_same_n"]),
+            "near_exp": ratio(s["near_same_n"], s["n"]), "hung_exp": ratio(s["out_hungry_n"], s["n"]),
+            "stay": ratio(s["in_stay"], s["in_n"]) if "in_stay" in s else None,
+            "enter": ratio(s["out_enter"], s["out_n"]) if "out_enter" in s else None}
 
 
 def check_groups(rows, armies, every=5):
@@ -215,6 +230,24 @@ def t_interval(diffs):
     return m, h
 
 
+def source_of(name, info):
+    """The source run of a garden run: the part of the variant after "src-" (source seed and its timestamp)."""
+    variant = str(info.get("variant", ""))
+    if "src-" not in variant:
+        m = re.search(r"-src-(.+?)-s\d+-\d{8}-\d{6}$", name)
+        return m.group(1) if m else name
+    return variant.split("src-", 1)[1]
+
+
+def sign_p(pos, neg):
+    """Two-sided sign test: 2 x P(X <= min(pos, neg)), X ~ Binomial(pos + neg, 1/2), at most 1."""
+    n = pos + neg
+    if n == 0:
+        return 1.0
+    k = min(pos, neg)
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
+
+
 def groups_report(runs, max_t, armies_arg, every=5):
     per_run = []        # (arm, run name, {group: sums})
     ok = True
@@ -231,7 +264,7 @@ def groups_report(runs, max_t, armies_arg, every=5):
         except (OSError, ValueError):
             info = {}
         arm = "nomut" if str(info.get("variant", run.name)).startswith("nomut-") or "nomut-src" in run.name else "full"
-        per_run.append((arm, run.name, sums))
+        per_run.append((arm, run.name, source_of(run.name, info), sums))
         print(f"\n{run.name}   arm {arm}, armies {','.join(armies)}, rows {len(rows)}")
         print("group     n      gar     in     out    clos   clos/out   away  | near_same_n  in_n  out_n  hungry_out_n")
         for g in GROUPS[:3]:
@@ -239,6 +272,11 @@ def groups_report(runs, max_t, armies_arg, every=5):
             print(f"{g:<8}{sums[g]['n']:6.0f}  {fmt(m['gar'], 3):>6} {fmt(m['in']):>6} {fmt(m['out']):>6} {fmt(m['clos']):>7} {fmt(m['closs']):>8} "
                   f"{fmt(m['away']):>7}  | {sums[g]['near_same_n']:10.0f} {sums[g]['in_n']:5.0f} {sums[g]['out_n']:6.0f} {sums[g]['out_hungry_n']:12.0f}")
         print(f"other   {sums['other']['n']:6.0f}  (not a group of the garden)")
+        if "in_stay" in sums["evolved"]:
+            print("group   P(stay)  in_stay  in_n | P(enter)  out_enter  out_n")
+            for g in GROUPS[:3]:
+                m, t = group_measures(sums[g]), sums[g]
+                print(f"{g:<8}{fmt(m['stay'], 3):>6} {t['in_stay']:8.0f} {t['in_n']:5.0f} | {fmt(m['enter'], 3):>7} {t['out_enter']:10.0f} {t['out_n']:6.0f}")
         for p in check_groups(rows, armies, every)[:10]:
             print("  PROBLEM:", p)
             ok = False
@@ -248,22 +286,31 @@ def groups_report(runs, max_t, armies_arg, every=5):
         print("\nno run with group columns: no comparison")
         return ok
     for arm, label in (("full", "full arm (mutation on)"), ("nomut", "no-mutation arm")):
-        mine = [(n, s) for a, n, s in per_run if a == arm]
-        print(f"\n{label}: {len(mine)} runs, evolved - founder (mean, t 95 % interval over runs, runs with a positive difference)")
+        mine = [(n, i, s) for a, n, i, s in per_run if a == arm]
+        sources = sorted({i for _, i, _ in mine})
+        print(f"\n{label}: {len(mine)} runs from {len(sources)} sources; unit = source run: mean over its garden seeds of evolved - founder,")
+        print("  then the mean over sources, t 95 % interval over sources, sources with a positive difference, two-sided sign test p (zero differences left out)")
         if not mine:
             continue
         for key, name in MEASURES:
             diffs = []
-            for _, s in mine:
-                e, f = group_measures(s["evolved"])[key], group_measures(s["founder"])[key]
-                if e is not None and f is not None:
-                    diffs.append(e - f)
+            for src in sources:
+                d = []
+                for _, i, s in mine:
+                    if i != src:
+                        continue
+                    e, f = group_measures(s["evolved"])[key], group_measures(s["founder"])[key]
+                    if e is not None and f is not None:
+                        d.append(e - f)
+                if d:
+                    diffs.append(sum(d) / len(d))
             if not diffs:
-                print(f"  {name:<50} no run with both groups")
+                print(f"  {name:<50} no source with both groups")
                 continue
             m, h = t_interval(diffs)
-            ci = "n/a (one run)" if h is None else f"{m - h:+.3f} to {m + h:+.3f}"
-            print(f"  {name:<50} {m:+.3f}  [{ci}]  positive in {sum(1 for d in diffs if d > 0)} of {len(diffs)} runs")
+            ci = "n/a (one source)" if h is None else f"{m - h:+.3f}, {m + h:+.3f}"
+            pos, neg = sum(1 for d in diffs if d > 0), sum(1 for d in diffs if d < 0)
+            print(f"  {name:<52} {m:+.3f}  [{ci}]  positive in {pos} of {len(diffs)} sources  sign p = {sign_p(pos, neg):.4f}")
     return ok
 
 

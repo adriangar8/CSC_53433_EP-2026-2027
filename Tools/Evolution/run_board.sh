@@ -268,6 +268,7 @@ if want_stage contact; then
         say "$UNITY -batchmode -nographics -projectPath . -executeMethod KingdomsTournamentScene.RunCommandLine -out $TOURNAMENT_SCENE -logFile $DIR/tournament-scene.log"
         say "$UNITY -batchmode -nographics -projectPath . -executeMethod KingdomsBatch.RunCommandLine -asset K08_Contact -variant <variant> -logFile $DIR/contact-<variant>.log   (once per line of contact-variants.txt, all its seeds; also K08_ContactControl, seeds 1-30)"
         say "python3 -I Tools/Evolution/tournament.py $MANIFEST --stage contact > $DIR/contact-analysis.txt"
+        say "python3 -I Tools/Evolution/first_meal.py $MANIFEST --out $DIR/first-meal.txt   (T8, offline, from the death rows)"
     else
         src=$(sources)
         if [ -z "$src" ]; then say "no extended run with a takeoff in the manifest: no contact tournament"; else
@@ -280,6 +281,7 @@ if want_stage contact; then
             python3 -I Tools/Evolution/make_tournament_scenario.py --contact --list "$DIR/contact-variants.txt" $src | tee -a "$DIR/board.log"
             run_variants "$DIR/contact-variants.txt" contact
             python3 -I Tools/Evolution/tournament.py "$MANIFEST" --stage contact > "$DIR/contact-analysis.txt" 2>&1; say "  contact analysis: exit $?, $DIR/contact-analysis.txt"
+            python3 -I Tools/Evolution/first_meal.py "$MANIFEST" --out "$DIR/first-meal.txt" > /dev/null 2>&1; say "  first_meal.py: exit $?, $DIR/first-meal.txt"
         fi
     fi
 fi
