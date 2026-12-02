@@ -274,6 +274,36 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-02: Training T2: BoardProbe, where do the soldiers stand?
+
+- Builds on: `NeuroStats` (teacher: `IStatsColumns` on a module, window by ring buffer), `KingdomCastles` / `KingdomGardens` /
+  `KingdomBoard` (our board), `KingdomsNeuralScene` (our builder), `Docs/Interface/22-extending-recipes.md`. `stats.csv` had no positions.
+- What I added: `Assets/Student/Kingdoms/BoardProbe.cs`, a read-only tick phase (just before Record) with `IStatsColumns`; the builder
+  `KingdomsNeuralScene.Build` adds it (`AddBoardProbe`); `KingdomsNeural.unity` regenerated; `Tools/Evolution/board_probe.py`;
+  tests `Assets/Student/Tests/BoardProbeTests.cs`.
+- How it works: every `sampleEvery` (5) ticks, for each living soldier: in own castle (the board's `CastleAt` owner equals the soldier's
+  species, the same test `KingdomCastles.IsHiddenFrom` uses; checked against `CastleAt` on a grid in a test), in an enemy castle, in a
+  garden (a board garden square and no castle: castle first), energy fraction (energy / max: hungry < 0.3, sated >= 0.7), distance to
+  the nearest living enemy (near < 15 m, far >= 40 m; no enemy alive = neither). Columns per army A: `A_pb_n`, `_own_castle`,
+  `_enemy_castle`, `_garden`, `_hungry_n`, `_hungry_garden`, `_sated_n`, `_sated_garden`, `_near_n`, `_near_own_castle`, `_far_n`,
+  `_far_own_castle` (counts over the window since the previous row; the first column read at a new tick closes the window) and the
+  constants `_castle_area_share`, `_garden_area_share` (area of own castles / gardens over the area of the kingdom, counted on a 1 m
+  grid with `SignedDepth`). Red: castles 340 m2 / 18 432 m2 = 0.0184, gardens 32 x 36 = 1152 / 18 432 = 0.0625. No castle and
+  garden overlap on this board (checked); the code still gives the castle precedence. No random number, no write, no event.
+  `board_probe.py`: per army and third of the run, turtling index = (own_castle/n) / castle_area_share, garden index likewise, share in
+  a garden for hungry vs sated, share in the own castle for near vs far enemy, raw counts; it also checks counts <= n and the constants.
+- Files and commits: see the commit of this entry on `train/t2-probe`; scene objects: `Lab1 World/Phases/Board probe` (component
+  `BoardProbe`, defaults). The semantic diff of the scene (hierarchy, components, properties with fileIDs resolved) adds only that
+  object and its entry in the Phases children; K03 and K05 assets unchanged.
+- Results and evidence (3 000 ticks, runs in `Logs/EvoSim/runs`, none committed): events_sha identical with and without the probe:
+  `r4_d100_c100` s10 16d62a473ef41ad8 (as T3d), s5 8c44835e81079b8f, `r4_d100_c100_nomut` s10 a0d9c3d239086e44. Red takeoff (s10): turtling
+  index 0.34 / 0.08 / 0.02 over the thirds, garden index 3.8 / 5.1 / 5.4, hungry in a garden 0.20 -> 0.27 against sated 0.33 -> 0.46.
+  Cost, seed 10 (326 900 soldier-ticks): 51 ms / 1000 soldier-ticks both with (16.7, 16.8, 17.0 s; one 59.7 s outlier) and without (16.6,
+  16.7 s) the probe: about +1 %, under the +10 % limit; one sample costs about 1.6 us per soldier.
+- References: none beyond the Unity docs.
+- Status: done; filtered tests pass (BoardProbeTests 3/3, PhaseConformance 15/15); the full EditMode suite is run by Karl.
+- AI assistance: Claude Code wrote the code, tests and script, ran the runs and wrote this entry.
+
 ### 2026-12-02: Training T3d: takeoff harvest at 100/10/100 (K05 r4)
 
 - Builds on: T3b (below): `board_takeoff.py`, the `r3_*` study; T3 `r2_meal50_low_dense` (100/10/200, meal energy 50).
