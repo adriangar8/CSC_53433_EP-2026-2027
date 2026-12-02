@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a848ffdcb441a8448c1b33aeb415ce1, type: 3}
+  m_Name: K07_TournamentControl
+  m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.ScenarioAsset
+  title: K07 Tournament control
+  scene: Assets/Student/Scenes/KingdomsTournament.unity
+  set:
+  - path: red/Species/initialPopulation
+    value: 40
+  - path: red/FloorRule/floor
+    value: 0
+  - path: red/CapRule/cap
+    value: 40
+  - path: red/MatingRule/maturity
+    value: 20
+  - path: red/MatingRule/mateEnergy
+    value: 30
+  - path: red/Diet/killChance
+    value: 0.25
+  - path: red/Stats/Metabolism/baseCost
+    value: 0.2
+  - path: red/Stats/Energy/start
+    value: 60
+  - path: red/Stats/Metabolism/moveCost
+    value: 0.2
+  - path: blue/Species/initialPopulation
+    value: 40
+  - path: blue/FloorRule/floor
+    value: 0
+  - path: blue/CapRule/cap
+    value: 40
+  - path: blue/MatingRule/maturity
+    value: 20
+  - path: blue/MatingRule/mateEnergy
+    value: 30
+  - path: blue/Diet/killChance
+    value: 0.25
+  - path: blue/Stats/Metabolism/baseCost
+    value: 0.2
+  - path: blue/Stats/Energy/start
+    value: 60
+  - path: blue/Stats/Metabolism/moveCost
+    value: 0.2
+  - path: Environment/Grass/Edible/energy
+    value: 50
+  variants:
+  - name: founders_v_founders_Ared-control
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    remove:
+    - Phases/Breed
+  seeds: 0100000002000000030000000400000005000000060000000700000008000000090000000a0000000b0000000c0000000d0000000e0000000f000000100000001100000012000000130000001400000015000000160000001700000018000000190000001a0000001b0000001c0000001d0000001e000000
+  ticks: 1100
+  brain: 
+  expect:
+  - invariants
+  tier: T2
