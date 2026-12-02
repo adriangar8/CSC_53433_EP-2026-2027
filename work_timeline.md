@@ -274,6 +274,29 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-02: Training T5: tournament building blocks (army export, army gene, tournament scene, pilot)
+
+- Builds on: `GardenNeuralGenomeGene` (model of the gene), `KingdomsGardenScene` (model of the builder), `make_garden_scenario.board_rules()`, the K05 variant
+  `r4_d100_c100`, the extended 10 000-tick run `K05_BoardNeural-r4_d100_c100-s10-20261202-020258`. No change to K03-K06, the board code, EvoSim or `Kingdoms.unity`.
+- What I added: (1) `Tools/Evolution/export_army.py RUN --species red|blue|winner --tick N|end --out FILE`: the living soldiers (generation >= 1) of one army at a
+  tick, rebuilt from `events.jsonl` + `vectors.jsonl`, as JSON. Alive at N = created at t <= N and no death row with t <= N (a death at tick N is not alive at N);
+  `end` = no death row. (2) `ArmyGenomeGene` (`Assets/Student/Tournament/`): a `NeuralGenomeGene` whose founder pool is the file (one allele per soldier, file
+  order, origin label); empty file = standard pool; wrong length throws; no random draw. (3) `KingdomsTournamentScene` (Tools > Kingdoms > Build Tournament Scene,
+  `-executeMethod KingdomsTournamentScene.RunCommandLine -out path`): builds `KingdomsTournament.unity` from `KingdomsNeural.unity`, swapping the genes. (4)
+  `make_tournament_scenario.py` writes K07 (generated asset not committed): K05 r4_d100_c100 settings, 40 per army, floor 0, cap 40, seeds 1-3, 3000 ticks, variants
+  `founders_vs_founders`, `late_red_vs_founders_blue`, `founders_red_vs_late_blue`, `late_vs_early`. (5) `tournament_report.py`: survivors, kills, deaths by cause,
+  births, immigrants and near-enemy share at chosen ticks.
+- How it works: no births without touching a network input: every K07 variant has `remove: Phases/Breed` (the breed phase GameObject is switched off), so no egg is
+  laid and no mating cost is paid. Maturity and mate energy stay at the evolution values (20 / 30), so input 2 (age/maturity), input 3 (ready to mate) and the
+  ReadyKin ray hit read as in the evolution runs. Founders are drawn with replacement from the pool (`World.FounderGenome`), so an army of 40 is a sample of the file.
+- Files and commits: `Tools/Evolution/{export_army.py,make_tournament_scenario.py,tournament_report.py}`, `Assets/Student/Tournament/ArmyGenomeGene.cs`,
+  `Assets/Student/Editor/KingdomsTournamentScene.cs`, `Assets/Student/Tests/{ArmyGenomeGeneTests.cs,Student.Tests.asmdef}`, this entry; branch `train/t5-tournament`.
+- Results and evidence: export `--tick end` on the s10 run = the 96 red soldiers of `final_population.json` (gen >= 1); `--tick 3000` = 99 soldiers = stats pop 99 minus
+  0 founders/immigrants alive (checked also at t = 200/500/1000, both armies). 7 EditMode tests pass. Pilot: no births, no immigrants in any run; same-seed rerun gives the same
+  events hash; everyone still alive at tick 1500 dies of old age (162 deaths, all at t = 1500), so the tournament tick must be below 1500. Tables in the T5 handoff.
+- Status: full suite not run (Karl runs it); `late` army is from one run (s10, red); no choice of T yet.
+- AI assistance: Claude Code wrote the code and ran the checks; Karl reviews.
+
 ### 2026-12-02: Training T4a2: garden rules (takeoff filter, no-mutation garden)
 
 - Builds on: T4a (`run_board.sh`, `board_pipeline.py`, `make_garden_scenario.py --board`), `board_takeoff.py`, `garden.py`, the K05 variant
