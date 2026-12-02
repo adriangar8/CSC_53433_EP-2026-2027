@@ -10,7 +10,8 @@ using UnityEngine.SceneManagement;
 /// Builds the common-garden scene (G4) from the neural Kingdoms scene: the neural genome of every species becomes a
 /// <see cref="GardenNeuralGenomeGene"/> (same settings), whose founder pool is evolved, founder and drifted networks. The
 /// source run is a field of the gene: a scenario sets it per variant (path <c>red/Brain/GardenNeuralGenomeGene/sourceRun</c>),
-/// or pass it here to write it into the scene. Population, floor, cap and length are the scenario's (K04).
+/// or pass it here to write it into the scene. Population, floor, cap and length are the scenario's (K04). The
+/// <see cref="BoardProbe"/> of the scene (it comes from the neural scene) gets <c>groupSplit</c> on, so its columns follow the three cohorts.
 /// </summary>
 public static class KingdomsGardenScene
 {
@@ -58,8 +59,16 @@ public static class KingdomsGardenScene
                 Object.DestroyImmediate(old);
                 swapped++;
             }
+            int probes = 0;
+            foreach (var probe in world.GetComponentsInChildren<BoardProbe>(true))      // the cohorts are the point of a garden: count them apart (T2c)
+            {
+                var so = new SerializedObject(probe);
+                so.FindProperty("groupSplit").boolValue = true;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                probes++;
+            }
             EditorSceneManager.SaveScene(scene, outScene);
-            return $"{outScene} built from {sourceScene}; {swapped} genes are garden genes";
+            return $"{outScene} built from {sourceScene}; {swapped} genes are garden genes; groupSplit on {probes} probe(s)";
         }
         finally
         {

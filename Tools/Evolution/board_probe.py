@@ -25,17 +25,44 @@ Runs made with the approach columns (T2b) get a second table per army and third,
                 (positive = moved away), m per sample interval and per tick
   speed         for comparison, the mean and the maximum of the <army>_nn_speed column of the rows (m per tick), and the largest
                 closing the sample interval allows (that maximum x sample interval); closing means above it are a bug
+With --groups (garden runs made with the probe's groupSplit, T2c) the script prints instead, per run and group (evolved,
+founder, drifted: the origin label of the initial cohort's founder allele; "other" only as a count; descendants are not in any
+group), over the whole run and both armies pooled (the sums of the stats.csv rows):
+  n        soldier-samples of the group      gar   share of them in a garden (group_garden / group_n; no area correction)
+  in/out   mean ground-plane displacement between two samples, m per sample, of soldiers that were in / outside a garden at the
+           first sample (in_disp / in_n, out_disp / out_n); compare with sampleEvery x speed
+  clos     closing distance toward the nearest garden of hungry soldiers outside every garden, m per sample (out_hungry_closing /
+           out_hungry_n), and as a share of the mean displacement outside (clos / out)
+  away     same-enemy near-away, m per sample: change of the distance to the enemy that was nearest at the first sample (< 15 m),
+           counted only if it is alive at the second (near_same_away / near_same_n); positive = moved away
+Then, per arm (full: variants src-...; nomut: nomut-src-...) and over the runs (one run = one variant and seed, evolved and
+founder paired within the run): the mean of evolved - founder for each measure, its t 95 % interval over the runs and the number
+of runs with a positive difference. A run without a measure for both groups (a 0 / 0) is left out of that measure. Runs without
+the group columns are skipped with a note. Checks per run: the groups add up to at most the army column in every row, and to
+exactly the army column in a row whose window is the first sample alone (t < --sample-every, only a run made with a few ticks
+has one: stats.csv rows are 100 ticks apart, so a normal run's first row already holds descendants).
 A share with no samples (0 / 0) prints "-".  Each run is also checked: counts <= n and in the same row, the constants in [0, 1]
 and constant over the run; problems are printed at the end of its table and the exit code is 1.
 """
 import argparse
 import csv
 import glob
+import json
+import math
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from board_demography import find_runs  # noqa: E402
+
+GROUPS = ["evolved", "founder", "drifted", "other"]
+GROUP_PARTS = ["n", "garden", "hungry_n", "hungry_garden", "out_hungry_n", "out_hungry_closing", "out_sated_n", "out_sated_closing",
+               "near_same_n", "near_same_away", "in_n", "in_disp", "out_n", "out_disp"]
+T95 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101,
+       2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042]
+MEASURES = [("gar", "garden share"), ("in", "displacement in a garden, m/sample"), ("out", "displacement outside, m/sample"),
+            ("clos", "hungry closing outside, m/sample"), ("closs", "closing as a share of the displacement outside"),
+            ("away", "same-enemy near-away, m/sample")]
 
 APPROACH = ["out_hungry_n", "out_hungry_closing", "out_sated_n", "out_sated_closing", "near_away_n", "near_away"]
 PARTS = ["n", "own_castle", "enemy_castle", "garden", "hungry_n", "hungry_garden", "sated_n", "sated_garden",
@@ -147,16 +174,112 @@ def table(run, rows, armies, every=5):
     return not problems
 
 
+def group_sums(rows, armies):
+    """{group: {part: sum over the rows and the armies}}, or None when a run has no group columns."""
+    if not rows or not all(f"{a}_pbg_evolved_n" in rows[0] for a in armies):
+        return None
+    return {g: {c: sum(float(r[f"{a}_pbg_{g}_{c}"]) for r in rows for a in armies) for c in GROUP_PARTS} for g in GROUPS}
+
+
+def group_measures(s):
+    """The six measures of one group's sums (None for a 0 / 0)."""
+    out_mean = ratio(s["out_disp"], s["out_n"])
+    clos = ratio(s["out_hungry_closing"], s["out_hungry_n"])
+    return {"gar": ratio(s["garden"], s["n"]), "in": ratio(s["in_disp"], s["in_n"]), "out": out_mean, "clos": clos,
+            "closs": ratio(clos, out_mean) if clos is not None and out_mean else None, "away": ratio(s["near_same_away"], s["near_same_n"])}
+
+
+def check_groups(rows, armies, every=5):
+    problems = []
+    for r in rows:
+        first = int(r["t"]) < every                  # the window holds only the sample of tick 0: the groups are the whole cohort
+        for a in armies:
+            total = float(r[f"{a}_pb_n"])
+            parts = {c: sum(float(r[f"{a}_pbg_{g}_{c}"]) for g in GROUPS) for c in ("n", "garden", "hungry_n", "in_n", "out_n")}
+            for c, v in parts.items():
+                whole = float(r[f"{a}_pb_{c}"]) if c in ("n", "garden", "hungry_n", "in_n", "out_n") else 0
+                if v > whole + 1e-9:
+                    problems.append(f"{a}: t={r['t']} groups' {c} {v:.0f} exceed the army's {whole:.0f}")
+            if first and total > 0 and parts["n"] != total:
+                problems.append(f"{a}: t={r['t']} the groups' n {parts['n']:.0f} is not the cohort {total:.0f}")
+    return problems
+
+
+def t_interval(diffs):
+    n = len(diffs)
+    m = sum(diffs) / n
+    if n < 2:
+        return m, None
+    se = math.sqrt(sum((x - m) ** 2 for x in diffs) / (n - 1) / n)
+    h = (T95[n - 2] if n - 1 <= 30 else 2.021 if n - 1 <= 40 else 2.000 if n - 1 <= 60 else 1.980 if n - 1 <= 120 else 1.960) * se
+    return m, h
+
+
+def groups_report(runs, max_t, armies_arg, every=5):
+    per_run = []        # (arm, run name, {group: sums})
+    ok = True
+    skipped = []
+    for run in runs:
+        rows = load(run, max_t)
+        armies = armies_of(rows, armies_arg)
+        sums = group_sums(rows, armies) if armies else None
+        if sums is None:
+            skipped.append(run.name)
+            continue
+        try:
+            info = json.loads((Path(run) / "run_info.json").read_text())
+        except (OSError, ValueError):
+            info = {}
+        arm = "nomut" if str(info.get("variant", run.name)).startswith("nomut-") or "nomut-src" in run.name else "full"
+        per_run.append((arm, run.name, sums))
+        print(f"\n{run.name}   arm {arm}, armies {','.join(armies)}, rows {len(rows)}")
+        print("group     n      gar     in     out    clos   clos/out   away  | near_same_n  in_n  out_n  hungry_out_n")
+        for g in GROUPS[:3]:
+            m = group_measures(sums[g])
+            print(f"{g:<8}{sums[g]['n']:6.0f}  {fmt(m['gar'], 3):>6} {fmt(m['in']):>6} {fmt(m['out']):>6} {fmt(m['clos']):>7} {fmt(m['closs']):>8} "
+                  f"{fmt(m['away']):>7}  | {sums[g]['near_same_n']:10.0f} {sums[g]['in_n']:5.0f} {sums[g]['out_n']:6.0f} {sums[g]['out_hungry_n']:12.0f}")
+        print(f"other   {sums['other']['n']:6.0f}  (not a group of the garden)")
+        for p in check_groups(rows, armies, every)[:10]:
+            print("  PROBLEM:", p)
+            ok = False
+    if skipped:
+        print(f"\nSkipped, no group columns (made without groupSplit): {len(skipped)} runs, e.g. {skipped[0]}")
+    if not per_run:
+        print("\nno run with group columns: no comparison")
+        return ok
+    for arm, label in (("full", "full arm (mutation on)"), ("nomut", "no-mutation arm")):
+        mine = [(n, s) for a, n, s in per_run if a == arm]
+        print(f"\n{label}: {len(mine)} runs, evolved - founder (mean, t 95 % interval over runs, runs with a positive difference)")
+        if not mine:
+            continue
+        for key, name in MEASURES:
+            diffs = []
+            for _, s in mine:
+                e, f = group_measures(s["evolved"])[key], group_measures(s["founder"])[key]
+                if e is not None and f is not None:
+                    diffs.append(e - f)
+            if not diffs:
+                print(f"  {name:<50} no run with both groups")
+                continue
+            m, h = t_interval(diffs)
+            ci = "n/a (one run)" if h is None else f"{m - h:+.3f} to {m + h:+.3f}"
+            print(f"  {name:<50} {m:+.3f}  [{ci}]  positive in {sum(1 for d in diffs if d > 0)} of {len(diffs)} runs")
+    return ok
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("runs", nargs="*")
     ap.add_argument("--max-t", type=int, default=None)
     ap.add_argument("--sample-every", type=int, default=5, help="the probe's sampleEvery (default 5)")
     ap.add_argument("--armies", default="")
+    ap.add_argument("--groups", action="store_true", help="garden runs: the evolved / founder / drifted comparison (T2c)")
     a = ap.parse_args()
     runs = find_runs(a.runs)
     if not runs:
         sys.exit("no run folders found")
+    if a.groups:
+        sys.exit(0 if groups_report(runs, a.max_t, [x for x in a.armies.split(",") if x], a.sample_every) else 1)
     ok = True
     for run in runs:
         rows = load(run, a.max_t)

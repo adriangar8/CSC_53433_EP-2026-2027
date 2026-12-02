@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Linq;
 using EvoSim;
+using EvoSim.Neuro;
 using EvoSim.Testing;
 using NUnit.Framework;
 using UnityEngine;
@@ -21,9 +23,9 @@ public class BoardProbeTests : WorldFixture
     static Vector3 Centre(RectInt r) => new Vector3(r.center.x, 0f, r.center.y);
 
     /// <summary>A soldier at a point. The board moves founders into their territory when they are born, so the soldier is put back after.</summary>
-    static Animal Soldier(World w, string army, Vector3 p)
+    static Animal Soldier(World w, string army, Vector3 p, Genome genome = null)
     {
-        var a = Place.Animal(w.FindSpecies(army), p);
+        var a = Place.Animal(w.FindSpecies(army), p, genome);
         a.Position = p;
         a.PreviousPosition = p;
         w.Space.Moved(a);
@@ -198,5 +200,171 @@ public class BoardProbeTests : WorldFixture
         Assert.AreEqual(1, Col(w, "red_pb_out_sated_n"));
         Assert.AreEqual(2, Col(w, "red_pb_out_sated_closing"), 1e-4);
         Assert.AreEqual(3, probe.Tracked(0), "the dead soldier dropped out");
+    }
+
+    // ---- T2c: groups, same-enemy near-away, displacement -------------------------------------------------------------
+
+    /// <summary>The board with a neural gene after the rest gene in each army (so the origin is read at the right locus), the probe with groupSplit on or off.</summary>
+    World BoardNeural(bool groups, string name, int every = 5)
+    {
+        void Army(WorldBuilder b, string id) => b.Species(id, s => s.PreyBody().Action<RestAction>("rest")
+            .Module<NeuralGenomeGene>(g => { g.SetLabel("brain"); g.Configure(new[] { 3 }, 4); }, "Brain"));
+        var b = New(name: name).Flat(192, 192).Food(0f, 0f).Carcasses()
+            .Service<KingdomBoard>("Kingdom board").Phase<BoardProbe>(p => p.Configure(every, groups: groups));
+        Army(b, "red");
+        Army(b, "blue");
+        return b.Build();
+    }
+
+    int salt;
+
+    /// <summary>The i-th point of a row at z = 100 that is in no castle and no garden (3 m margin), 10 m apart.</summary>
+    static Vector3 Open(World w, int i)
+    {
+        var board = w.Service<KingdomBoard>();
+        bool Free(float x) => board.Castles.All(c => !Near(c.rect, x)) && board.Gardens.All(g => !Near(g.rect, x));
+        bool Near(RectInt r, float x) => x > r.xMin - 3f && x < r.xMax + 3f && 100f > r.yMin - 3f && 100f < r.yMax + 3f;
+        int found = -1;
+        for (float x = 1f; x < 191f; x += 10f) if (Free(x) && ++found == i) return Place.At(x, 100f);
+        throw new System.InvalidOperationException("no free point on the row");
+    }
+
+    /// <summary>A soldier whose neural allele carries the origin label <paramref name="origin"/> (a new value each time, so it is a new allele).</summary>
+    Animal Cohort(World w, string army, Vector3 p, string origin)
+    {
+        var s = w.FindSpecies(army);
+        var alleles = new Allele[s.Genes.Count];
+        for (int i = 0; i < alleles.Length; i++)
+        {
+            if (s.Genes[i] is NeuralGenomeGene neural)
+            {
+                var v = new float[neural.Layout.VectorLength];
+                v[0] = ++salt;
+                alleles[i] = w.Alleles.Register(neural, AlleleValue.OfVector(v), origin);
+            }
+            else { var f = s.Genes[i].FounderPool[0]; alleles[i] = w.Alleles.Register(s.Genes[i], f.Value, f.Origin); }
+        }
+        return Soldier(w, army, p, new Genome(s, alleles));
+    }
+
+    [Test, Description("A soldier's group is the origin of its neural founder allele, fixed at the first sample; soldiers born later are in no group; the groups add up to the army")]
+    public void GroupsFollowTheOriginAndIgnoreDescendants()
+    {
+        var w = BoardNeural(true, "probe groups");
+        var garden = w.Service<KingdomBoard>().Gardens.First(g => g.owner == "red").rect;
+        Cohort(w, "red", Place.At(garden.center.x, garden.center.y), "evolved");     // in a garden
+        Cohort(w, "red", Open(w, 0), "evolved");
+        Cohort(w, "red", Open(w, 1), "founder");
+        Cohort(w, "red", Open(w, 2), "drifted");
+        Cohort(w, "red", Open(w, 3), "mutant");                              // any other label: other
+        Cohort(w, "blue", Open(w, 4), "evolved");
+        w.Advance(1);                                                                 // tick 0: the first sample fixes the groups
+        Assert.AreEqual(5, Col(w, "red_pb_n"));
+        Assert.AreEqual(2, Col(w, "red_pbg_evolved_n"));
+        Assert.AreEqual(1, Col(w, "red_pbg_founder_n"));
+        Assert.AreEqual(1, Col(w, "red_pbg_drifted_n"));
+        Assert.AreEqual(1, Col(w, "red_pbg_other_n"));
+        Assert.AreEqual(1, Col(w, "red_pbg_evolved_garden"));
+        Assert.AreEqual(0, Col(w, "red_pbg_founder_garden"));
+        Assert.AreEqual(1, Col(w, "blue_pbg_evolved_n"), "armies are kept apart");
+
+        Cohort(w, "red", Open(w, 5), "evolved");                            // born after the first sample: no group
+        w.Advance(5);
+        Assert.AreEqual(6, Col(w, "red_pb_n"));
+        Assert.AreEqual(2, Col(w, "red_pbg_evolved_n"), "a later soldier is not in the initial cohort");
+        Assert.AreEqual(5, new[] { "evolved", "founder", "drifted", "other" }.Sum(g => Col(w, "red_pbg_" + g + "_n")));
+    }
+
+    [Test, Description("Same-enemy near-away: a switch of the nearest enemy does not change what it measures; a dead enemy is not counted; the old near_away is unchanged")]
+    public void SameEnemyRule()
+    {
+        var w = BoardNeural(true, "probe same enemy");
+        var redA = Soldier(w, "red", Place.At(5f, 20f));
+        var a1 = Soldier(w, "blue", Place.At(10f, 20f));         // 5 m from redA: its nearest
+        var a2 = Soldier(w, "blue", Place.At(5f, 60f));          // 40 m away
+        var redB = Soldier(w, "red", Place.At(100f, 20f));
+        var b1 = Soldier(w, "blue", Place.At(106f, 20f));        // 6 m from redB
+        var b2 = Soldier(w, "blue", Place.At(100f, 80f));        // 60 m
+        w.Advance(1);
+        MoveTo(w, a1, 25f, 20f);                                 // redA's nearest leaves (20 m) and another one arrives at 4 m
+        MoveTo(w, a2, 5f, 24f);
+        w.RecordDeath(b1, "test");                               // redB's nearest dies; the other is 60 m away
+        w.Advance(5);
+        Assert.AreEqual(2, Col(w, "red_pb_near_away_n"), "the old column compares whatever is nearest");
+        Assert.AreEqual((4f - 5f) + (60f - 6f), Col(w, "red_pb_near_away"), 1e-3);
+        Assert.AreEqual(1, Col(w, "red_pb_near_same_n"), "only redA's enemy is alive at both samples");
+        Assert.AreEqual(20f - 5f, Col(w, "red_pb_near_same_away"), 1e-3, "the distance to the first enemy, not to the new nearest");
+        Assert.AreEqual(1, Col(w, "red_pbg_founder_near_same_n"));
+        Assert.AreEqual(15f, Col(w, "red_pbg_founder_near_same_away"), 1e-3);
+        Assert.AreEqual(0, Col(w, "red_pbg_evolved_near_same_n"));
+    }
+
+    [Test, Description("Displacement is added to in_* when the soldier was in a garden at the previous sample, else to out_*, per army and per group")]
+    public void DisplacementInAndOutOfGardens()
+    {
+        var w = BoardNeural(true, "probe displacement");
+        var board = w.Service<KingdomBoard>();
+        var garden = board.Gardens.First(g => g.owner == "red").rect;
+        var far = Place.At(5f, 187f);
+        foreach (var g in board.Gardens) Assert.IsFalse(far.x >= g.rect.xMin && far.x < g.rect.xMax && far.z >= g.rect.yMin && far.z < g.rect.yMax, "the walker starts outside every garden");
+        var stays = Cohort(w, "red", Place.At(garden.center.x, garden.center.y), "evolved");    // in a garden, moves 1 m inside it
+        var leaves = Cohort(w, "red", Place.At(garden.center.x, garden.center.y - 1f), "founder");   // in a garden, walks out
+        var walks = Cohort(w, "red", far, "founder");                                          // outside, moves 4 m
+        w.Advance(1);
+        Assert.AreEqual(0, Col(w, "red_pb_in_n") + Col(w, "red_pb_out_n"), "no previous sample yet");
+        MoveTo(w, stays, garden.center.x + 0.6f, garden.center.y + 0.8f);
+        var outside = Place.At(garden.xMax + 30f, garden.center.y);
+        float leap = Vector3.Distance(leaves.Position, outside);
+        MoveTo(w, leaves, outside.x, outside.z);
+        MoveTo(w, walks, far.x + 4f, far.z);
+        w.Advance(5);
+        Assert.AreEqual(2, Col(w, "red_pb_in_n"));
+        Assert.AreEqual(1f + leap, Col(w, "red_pb_in_disp"), 1e-3, "the soldier that left was in a garden at the previous sample");
+        Assert.AreEqual(1, Col(w, "red_pb_out_n"));
+        Assert.AreEqual(4f, Col(w, "red_pb_out_disp"), 1e-3);
+        Assert.AreEqual(1, Col(w, "red_pbg_evolved_in_n"));
+        Assert.AreEqual(1f, Col(w, "red_pbg_evolved_in_disp"), 1e-3);
+        Assert.AreEqual(1, Col(w, "red_pbg_founder_in_n"));
+        Assert.AreEqual(leap, Col(w, "red_pbg_founder_in_disp"), 1e-3);
+        Assert.AreEqual(1, Col(w, "red_pbg_founder_out_n"));
+        Assert.AreEqual(4f, Col(w, "red_pbg_founder_out_disp"), 1e-3);
+    }
+
+    [Test, Description("groupSplit off: no new columns, and the old columns have the same values as with groupSplit on")]
+    public void GroupSplitOffLeavesTheOldColumnsAlone()
+    {
+        var off = BoardNeural(false, "probe off");
+        var on = BoardNeural(true, "probe on");
+        var old = new List<string>();
+        foreach (var army in new[] { "red", "blue" })
+        {
+            old.AddRange(new[] { "pb_n", "pb_own_castle", "pb_enemy_castle", "pb_garden", "pb_hungry_n", "pb_hungry_garden", "pb_sated_n",
+                "pb_sated_garden", "pb_near_n", "pb_near_own_castle", "pb_far_n", "pb_far_own_castle", "pb_out_hungry_n",
+                "pb_out_hungry_closing", "pb_out_sated_n", "pb_out_sated_closing", "pb_near_away_n", "pb_near_away",
+                "pb_castle_area_share", "pb_garden_area_share" }.Select(n => army + "_" + n));
+        }
+        CollectionAssert.AreEqual(old, off.GetComponentInChildren<BoardProbe>(true).StatColumns.ToList(), "the old columns, in the old order");
+        var onColumns = on.GetComponentInChildren<BoardProbe>(true).StatColumns.ToList();
+        CollectionAssert.AreEqual(old, onColumns.Where(old.Contains).ToList(), "with groupSplit on the old columns are the same and first for each army");
+        Assert.AreEqual(old.Count + 2 * (6 + 4 * 14), onColumns.Count, "six army columns and four groups of 14 per army");
+        Assert.IsTrue(onColumns.Contains("red_pbg_drifted_out_disp") && onColumns.Contains("blue_pb_near_same_away"));
+
+        var garden = off.Service<KingdomBoard>().Gardens.First(g => g.owner == "red").rect;
+        var movers = new List<(World w, Animal a)>();
+        foreach (var w in new[] { off, on })
+        {
+            var h = Soldier(w, "red", Place.At(garden.xMin - 10f, garden.center.y));
+            h[w.FindSpecies("red").Declarations.FindStat("energy")] = 10f;
+            Soldier(w, "red", Place.At(5f, 187f));
+            Soldier(w, "blue", Place.At(10f, 187f));
+            movers.Add((w, h));
+        }
+        for (int step = 0; step < 3; step++)
+        {
+            off.Advance(5); on.Advance(5);
+            foreach (var (w, a) in movers) MoveTo(w, a, a.Position.x + 2f, a.Position.z);
+            foreach (var c in old) Assert.AreEqual(Col(off, c), Col(on, c), 1e-9, $"{c} at step {step}");
+        }
+        Assert.Greater(Col(off, "red_pb_out_hungry_n") + Col(off, "red_pb_n"), 0, "the check looked at something");
     }
 }

@@ -11,7 +11,7 @@
 #            World/noMutation true), only those in which an army takes off at the run's own end (board_takeoff.py rule, --takeoff);
 #            $DIR/garden-sources.txt lists every candidate as included or excluded with the reason. Then the board garden scene,
 #            then one launch per K06 variant (3 seeds each)
-#   analyse  garden.py on the K06 runs
+#   analyse  garden.py on the K06 runs > $DIR/garden-analysis.txt; board_probe.py --groups on the same runs > $DIR/probe-groups.txt (T2c)
 #   contact  (T6b, the last stage, after tournament) K08_Contact.asset: the tournament's armies and scene, but both armies start within
 #            10 m or 25 m of the border on their own side (ContactStart/width), pairings a10000 v founders, a3000 v founders, a10000 v a3000
 #            (_nomut sources: a10000 v founders), both assignments, seeds 1-5; K08_ContactControl.asset (founders v founders, seeds 1-30);
@@ -180,10 +180,14 @@ fi
 # ---------------------------------------------------------------- analyse
 if want_stage analyse; then
     say "== analyse: garden.py on the K06 runs"
-    if [ $DRY -eq 1 ]; then say "python3 -I Tools/Evolution/garden.py \$(K06 run folders) > $DIR/garden-analysis.txt"; else
+    if [ $DRY -eq 1 ]; then
+        say "python3 -I Tools/Evolution/garden.py \$(K06 run folders) > $DIR/garden-analysis.txt"
+        say "python3 -I Tools/Evolution/board_probe.py --groups \$(K06 run folders) > $DIR/probe-groups.txt"
+    else
         g=$($PIPE folders "$MANIFEST" --stage garden)
         if [ -z "$g" ]; then say "no K06 run in the manifest: no analysis"; else
             python3 -I Tools/Evolution/garden.py $g > "$DIR/garden-analysis.txt" 2>&1; say "  garden.py: exit $?, $DIR/garden-analysis.txt"
+            python3 -I Tools/Evolution/board_probe.py --groups $g > "$DIR/probe-groups.txt" 2>&1; say "  board_probe.py --groups: exit $?, $DIR/probe-groups.txt"
         fi
     fi
 fi

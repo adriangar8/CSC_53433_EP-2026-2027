@@ -394,6 +394,31 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
   was open), the `-out` command-line path of `KingdomsGardenScene` (built through the editor with the same `Build` call), the garden stage end to end.
 - AI assistance: Claude Code wrote the scripts and the C# change and ran the checks; Karl reviews and runs the pipeline.
 
+### 2026-12-02: Training T2c: BoardProbe groups (evolved, founder, drifted), same-enemy near-away, displacement
+
+- Builds on: T2 and T2b (below): `BoardProbe`, `board_probe.py`; T4 `GardenNeuralGenomeGene` (the origin labels).
+- What I added: a `groupSplit` setting on `BoardProbe` (off by default; `KingdomsGardenScene.Build` switches it on). When on, `stats.csv` gets per army
+  `A_pbg_<group>_<counter>` for the groups evolved, founder, drifted, other and 14 counters (n, garden, hungry_n, hungry_garden, out_hungry_n,
+  out_hungry_closing, out_sated_n, out_sated_closing, near_same_n, near_same_away, in_n, in_disp, out_n, out_disp), and the army columns
+  `A_pb_near_same_n`, `_near_same_away`, `_in_n`, `_in_disp`, `_out_n`, `_out_disp`. `board_probe.py --groups`; a call in the analyse stage of `run_board.sh`
+  (`$DIR/probe-groups.txt`); four tests.
+- How it works: the group is the origin label of the soldier's founder allele (`Genome[locus].Origin`, the label `Alleles.Register` stores and
+  `alleles.jsonl` shows), read at the species' first `NeuralGenomeGene`; fixed at the first sample by animal id, so descendants are in no group (group
+  columns are the initial cohort only; they add up to at most the army columns). Same-enemy near-away: a soldier whose nearest enemy at the previous
+  sample was < 15 m away counts only if that enemy (id kept in `Seen`) is alive now, with current - previous distance to that enemy (the old
+  `pb_near_away` is unchanged and still compares whatever is nearest). Displacement: ground-plane distance between two samples, to `in_*` when the soldier
+  was inside a garden (distance 0) at the previous sample, else `out_*`. `--groups` pools both armies and the whole run per group, then pairs evolved
+  with founder within each run and gives the mean difference with a t 95 % interval and the runs with a positive difference, per arm.
+- Files and commits: `Assets/Student/Kingdoms/BoardProbe.cs`, `Assets/Student/Tests/BoardProbeTests.cs`, `Assets/Student/Editor/KingdomsGardenScene.cs`,
+  `Assets/Student/Scenes/KingdomsBoardGarden.unity` (groupSplit 1), `Tools/Evolution/board_probe.py`, `Tools/Evolution/run_board.sh`; branch `train/t2c-probe-groups`.
+- Results and evidence: read-only: events hashes of 8 K06 runs (full and no-mutation, 2 sources x seeds 1, 2) equal the manifest
+  `Logs/EvoSim/board-20261202/manifest.csv`; K05 `r4_d100_c100` s1 and K07 `a3000_v_founders_Ared-r4_d100_c100-s1` s1 equal too, and their `stats.csv` are
+  byte-identical to the old runs. Old columns of a K06 run are identical with groupSplit on. At the first sample evolved + founder + drifted + other = 45
+  per army (3 sources). Cost in the editor, same run four times: 69.5, 67.7 s without, 68.2, 75.1 s with the new columns (+0.7 % on the minima, +4.5 % on the
+  means; run-to-run noise about 5 %). The numbers `--groups` prints are in the handoff of the task, not interpreted here.
+- Status: done; filtered tests `BoardProbeTests` 8/8. Not run: the full EditMode suite (Karl), a real `run_board.sh` analyse stage.
+- AI assistance: Claude Code wrote the code, tests and script, ran the runs and wrote this entry.
+
 ### 2026-12-02: Training T2b: BoardProbe approach rates (responding without reverse causality)
 
 - Builds on: T2 (below): `BoardProbe`, `board_probe.py`, `BoardProbeTests`.
