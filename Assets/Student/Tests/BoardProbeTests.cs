@@ -144,4 +144,59 @@ public class BoardProbeTests : WorldFixture
         w.Advance(5);
         Assert.AreEqual(2, Col(w, "red_pb_n"), "only the living are looked at");
     }
+
+    static void MoveTo(World w, Animal a, float x, float z)
+    {
+        a.Position = Place.At(x, z);
+        a.PreviousPosition = a.Position;
+        w.Space.Moved(a);
+    }
+
+    [Test, Description("Approach sums on a hand-made case: closing distance toward a garden by energy class, nothing inside a garden, flee distance of a near soldier, a dead soldier dropped")]
+    public void ApproachRatesOnAHandMadeCase()
+    {
+        var w = Board(every: 5);
+        var board = w.Service<KingdomBoard>();
+        var probe = w.GetComponentInChildren<BoardProbe>(true);
+        var red = w.FindSpecies("red");
+        var energy = red.Declarations.FindStat("energy");
+        var garden = board.Gardens.First(g => g.owner == "red").rect;
+        float z = garden.center.y;
+
+        var hungry = Soldier(w, "red", Place.At(garden.xMin - 10f, z));      // 10 m from the garden, west of it
+        var sated = Soldier(w, "red", Place.At(garden.xMin - 12f, z));
+        var inside = Soldier(w, "red", Place.At(garden.center.x, z));
+        var runner = Soldier(w, "red", Place.At(5f, 187f));                  // far from the others, next to a blue soldier
+        var chaser = Soldier(w, "blue", Place.At(10f, 187f));
+        hungry[energy] = 10f; sated[energy] = 90f; inside[energy] = 10f; runner[energy] = 50f;
+        foreach (var a in new[] { hungry, sated, inside })
+            Assert.Greater(Vector3.Distance(a.Position, chaser.Position), 20f, "the pair is alone: the test places it far from the rest");
+
+        w.Advance(1);                                                        // tick 0: the first look, no previous sample yet
+        Assert.AreEqual(0, Col(w, "red_pb_out_hungry_n"));
+        Assert.AreEqual(0, Col(w, "red_pb_near_away_n"));
+        Assert.AreEqual(4, probe.Tracked(0));
+
+        MoveTo(w, hungry, garden.xMin - 8f, z);                              // 2 m toward the garden
+        MoveTo(w, sated, garden.xMin - 9f, z);                               // 3 m toward it
+        MoveTo(w, inside, garden.center.x + 1f, z);                          // inside before and after: counts nothing
+        MoveTo(w, runner, 1f, 187f);                                         // from 5 m to 9 m of the chaser: 4 m away
+        w.Advance(5);                                                        // tick 5: the second look
+        Assert.AreEqual(1, Col(w, "red_pb_out_hungry_n"));
+        Assert.AreEqual(2, Col(w, "red_pb_out_hungry_closing"), 1e-4);
+        Assert.AreEqual(1, Col(w, "red_pb_out_sated_n"));
+        Assert.AreEqual(3, Col(w, "red_pb_out_sated_closing"), 1e-4);
+        Assert.AreEqual(1, Col(w, "red_pb_near_away_n"));
+        Assert.AreEqual(4, Col(w, "red_pb_near_away"), 1e-4);
+        Assert.AreEqual(1, Col(w, "blue_pb_near_away_n"), "the chaser's enemy was near too: it sees the runner 4 m further");
+        Assert.AreEqual(4, Col(w, "blue_pb_near_away"), 1e-4);
+
+        w.RecordDeath(hungry, "test");                                       // dead: not counted, and forgotten at the next sample
+        MoveTo(w, sated, garden.xMin - 7f, z);                               // 2 m toward the garden again
+        w.Advance(5);                                                        // tick 10
+        Assert.AreEqual(0, Col(w, "red_pb_out_hungry_n"), "a dead soldier adds nothing");
+        Assert.AreEqual(1, Col(w, "red_pb_out_sated_n"));
+        Assert.AreEqual(2, Col(w, "red_pb_out_sated_closing"), 1e-4);
+        Assert.AreEqual(3, probe.Tracked(0), "the dead soldier dropped out");
+    }
 }

@@ -274,6 +274,32 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-02: Training T2b: BoardProbe approach rates (responding without reverse causality)
+
+- Builds on: T2 (below): `BoardProbe`, `board_probe.py`, `BoardProbeTests`.
+- What I added: six window-sum columns per army in `BoardProbe`: `A_pb_out_hungry_n`, `_out_hungry_closing`, `_out_sated_n`,
+  `_out_sated_closing`, `_near_away_n`, `_near_away`; a test `ApproachRatesOnAHandMadeCase`; a second table in `board_probe.py`.
+- How it works: the T2 counts compare where hungry and sated soldiers are, but eating in a garden makes a soldier sated, so a
+  hungry soldier being less often in a garden says nothing about responding. The probe now follows each soldier between two
+  samples (dictionary by animal id, rebuilt at every sample, so the dead drop out): distance to the nearest garden square (0 inside;
+  all gardens, because grass in any garden is edible by any soldier: `KingdomGardens` says raiding the enemy's farms is allowed),
+  energy fraction and distance to the nearest living enemy. A soldier outside every garden at both samples adds
+  closing = previous - current (positive = toward a garden) to the sum of its energy class at the previous sample (hungry < 0.3, sated
+  >= 0.7) and 1 to that count; a soldier whose nearest enemy was < 15 m away at the previous sample (and with an enemy alive at both)
+  adds current - previous (positive = moved away) and 1. `board_probe.py` prints closing / n in m per sample and per tick
+  (`--sample-every`, default 5), the flee distance, and the mean and maximum `nn_speed` for comparison. The old table is unchanged,
+  and runs without the new columns print only it.
+- Files and commits: `Assets/Student/Kingdoms/BoardProbe.cs`, `Assets/Student/Tests/BoardProbeTests.cs`, `Tools/Evolution/board_probe.py`,
+  `KingdomsNeural.unity` regenerated (semantic diff to T2: none, no serialized field changed); branch `train/t2b-approach`.
+- Results and evidence (3 000 ticks, none committed): events_sha unchanged: `r4_d100_c100` s10 16d62a473ef41ad8, s5 8c44835e81079b8f,
+  nomut s10 a0d9c3d239086e44. Cost, seed 10 (326 900 soldier-ticks): 52.6 and 52.0 ms per 1 000 soldier-ticks with the new code
+  (17.2 s, 17.0 s), 51.7 and 51.4 without the probe (16.9 s, 16.8 s), T2 51.1 to 52.0: about +2 %, under +10 %. Red takeoff s10:
+  hungry soldiers close 0.05 / 0.07 / 0.10 m per sample (0.01 to 0.02 m per tick) over the thirds, sated -0.24 / -0.16 / -0.07; the
+  other runs are in the handoff of the task. A closing mean cannot exceed the largest speed x 5 ticks (about 3 to 4 m); the means
+  are 0.1 m or less.
+- Status: done; filtered tests pass (BoardProbeTests 4/4, PhaseConformance 15/15); the full EditMode suite is Karl's to run.
+- AI assistance: Claude Code wrote the code, tests and script, ran the runs and wrote this entry.
+
 ### 2026-12-02: Training T2: BoardProbe, where do the soldiers stand?
 
 - Builds on: `NeuroStats` (teacher: `IStatsColumns` on a module, window by ring buffer), `KingdomCastles` / `KingdomGardens` /

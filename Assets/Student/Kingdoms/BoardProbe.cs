@@ -26,6 +26,16 @@ using UnityEngine;
 /// <c>_far_own_castle</c> (counts over the window since the previous row), and the constants <c>_castle_area_share</c>
 /// (area of the army's castles ÷ area of its kingdom) and <c>_garden_area_share</c> (same for its gardens). The area of a
 /// kingdom is counted on a 1 m grid with <see cref="KingdomBoard.SignedDepth"/>.</para>
+/// <para><b>Approach rates</b> (they avoid the reverse causality of the counts above: a soldier that eats in a garden becomes
+/// sated, so "hungry soldiers are less often in gardens" says nothing about responding). The probe keeps, per soldier (by
+/// animal id, rebuilt at every sample so the dead drop out), its distance to the nearest garden square (0 inside; every
+/// garden counts, since grass in any garden is edible by any soldier), its energy class and its distance to the nearest living
+/// enemy at the previous sample. For a soldier outside every garden at the previous and the current sample it adds the closing
+/// distance (previous − current, positive = toward a garden) to <c>_out_hungry_closing</c> or <c>_out_sated_closing</c>, by its
+/// energy class at the previous sample, and 1 to <c>_out_hungry_n</c> or <c>_out_sated_n</c>. For a soldier whose nearest
+/// enemy was closer than <c>nearBelow</c> at the previous sample (and with an enemy alive at both) it adds current − previous
+/// (positive = moved away) to <c>_near_away</c> and 1 to <c>_near_away_n</c>. Divide by the count and by <c>sampleEvery</c>
+/// for meters per tick.</para>
 /// <para><b>In a scene.</b> On a new child of the World's <c>Phases</c> object, just before <c>Record</c> (the builder
 /// <c>KingdomsNeuralScene</c> adds it). It needs a <see cref="KingdomBoard"/> in the World.</para>
 /// </remarks>
@@ -44,20 +54,33 @@ public class BoardProbe : TickPhase, IStatsColumns
 
     // The counters of one army, in the order of Names.
     const int N = 0, OwnCastle = 1, EnemyCastle = 2, Garden = 3, HungryN = 4, HungryGarden = 5, SatedN = 6, SatedGarden = 7,
-              NearN = 8, NearOwnCastle = 9, FarN = 10, FarOwnCastle = 11, Counters = 12;
+              NearN = 8, NearOwnCastle = 9, FarN = 10, FarOwnCastle = 11,
+              OutHungryN = 12, OutHungryClosing = 13, OutSatedN = 14, OutSatedClosing = 15, NearAwayN = 16, NearAway = 17, Counters = 18;
     static readonly string[] Names =
     {
         "pb_n", "pb_own_castle", "pb_enemy_castle", "pb_garden", "pb_hungry_n", "pb_hungry_garden", "pb_sated_n",
         "pb_sated_garden", "pb_near_n", "pb_near_own_castle", "pb_far_n", "pb_far_own_castle",
+        "pb_out_hungry_n", "pb_out_hungry_closing", "pb_out_sated_n", "pb_out_sated_closing", "pb_near_away_n", "pb_near_away",
     };
+
+    /// <summary>What the probe remembers of a soldier from one sample to the next.</summary>
+    public struct Seen
+    {
+        public float Garden;      // distance to the nearest garden square, 0 inside
+        public float Energy;      // energy ÷ maximum
+        public bool HasEnergy;
+        public float Enemy;       // distance to the nearest living enemy, infinity when none
+    }
 
     sealed class Army
     {
         public Species Species;
         public StatId Energy;
-        public readonly long[] Total = new long[Counters];      // since the start of the run
-        public readonly long[] Before = new long[Counters];     // Total at the previous row
-        public readonly long[] Window = new long[Counters];     // the counts of the current row
+        public readonly double[] Total = new double[Counters];      // since the start of the run
+        public readonly double[] Before = new double[Counters];     // Total at the previous row
+        public readonly double[] Window = new double[Counters];     // the counts of the current row
+        public Dictionary<int, Seen> Previous = new Dictionary<int, Seen>();   // soldiers at the previous sample, by animal id
+        public Dictionary<int, Seen> Current = new Dictionary<int, Seen>();
         public double CastleShare, GardenShare;
     }
 
@@ -142,16 +165,59 @@ public class BoardProbe : TickPhase, IStatsColumns
             var army = armies[k];
             var enemy = armies.Count == 2 ? armies[1 - k].Species.Animals : null;
             var soldiers = army.Species.Animals;
+            army.Current.Clear();
             for (int i = 0; i < soldiers.Count; i++)
             {
                 var a = soldiers[i];
                 if (!a.IsAlive) continue;
                 Classify(a.Position, k, out bool own, out bool theirs, out bool garden);
                 float fraction = army.Energy.IsValid && army.Energy.Max > 0f ? a[army.Energy] / army.Energy.Max : 0.5f;
-                Count(k, own, theirs, garden, fraction, army.Energy.IsValid, NearestEnemy(a.Position, enemy));
+                float nearest = NearestEnemy(a.Position, enemy);
+                Count(k, own, theirs, garden, fraction, army.Energy.IsValid, nearest);
+                var now = new Seen { Garden = GardenDistance(a.Position), Energy = fraction, HasEnergy = army.Energy.IsValid, Enemy = nearest };
+                if (army.Previous.TryGetValue(a.Id, out var before)) Approach(k, before, now);
+                army.Current[a.Id] = now;
             }
+            var swap = army.Previous; army.Previous = army.Current; army.Current = swap;      // the dead are not in Previous any more
         }
     }
+
+    /// <summary>The distance in the ground plane from a point to the nearest garden square, 0 inside one; infinity with no garden.</summary>
+    float GardenDistance(Vector3 p)
+    {
+        float best = float.PositiveInfinity;
+        for (int i = 0; i < gardenRects.Count; i++)
+        {
+            var r = gardenRects[i];
+            float dx = Mathf.Max(r.xMin - p.x, 0f, p.x - r.xMax), dz = Mathf.Max(r.yMin - p.z, 0f, p.z - r.yMax), d = dx * dx + dz * dz;
+            if (d < best) best = d;
+        }
+        return float.IsPositiveInfinity(best) ? best : Mathf.Sqrt(best);
+    }
+
+    /// <summary>Adds what one soldier did between two samples to an army's approach counters (what <see cref="Run"/> does; public for tests).</summary>
+    /// <param name="army">Index of the army.</param>
+    /// <param name="before">The soldier at the previous sample.</param>
+    /// <param name="now">The soldier at this sample.</param>
+    public void Approach(int army, Seen before, Seen now)
+    {
+        var c = armies[army].Total;
+        if (before.HasEnergy && before.Garden > 0f && now.Garden > 0f && !float.IsPositiveInfinity(before.Garden) && !float.IsPositiveInfinity(now.Garden))
+        {
+            float closing = before.Garden - now.Garden;
+            if (before.Energy < hungryBelow) { c[OutHungryN]++; c[OutHungryClosing] += closing; }
+            else if (before.Energy >= satedFrom) { c[OutSatedN]++; c[OutSatedClosing] += closing; }
+        }
+        if (before.Enemy < nearBelow && !float.IsPositiveInfinity(now.Enemy))
+        {
+            c[NearAwayN]++;
+            c[NearAway] += now.Enemy - before.Enemy;
+        }
+    }
+
+    /// <summary>How many soldiers of an army the probe remembers from the last sample (tests).</summary>
+    /// <param name="army">Index of the army.</param>
+    public int Tracked(int army) => armies[army].Previous.Count;
 
     /// <summary>The distance in the ground plane to the nearest living animal of a list; infinity when there is none.</summary>
     static float NearestEnemy(Vector3 p, IReadOnlyList<Animal> others)

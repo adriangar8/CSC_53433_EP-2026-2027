@@ -17,6 +17,14 @@ of the probe's samples, so the thirds add up the rows' counts), the table prints
                   (the thresholds are the probe's serialized fields; the script does not know them)
   n, own, gar, hn, hg, sn, sg, nn, no, fn, fo   the raw counts (n, own_castle, garden, hungry_n, hungry_garden, sated_n,
                   sated_garden, near_n, near_own_castle, far_n, far_own_castle)
+Runs made with the approach columns (T2b) get a second table per army and third, from the soldiers seen at two samples in a row
+(sample interval = --sample-every ticks, the probe's sampleEvery, default 5):
+  hungry/sated  outside every garden, by energy class at the first sample: nh/ns the soldier-intervals, then the mean closing
+                distance toward the nearest garden (closing / n, m per sample interval; positive = approaching) and in m per tick
+  near          soldiers with an enemy < 15 m at the first sample: n and the mean change of the distance to the nearest enemy
+                (positive = moved away), m per sample interval and per tick
+  speed         for comparison, the mean and the maximum of the <army>_nn_speed column of the rows (m per tick), and the largest
+                closing the sample interval allows (that maximum x sample interval); closing means above it are a bug
 A share with no samples (0 / 0) prints "-".  Each run is also checked: counts <= n and in the same row, the constants in [0, 1]
 and constant over the run; problems are printed at the end of its table and the exit code is 1.
 """
@@ -29,6 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from board_demography import find_runs  # noqa: E402
 
+APPROACH = ["out_hungry_n", "out_hungry_closing", "out_sated_n", "out_sated_closing", "near_away_n", "near_away"]
 PARTS = ["n", "own_castle", "enemy_castle", "garden", "hungry_n", "hungry_garden", "sated_n", "sated_garden",
          "near_n", "near_own_castle", "far_n", "far_own_castle"]
 
@@ -83,7 +92,28 @@ def check(rows, army):
     return problems
 
 
-def table(run, rows, armies):
+def approach(rows, army, last, every):
+    speeds = [float(r[f"{army}_nn_speed"]) for r in rows if r.get(f"{army}_nn_speed", "") != ""]
+    top = max(speeds) if speeds else None
+    print(f"      approach ({every} ticks per sample)       hungry: n   closing m/sample  m/tick |  sated: n  closing m/sample  m/tick |"
+          f"  near: n  away m/sample  m/tick")
+    for i, name in enumerate(("first", "middle", "last")):
+        lo, hi = last * i / 3, last * (i + 1) / 3
+        part = [r for r in rows if lo < int(r["t"]) <= hi]
+        if not part:
+            continue
+        s = {c: sum(float(r[f"{army}_pb_{c}"]) for r in part) for c in APPROACH}
+        cells = []
+        for n, total in (("out_hungry_n", "out_hungry_closing"), ("out_sated_n", "out_sated_closing"), ("near_away_n", "near_away")):
+            m = ratio(s[total], s[n])
+            cells.append(f"{s[n]:7.0f} {fmt(m, 2):>10} {fmt(None if m is None else m / every, 3):>9}")
+        print(f"      {name:<8}                              {cells[0]} | {cells[1]} | {cells[2]}")
+    if speeds:
+        print(f"      speed (nn_speed, m per tick): mean {sum(speeds) / len(speeds):.3f}, max {top:.3f}; "
+              f"the largest closing per sample is {top * every:.2f} m")
+
+
+def table(run, rows, armies, every=5):
     last = max(int(r["t"]) for r in rows)
     print(f"\n{run.name}   rows {len(rows)}, last t {last}")
     print("army  third   ticks           turtle garden  hungry sated | near   far  |"
@@ -107,6 +137,8 @@ def table(run, rows, armies):
                   f"{s['sated_n']:6.0f}{s['sated_garden']:6.0f}{s['near_n']:6.0f}{s['near_own_castle']:6.0f}"
                   f"{s['far_n']:6.0f}{s['far_own_castle']:6.0f}  {part[-1].get(army + '_pop', '')}")
         print(f"      area shares: castles {cs:.4f}, gardens {gs:.4f}")
+        if f"{army}_pb_out_hungry_n" in rows[0]:
+            approach(rows, army, last, every)
         problems += check(rows, army)
     for p in problems[:20]:
         print("  PROBLEM:", p)
@@ -119,6 +151,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("runs", nargs="*")
     ap.add_argument("--max-t", type=int, default=None)
+    ap.add_argument("--sample-every", type=int, default=5, help="the probe's sampleEvery (default 5)")
     ap.add_argument("--armies", default="")
     a = ap.parse_args()
     runs = find_runs(a.runs)
@@ -132,7 +165,7 @@ def main():
             print(f"\n{run.name}: no probe columns (run made without the BoardProbe?)")
             ok = False
             continue
-        ok &= table(run, rows, armies)
+        ok &= table(run, rows, armies, a.sample_every)
     sys.exit(0 if ok else 1)
 
 
