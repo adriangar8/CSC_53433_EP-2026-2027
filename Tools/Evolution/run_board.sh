@@ -12,6 +12,13 @@
 #            $DIR/garden-sources.txt lists every candidate as included or excluded with the reason. Then the board garden scene,
 #            then one launch per K06 variant (3 seeds each)
 #   analyse  garden.py on the K06 runs
+#   tournament  (T6, the last stage) for every garden source (the same
+#            takeoff rule): export_army.py of the winner army at the run's end (a10000: --species winner --tick end) and, with that species,
+#            at ticks 3000 (a3000) and, for r4_d100_c100, 1000 (a1000), to Logs/EvoSim/armies/<arm>-s<seed>-aN.json (an army with fewer than
+#            20 soldiers is skipped and listed in $DIR/tournament-armies.txt); K07_Tournament.asset (40 soldiers per army, no births, seeds
+#            1-5, 1100 ticks, both assignments of every pairing) and K07_TournamentControl.asset (founders vs founders, seeds 1-30) by
+#            make_tournament_scenario.py --board; the tournament scene; one launch per variant (all its seeds); then tournament.py
+#            on the manifest > $DIR/tournament-analysis.txt (plots in Logs/EvoSim/plots)
 # Takeoff-aware: with --want M, after the harvest of seeds A-B more seeds (B+1, B+2 ...) are added, both arms each, until every
 # arm has M harvest runs with a takeoff or --max-seeds N seeds (counted from A, default 30) have been run.
 # Resumable: a run whose (stage, variant, seed, ticks) is in the manifest with failures 0 is skipped; failed launches are retried.
@@ -34,7 +41,7 @@ while [ $# -gt 0 ]; do
         *) echo "unknown argument $1" >&2; exit 2 ;;
     esac
 done
-case $ONLY in ""|harvest|extend|trends|garden|analyse) ;; *) echo "unknown stage $ONLY" >&2; exit 2 ;; esac
+case $ONLY in ""|harvest|extend|trends|garden|analyse|tournament) ;; *) echo "unknown stage $ONLY" >&2; exit 2 ;; esac
 case $SEEDS in [0-9]*-[0-9]*) ;; *) echo "--seeds wants A-B" >&2; exit 2 ;; esac
 SEED_A=${SEEDS%-*}; SEED_B=${SEEDS#*-}
 
@@ -45,6 +52,8 @@ MANIFEST=$DIR/manifest.csv
 PIPE="python3 -I Tools/Evolution/board_pipeline.py"
 ARMS="r4_d100_c100 r4_d100_c100_nomut"; FULL=r4_d100_c100; NOMUT=r4_d100_c100_nomut
 BOARD_SCENE=Assets/Student/Scenes/KingdomsBoardGarden.unity
+TOURNAMENT_SCENE=Assets/Student/Scenes/KingdomsTournament.unity
+ARMIES=Logs/EvoSim/armies; MIN_SOLDIERS=20; EXPORT="python3 -I Tools/Evolution/export_army.py"
 [ $DRY -eq 1 ] || mkdir -p "$DIR"
 say() { if [ $DRY -eq 1 ]; then echo "$*"; else echo "$(date +%H:%M:%S) $*" | tee -a "$DIR/board.log"; fi; }
 want_stage() { [ -z "$ONLY" ] || [ "$ONLY" = "$1" ]; }
@@ -171,6 +180,60 @@ if want_stage analyse; then
         g=$($PIPE folders "$MANIFEST" --stage garden)
         if [ -z "$g" ]; then say "no K06 run in the manifest: no analysis"; else
             python3 -I Tools/Evolution/garden.py $g > "$DIR/garden-analysis.txt" 2>&1; say "  garden.py: exit $?, $DIR/garden-analysis.txt"
+        fi
+    fi
+fi
+# ---------------------------------------------------------------- tournament
+if want_stage tournament; then
+    say "== tournament: armies of the garden sources, K07 variants, runs, tournament.py"
+    if [ $DRY -eq 1 ]; then
+        say "$PIPE folders $MANIFEST --stage extend --variant $FULL --ticks $LONG --takeoff --report /dev/null   (and $NOMUT): the sources"
+        say "[per source <arm>-s<seed> in $ARMIES/<arm>-s<seed>-aN.json:]"
+        say "$EXPORT <source> --species winner --tick end --min-soldiers $MIN_SOLDIERS --out $ARMIES/<tag>-a10000.json   (its species = winner)"
+        say "$EXPORT <source> --species <winner> --tick 3000 --min-soldiers $MIN_SOLDIERS --out $ARMIES/<tag>-a3000.json   (and --tick 1000, a1000, for $FULL)"
+        say "python3 -I Tools/Evolution/make_tournament_scenario.py --board --list $DIR/tournament-variants.txt \$(the sources)"
+        say "$UNITY -batchmode -nographics -projectPath . -executeMethod KingdomsTournamentScene.RunCommandLine -out $TOURNAMENT_SCENE -logFile $DIR/tournament-scene.log"
+        say "$UNITY -batchmode -nographics -projectPath . -executeMethod KingdomsBatch.RunCommandLine -asset K07_Tournament -variant <variant> -logFile $DIR/tournament-<variant>.log   (once per line of tournament-variants.txt, all its seeds; also K07_TournamentControl, seeds 1-30)"
+        say "python3 -I Tools/Evolution/tournament.py $MANIFEST > $DIR/tournament-analysis.txt"
+    else
+        src=$(for v in $FULL $NOMUT; do $PIPE folders "$MANIFEST" --stage extend --variant "$v" --ticks "$LONG" --takeoff --report /dev/null; done)
+        if [ -z "$src" ]; then say "no extended run with a takeoff in the manifest: no tournament"; else
+            mkdir -p "$ARMIES"; : > "$DIR/tournament-armies.txt"
+            for f in $src; do
+                b=$(basename "$f"); n=${b#*-}; tag=${n%-*-*}
+                rm -f "$ARMIES/$tag"-a*.json
+                $EXPORT "$f" --species winner --tick end --min-soldiers $MIN_SOLDIERS --out "$ARMIES/$tag-a10000.json" >> "$DIR/tournament-armies.txt" 2>&1 \
+                    || { echo "$tag: no a10000 army, source skipped" >> "$DIR/tournament-armies.txt"; continue; }
+                sp=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["species"])' "$ARMIES/$tag-a10000.json")
+                ticks=3000; case $tag in *_nomut-*) ;; *) ticks="1000 3000" ;; esac
+                for t in $ticks; do
+                    $EXPORT "$f" --species "$sp" --tick "$t" --min-soldiers $MIN_SOLDIERS --out "$ARMIES/$tag-a$t.json" >> "$DIR/tournament-armies.txt" 2>&1 \
+                        || echo "$tag: no a$t army" >> "$DIR/tournament-armies.txt"
+                done
+            done
+            say "armies: $(ls "$ARMIES" | grep -c -- '-a[0-9]*\.json') files, $(grep -c ': no a' "$DIR/tournament-armies.txt") skipped, see $DIR/tournament-armies.txt"
+            python3 -I Tools/Evolution/make_tournament_scenario.py --board --list "$DIR/tournament-variants.txt" $src | tee -a "$DIR/board.log"
+            pending=0
+            while read -r asset v seeds ticks; do
+                $PIPE done "$MANIFEST" --stage tournament --variant "$v" --seed $seeds --ticks "$ticks" || pending=$((pending + 1))
+            done < "$DIR/tournament-variants.txt"
+            if [ $pending -eq 0 ]; then say "all K07 variants are in the manifest"; else
+                say "tournament scene ($pending variants to run)"
+                "$UNITY" -batchmode -nographics -projectPath . -executeMethod KingdomsTournamentScene.RunCommandLine -out "$TOURNAMENT_SCENE" -logFile "$DIR/tournament-scene.log" < /dev/null
+                if ! grep -q "KingdomsTournamentScene validate: valid" "$DIR/tournament-scene.log"; then
+                    say "FAILED: the tournament scene did not build or validate, see $DIR/tournament-scene.log"; exit 1
+                fi
+                while read -r asset v seeds ticks; do
+                    $PIPE done "$MANIFEST" --stage tournament --variant "$v" --seed $seeds --ticks "$ticks" && continue
+                    log=$DIR/tournament-$v.log
+                    say "run tournament $v (seeds $seeds, $ticks ticks)"
+                    t0=$SECONDS
+                    "$UNITY" -batchmode -nographics -projectPath . -executeMethod KingdomsBatch.RunCommandLine -asset "$asset" -variant "$v" -logFile "$log" < /dev/null
+                    code=$?
+                    $PIPE record "$MANIFEST" --stage tournament --log "$log" --launch-s $((SECONDS - t0)) --exit $code --variant "$v" --seed "$seeds" --ticks "$ticks" >> "$DIR/board.log"
+                done < "$DIR/tournament-variants.txt"
+            fi
+            python3 -I Tools/Evolution/tournament.py "$MANIFEST" > "$DIR/tournament-analysis.txt" 2>&1; say "  tournament.py: exit $?, $DIR/tournament-analysis.txt"
         fi
     fi
 fi

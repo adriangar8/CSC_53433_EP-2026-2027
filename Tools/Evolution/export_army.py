@@ -15,6 +15,7 @@ then the run's tick count (summary.json).
 --species winner: the army with the higher mean generation over ALL its soldiers alive at the tick (founders and immigrants
 count as 0, as in stats.csv and in GardenNeuralGenomeGene); red on a tie. "mean_gen" in the file is the mean generation of the
 soldiers written (generation >= 1).
+--min-soldiers N: with fewer than N such soldiers nothing is written, the exit code is 3 (1 when there is none at all).
 """
 
 import argparse
@@ -67,6 +68,7 @@ def main():
     ap.add_argument("run", help="run folder (events.jsonl, vectors.jsonl, summary.json)")
     ap.add_argument("--species", default="winner", choices=("red", "blue", "winner"))
     ap.add_argument("--tick", default="end", help="a tick number, or end (default)")
+    ap.add_argument("--min-soldiers", type=int, default=1, help="write nothing and exit 3 when the army has fewer soldiers (default 1)")
     ap.add_argument("--out", required=True, help="output JSON file, e.g. Logs/EvoSim/armies/late.json")
     args = ap.parse_args()
 
@@ -78,8 +80,9 @@ def main():
         means = {sp: mean([g for _, g, _ in alive[sp]]) for sp in ARMIES}
         species = "blue" if means["blue"] > means["red"] else "red"
     soldiers = [s for s in alive[species] if s[1] >= 1]
-    if not soldiers:
-        sys.exit(f"{run}: no {species} soldier born in the run is alive at tick {args.tick}")
+    if len(soldiers) < max(1, args.min_soldiers):
+        print(f"{run}: skipped, {len(soldiers)} {species} soldiers born in the run alive at tick {args.tick} (need {max(1, args.min_soldiers)})")
+        sys.exit(3 if soldiers else 1)
     vectors = read_vectors(run, {a for _, _, a in soldiers})
     missing = [a for _, _, a in soldiers if a not in vectors]
     if missing:

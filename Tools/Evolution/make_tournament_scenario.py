@@ -10,12 +10,22 @@ r4_d100_c100 (board_rules() of make_garden_scenario.py) except 40 soldiers per a
 No births: every variant removes the GameObject Phases/Breed (the breed phase), so no egg is laid and no mating cost is paid,
 while maturity, mate energy and readiness, hence every network input, stay as in the evolution runs. 3000 ticks, seeds 1-3.
 Each variant sets, for both armies, the army file and the origin label of the founders (empty file: the standard pool, "founder").
+
+Usage (T6, the tournament stage of run_board.sh): python3 Tools/Evolution/make_tournament_scenario.py --board [--list FILE] RUN_FOLDER ...
+RUN_FOLDER: the source runs (extended K05 runs that take off at their end). For a source with tag <arm>-s<seed> (e.g. r4_d100_c100-s1)
+the armies are Logs/EvoSim/armies/<tag>-a1000.json, -a3000.json, -a10000.json (written by export_army.py; a missing file = army skipped,
+and every variant that needs it, which is printed). Writes K07_Tournament.asset (seeds 1-5, 1100 ticks) and K07_TournamentControl.asset
+(one variant, founders_v_founders_Ared-control, seeds 1-30); --list FILE gets one line "asset variant seeds ticks" per variant.
+Variant names: <A>_v_<B>_A<red|blue>-<tag>, A being the army on that side (a10000, a3000, a1000, founders; B may also be nobody: the other
+army has initialPopulation 0). Per source of r4_d100_c100: a1000, a3000, a10000 vs founders; a10000 vs a3000, a10000 vs a1000, a3000 vs a1000;
+a10000 vs nobody; each with both assignments. A source of r4_d100_c100_nomut: a10000 vs founders and a10000 vs a3000, both assignments.
 """
 
 import struct
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))      # python3 -I does not
 import make_garden_scenario as garden
 
 ROOT = garden.ROOT
@@ -32,11 +42,68 @@ def rules():
     return out
 
 
+def asset_text(asset, title, variants, seeds, ticks):
+    """Text of a scenario asset. variants: (name, red file, red label, blue file, blue label, [extra (path, value)])."""
+    head = (SCENARIO / "K05_BoardNeural.asset").read_text().split("  title:")[0].replace("K05_BoardNeural", asset)
+    out = head + f"  title: {title}\n  scene: Assets/Student/Scenes/KingdomsTournament.unity\n  set:\n"
+    out += "".join(f"  - path: {p}\n    value: {v}\n" for p, v in rules()) + "  variants:\n"
+    for name, rf, rl, bf, bl, extra in variants:
+        out += f"  - name: {name}\n    brain: \n    tier: T2\n    set:\n"
+        for army, f, label in (("red", rf, rl), ("blue", bf, bl)):
+            out += f"    - path: {army}/Brain/ArmyGenomeGene/armyFile\n      value: {f}\n"
+            out += f"    - path: {army}/Brain/ArmyGenomeGene/originLabel\n      value: {label}\n"
+        out += "".join(f"    - path: {p}\n      value: {v}\n" for p, v in extra)
+        out += "    remove:\n    - Phases/Breed\n"
+    out += "  seeds: " + "".join(struct.pack("<i", n).hex() for n in seeds) + f"\n  ticks: {ticks}\n  brain: \n  expect:\n  - invariants\n  tier: T2\n"
+    return out
+
+
+ARMY_DIR = "Logs/EvoSim/armies"
+FULL_PAIRS = [("a1000", "founders"), ("a3000", "founders"), ("a10000", "founders"), ("a10000", "a3000"), ("a10000", "a1000"), ("a3000", "a1000"),
+              ("a10000", "nobody")]
+NOMUT_PAIRS = [("a10000", "founders"), ("a10000", "a3000")]
+
+
+def board(runs, list_file):
+    """K07_Tournament.asset and K07_TournamentControl.asset for the source runs; the lines of the variants list."""
+    variants, skipped, tags = [], [], {}
+    for r in sorted(Path(r).resolve() for r in runs):
+        tag = "-".join(r.name.split("-")[1:-2])
+        if tag in tags:
+            sys.exit(f"two source runs with the tag {tag}: {tags[tag]} and {r}")
+        tags[tag] = r
+        for a, b in NOMUT_PAIRS if tag.split("-")[0].endswith("_nomut") else FULL_PAIRS:
+            files = {x: f"{ARMY_DIR}/{tag}-{x}.json" if x != "founders" and x != "nobody" else "" for x in (a, b)}
+            missing = [x for x in (a, b) if files[x] and not (ROOT / files[x]).exists()]
+            if missing:
+                skipped.append(f"{tag}: {a} vs {b} skipped, no army file for {', '.join(missing)}")
+                continue
+            for side in ("red", "blue"):
+                mine, other = (a, b) if side == "red" else (b, a)
+                label = lambda x: "founder" if x in ("founders", "nobody") else x
+                extra = [(f"{'blue' if side == 'red' else 'red'}/Species/initialPopulation", 0)] if b == "nobody" else []
+                variants.append((f"{a}_v_{b}_A{side}-{tag}", files[mine], label(mine), files[other], label(other), extra))
+    seeds, ticks = (1, 2, 3, 4, 5), 1100
+    (SCENARIO / "K07_Tournament.asset").write_text(asset_text("K07_Tournament", "K07 Tournament", variants, seeds, ticks))
+    control = [("founders_v_founders_Ared-control", "", "founder", "", "founder", [])]
+    (SCENARIO / "K07_TournamentControl.asset").write_text(asset_text("K07_TournamentControl", "K07 Tournament control", control, range(1, 31), ticks))
+    if list_file:
+        lines = [f"K07_Tournament {v[0]} {' '.join(map(str, seeds))} {ticks}" for v in variants]
+        lines.append(f"K07_TournamentControl {control[0][0]} {' '.join(map(str, range(1, 31)))} {ticks}")
+        Path(list_file).write_text("\n".join(lines) + "\n")
+    print("\n".join(skipped))
+    print(f"{len(variants)} variants of {len(tags)} sources written to K07_Tournament.asset (seeds 1-5, {ticks} ticks), "
+          f"1 to K07_TournamentControl.asset (seeds 1-30); {len(skipped)} pairings skipped")
+
+
 def arg(name, default):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 
 
 def main():
+    if "--board" in sys.argv:
+        rest = [x for i, x in enumerate(sys.argv[1:], 1) if x != "--board" and x != "--list" and sys.argv[i - 1] != "--list"]
+        return board(rest, arg("--list", None))
     late, early = arg("--late", "Logs/EvoSim/armies/late-s10.json"), arg("--early", "Logs/EvoSim/armies/early-s10.json")
     have = lambda f: (ROOT / f).exists()
     # (name, red file, red label, blue file, blue label); an empty file is the standard founder pool
@@ -45,17 +112,7 @@ def main():
                 ("founders_red_vs_late_blue", "", "founder", late, "late")]
     if have(early):
         variants.append(("late_vs_early", late, "late", early, "early"))
-    head = (SCENARIO / "K05_BoardNeural.asset").read_text().split("  title:")[0].replace("K05_BoardNeural", "K07_Tournament")
-    out = head + "  title: K07 Tournament\n  scene: Assets/Student/Scenes/KingdomsTournament.unity\n  set:\n"
-    out += "".join(f"  - path: {p}\n    value: {v}\n" for p, v in rules()) + "  variants:\n"
-    for name, rf, rl, bf, bl in variants:
-        out += f"  - name: {name}\n    brain: \n    tier: T2\n    set:\n"
-        for army, f, label in (("red", rf, rl), ("blue", bf, bl)):
-            out += f"    - path: {army}/Brain/ArmyGenomeGene/armyFile\n      value: {f}\n"
-            out += f"    - path: {army}/Brain/ArmyGenomeGene/originLabel\n      value: {label}\n"
-        out += "    remove:\n    - Phases/Breed\n"
-    out += "  seeds: " + "".join(struct.pack("<i", n).hex() for n in (1, 2, 3)) + "\n  ticks: 3000\n  brain: \n  expect:\n  - invariants\n  tier: T2\n"
-    (SCENARIO / "K07_Tournament.asset").write_text(out)
+    (SCENARIO / "K07_Tournament.asset").write_text(asset_text("K07_Tournament", "K07 Tournament", [v + ([],) for v in variants], (1, 2, 3), 3000))
     print(f"{len(variants)} variants written to K07_Tournament.asset")
 
 

@@ -274,6 +274,34 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-02: Training T6: the tournament as a pipeline stage, `tournament.py`, two tooling fixes
+
+- Builds on: T5 (`export_army.py`, `ArmyGenomeGene`, `KingdomsTournamentScene`, `make_tournament_scenario.py`), `run_board.sh` and `board_pipeline.py` (T4a), `garden.py` (T4a2).
+  No C# change.
+- What I added: (1) `run_board.sh --only tournament` (also the last stage of a plain run): for every garden source (same takeoff rule) it exports the winner army at
+  the run's end (`a10000`, `--species winner --tick end`) and, with that species, at 3000 (`a3000`) and for `r4_d100_c100` at 1000 (`a1000`), to
+  `Logs/EvoSim/armies/<arm>-s<seed>-aN.json`; an army with fewer than 20 soldiers is skipped and listed in `tournament-armies.txt` (`export_army.py --min-soldiers`, exit 3).
+  (2) `make_tournament_scenario.py --board`: K07_Tournament.asset (40 soldiers per army, no births, seeds 1-5, 1100 ticks) with, per `r4_d100_c100` source, a1000/a3000/a10000
+  v founders, a10000 v a3000, a10000 v a1000, a3000 v a1000 and a10000 alone (the other army has `initialPopulation` 0), each with both assignments (A red, A blue); per
+  `_nomut` source a10000 v founders and a10000 v a3000; K07_TournamentControl.asset: founders v founders, seeds 1-30. Variant names: `<A>_v_<B>_A<red|blue>-<tag>`.
+  One Unity launch per variant (all seeds), resumable through the manifest (stage `tournament`). (3) `tournament.py MANIFEST`: the analysis (below).
+  (4) Separate commit T6a: `garden-sources.txt` no longer lists a launch-failed row that a later successful row of the same run supersedes; `garden.py` prints the run-level
+  estimate (geometric mean of the per-source ratios, t 95 % interval, sources below 1) next to each pooled ratio.
+- How it works: metric = survivors of A at T = 500 ticks (fixed armies die of old age at 1500 and the pilot curves are flat from about 500); a match scores 1 / 0.5 / 0 for more /
+  equal / fewer survivors of A. The unit is the source run: per source the mean over both assignments and the seeds, then the mean over sources with a t 95 % interval,
+  the number of sources above 0.5 and an exact two-sided sign test. Also reported: survivors, survivor share A/(A+B) (0.5 when both are 0, counted), survivor-ticks to 1000,
+  kills, near-enemy share (pb_near_n / pb_n up to T), the learning curve (score against founders at army age 0 / 1000 / 3000 / 10000), the red/blue side control, the solo
+  comparison (a10000 alone against v founders, paired by source, seed and side), sensitivity tables at T = 250 and 1000, and two plots in `Logs/EvoSim/plots/`.
+  1100 ticks are enough: nothing in the analysis looks beyond 1000 and nobody dies of age before 1500. Survivors are counted from `events.jsonl` (stats.csv has a row every 100 ticks only).
+- Files and commits: `Tools/Evolution/{tournament.py,run_board.sh,make_tournament_scenario.py,export_army.py,board_pipeline.py,garden.py}`, this entry; branch `train/t6-tournament`.
+- Results and evidence: fixes checked on the existing K06 runs: full arm 0.50 (0.40-0.63), 10 of 11 sources below 1; no mutation 0.54 (0.42-0.71), 9 of 10. Dry run of the stage;
+  exports of all 21 sources (the s1 source has 3 soldiers at tick 1000, so no a1000); 188 variants + the control generated; 100 runs of 5 sources (seeds 1-2) and 10 control runs
+  through the editor (1 s each, no failure, solo variant works) and `tournament.py` on them and on the T5 pilot. These are plumbing tests, not results.
+- References: sign test and t interval: standard.
+- Status: the whole stage (Unity launches, resume) not run through the shell script yet (editor was open); no real result yet.
+- Grading item: none directly (training evidence for the report).
+- AI assistance: Claude Code drafted the code and this entry; I review and run the stage.
+
 ### 2026-12-02: Training T5: tournament building blocks (army export, army gene, tournament scene, pilot)
 
 - Builds on: `GardenNeuralGenomeGene` (model of the gene), `KingdomsGardenScene` (model of the builder), `make_garden_scenario.board_rules()`, the K05 variant
