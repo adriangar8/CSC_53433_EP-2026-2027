@@ -3098,6 +3098,8 @@ MonoBehaviour:
   wallThickness: 0.3
   fenceHeight: 0.25
   borderWidth: 1.2
+  previewStep: 2
+  previewLift: 0.05
 --- !u!1 &1038690408
 GameObject:
   m_ObjectHideFlags: 0
@@ -3862,6 +3864,7 @@ GameObject:
   - component: {fileID: 1567605830}
   - component: {fileID: 1567605832}
   - component: {fileID: 1567605831}
+  - component: {fileID: 1567605833}
   m_Layer: 0
   m_Name: Terrain
   m_TagString: Untagged
@@ -3944,6 +3947,36 @@ Terrain:
   m_EnableHeightmapRayTracing: 1
   m_EnableTreesAndDetailsRayTracing: 0
   m_TreeMotionVectorModeOverride: 3
+--- !u!114 &1567605833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1567605829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3de732ef5945fc3f8b73d4692e447b9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Student::KingdomTerrainShaper
+  seed: 23
+  baseHeight: 5
+  hillHeight: 3
+  hillScale: 55
+  rimWidth: 0
+  rimHeight: 10
+  capitalMargin: 7
+  castleMargin: 5
+  gardenMargin: 1.5
+  blend: 8
+  settlePasses: 6
+  grass: {fileID: 8574412962073106934, guid: 4d87ebf7e49efec44aa3421bc8a8e77b, type: 2}
+  rock: {fileID: 8574412962073106934, guid: f19800836cae2d746b23a51d3154b9d8, type: 2}
+  path: {fileID: 8574412962073106934, guid: 608e8c5bf150f6249bed4570006780d5, type: 2}
+  stone: {fileID: 8574412962073106934, guid: c71551d73e56e4246bc864c61439ddf0, type: 2}
+  soil: {fileID: 0}
+  rockSlope: 30
+  borderBand: 3
 --- !u!1 &1621529639
 GameObject:
   m_ObjectHideFlags: 0
@@ -4943,7 +4976,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a224624b0427e44a84389468bf856a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.TerrainGround
-  terrain: {fileID: 0}
+  terrain: {fileID: 1567605832}
   waterLevel: 0
   maxSteepness: 35
   treeFootprint: 0.5

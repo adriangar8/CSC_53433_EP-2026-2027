@@ -276,15 +276,17 @@ public class KingdomBoard : WorldService
     {
         get
         {
-            if (World != null && World.Ground != null) return World.Ground;
+            if (Application.isPlaying && World != null && World.Ground != null) return World.Ground;
             if (editGround == null)
             {
                 var world = GetComponentInParent<World>(true);
                 editGround = world != null ? world.GetComponentInChildren<Ground>(true) : null;
-                // Edit mode: a terrain ground knows its rectangle and walkable cells only once initialised (the World does it
-                // in Play mode). Its Initialize only reads the terrain, so the layout drawn here is the one Play mode draws.
-                if (editGround != null && editGround.Bounds.width <= 0f) editGround.Initialize();
             }
+            // Edit mode: a terrain ground knows its rectangle and walkable cells only once initialised (the World does it in
+            // Play mode), and a script reload keeps its rectangle but loses its grid. Its Initialize only reads the terrain,
+            // so the layout drawn here is the one Play mode draws.
+            if (editGround is TerrainGround terrainGround ? terrainGround.Grid == null : editGround != null && editGround.Bounds.width <= 0f)
+                editGround.Initialize();
             return editGround;
         }
     }

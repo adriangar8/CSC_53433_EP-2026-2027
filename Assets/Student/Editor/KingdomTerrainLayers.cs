@@ -1,0 +1,88 @@
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// Tools ▸ Kingdoms ▸ Create Low-Poly Terrain Layers: six flat-colour terrain layers for the low-poly look of the models
+/// (Quaternius, Kenney), made by us, so they can live in the public repo. Each texture is one colour with a very faint
+/// periodic value noise (±amplitude), so it tiles without seams and large areas do not look like plastic.
+/// </summary>
+/// <remarks>Written to Assets/Student/Terrain/Layers/. Running it again rewrites the textures and keeps the layer assets
+/// (and every reference to them); change a colour here, or tint a layer in its own inspector.</remarks>
+public static class KingdomTerrainLayers
+{
+    public const string Folder = "Assets/Student/Terrain/Layers";
+    const int Size = 64;              // texture side, in pixels
+    const int Cells = 8;              // noise lattice cells per side (periodic: the texture tiles)
+    const float Amplitude = 0.035f;   // ± brightness of the noise
+    const float TileMeters = 6f;      // one texture repeat on the terrain, in meters
+
+    static readonly (string name, Color colour)[] Layers =
+    {
+        ("Grass",     new Color(0.44f, 0.64f, 0.27f)),
+        ("GrassDark", new Color(0.31f, 0.53f, 0.22f)),
+        ("Dirt",      new Color(0.69f, 0.55f, 0.36f)),
+        ("Rock",      new Color(0.55f, 0.53f, 0.50f)),
+        ("Soil",      new Color(0.47f, 0.32f, 0.20f)),
+        ("Stone",     new Color(0.68f, 0.66f, 0.61f)),
+    };
+
+    [MenuItem("Tools/Kingdoms/Create Low-Poly Terrain Layers")]
+    static void Create()
+    {
+        Directory.CreateDirectory(Folder);
+        int seed = 1;
+        foreach (var (name, colour) in Layers)
+        {
+            string png = $"{Folder}/{name}.png";
+            File.WriteAllBytes(png, Texture(colour, seed++).EncodeToPNG());
+            AssetDatabase.ImportAsset(png, ImportAssetOptions.ForceUpdate);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(png);
+            importer.wrapMode = TextureWrapMode.Repeat;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.mipmapEnabled = true;
+            importer.sRGBTexture = true;
+            importer.SaveAndReimport();
+
+            string path = $"{Folder}/{name}.terrainlayer";
+            var layer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(path);
+            bool isNew = layer == null;
+            if (isNew) layer = new TerrainLayer();
+            layer.diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(png);
+            layer.tileSize = new Vector2(TileMeters, TileMeters);
+            layer.specular = Color.black;
+            layer.metallic = 0f;
+            layer.smoothness = 0f;
+            if (isNew) AssetDatabase.CreateAsset(layer, path);
+            else EditorUtility.SetDirty(layer);
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log($"KingdomTerrainLayers: {Layers.Length} layers in {Folder} (Grass, GrassDark, Dirt, Rock, Soil, Stone)");
+        Selection.activeObject = AssetDatabase.LoadAssetAtPath<Object>(Folder);
+    }
+
+    /// <summary>One colour times (1 + periodic value noise), the noise bilinear on a Cells × Cells lattice that wraps.</summary>
+    static Texture2D Texture(Color colour, int seed)
+    {
+        var rng = new System.Random(seed);
+        var lattice = new float[Cells, Cells];
+        for (int j = 0; j < Cells; j++)
+            for (int i = 0; i < Cells; i++)
+                lattice[j, i] = (float)rng.NextDouble() * 2f - 1f;
+        var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false);
+        var pixels = new Color[Size * Size];
+        for (int y = 0; y < Size; y++)
+            for (int x = 0; x < Size; x++)
+            {
+                float fx = x * Cells / (float)Size, fy = y * Cells / (float)Size;
+                int i0 = (int)fx, j0 = (int)fy, i1 = (i0 + 1) % Cells, j1 = (j0 + 1) % Cells;
+                float tx = fx - i0, ty = fy - j0;
+                float n = Mathf.Lerp(Mathf.Lerp(lattice[j0, i0], lattice[j0, i1], tx), Mathf.Lerp(lattice[j1, i0], lattice[j1, i1], tx), ty);
+                float k = 1f + Amplitude * n;
+                pixels[y * Size + x] = new Color(colour.r * k, colour.g * k, colour.b * k, 1f);
+            }
+        texture.SetPixels(pixels);
+        texture.Apply(false);
+        return texture;
+    }
+}
