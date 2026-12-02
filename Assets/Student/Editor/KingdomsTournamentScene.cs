@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 /// Builds the tournament scene (T5) from the current neural Kingdoms scene (so the board probe comes along): the neural genome
 /// of every army becomes an <see cref="ArmyGenomeGene"/> with the same settings and an empty army file (the standard founder
 /// pool). A scenario sets the file and the origin label per variant (paths <c>red/Brain/ArmyGenomeGene/armyFile</c> and
-/// <c>.../originLabel</c>). Head count, floor, cap and length are the scenario's (K07).
+/// <c>.../originLabel</c>). Head count, floor, cap and length are the scenario's (K07). Also adds <see cref="ContactStart"/>, off (T6b).
 /// </summary>
 public static class KingdomsTournamentScene
 {
@@ -50,6 +50,7 @@ public static class KingdomsTournamentScene
                 Object.DestroyImmediate(old);
                 swapped++;
             }
+            AddContactStart(world);
             EditorSceneManager.SaveScene(scene, outScene);
             return $"{outScene} built from {sourceScene}; {swapped} genes are army genes";
         }
@@ -57,6 +58,18 @@ public static class KingdomsTournamentScene
         {
             EditorSceneManager.CloseScene(scene, true);
         }
+    }
+
+    /// <summary>Adds <see cref="ContactStart"/> (width 0 = off) as the first child of Phases; a scenario sets <c>ContactStart/width</c>.</summary>
+    static void AddContactStart(World world)
+    {
+        if (world.GetComponentInChildren<ContactStart>(true) != null) return;
+        var first = world.GetComponentInChildren<TickPhase>(true);
+        if (first == null) return;
+        var go = new GameObject("Contact start");
+        go.transform.SetParent(first.transform.parent, false);
+        go.AddComponent<ContactStart>();
+        go.transform.SetSiblingIndex(0);
     }
 
     /// <summary>Command line: <c>-executeMethod KingdomsTournamentScene.RunCommandLine [-out path]</c>; builds, then validates the scene.</summary>

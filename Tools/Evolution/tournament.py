@@ -1,6 +1,7 @@
 """Analysis of the tournament runs (task T6): do the evolved armies beat the founders, and how fast does that grow with the army's age?
 
-Usage: python3 Tools/Evolution/tournament.py MANIFEST [--T 500] [--no-plots]
+Usage: python3 Tools/Evolution/tournament.py MANIFEST [--T 500] [--no-plots] [--stage tournament|contact]
+--stage contact (T6b): the contact tournament of the same manifest (variants with a width tag _w<m>), see contact.py.
 MANIFEST: manifest.csv of run_board.sh (rows of stage tournament with failures 0; a later row of the same variant and seed replaces an
 earlier one). Variants are named <A>_v_<B>_A<red|blue>-<tag> (make_tournament_scenario.py --board): A is the army on that side, B the other
 (a1000, a3000, a10000 = the winner army of the source run <tag> at that tick, founders = the standard pool, nobody = initialPopulation 0).
@@ -30,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from garden import t95
 
 ROOT = Path(__file__).resolve().parents[2]
-NAME = re.compile(r"^(?P<a>[a-z0-9]+)_v_(?P<b>[a-z0-9]+)_A(?P<side>red|blue)-(?P<tag>.+)$")
+NAME = re.compile(r"^(?P<a>[a-z0-9]+)_v_(?P<b>[a-z0-9]+)_A(?P<side>red|blue)(?:_w(?P<w>\d+))?-(?P<tag>.+)$")
 SENSITIVITY = (250, 1000)
 SURVIVOR_TICKS_TO = 1000
 AGES = [("a1000", 1000), ("a3000", 3000), ("a10000", 10000)]
@@ -73,6 +74,7 @@ def mean(v):
 def read_run(folder, Ts, tick_cap):
     """Per army (red, blue): founder times and death times by id, kills, near-enemy sums, from one run folder."""
     born, died, cause, species = {}, {}, {}, {}
+    cls = {"starvation": "starved", "killed": "killed", "old_age": "old"}
     for line in open(Path(folder) / "events.jsonl", encoding="utf-8"):
         e = json.loads(line)
         if e["kind"] in ("founder", "immigrant", "birth"):
@@ -84,7 +86,8 @@ def read_run(folder, Ts, tick_cap):
         ids = [i for i in born if species[i] == sp]
         arms[sp] = {"n": len(ids), "deaths": sorted(died[i] for i in ids if i in died),
                     "ticks": sum(min(died.get(i, tick_cap), tick_cap) - born[i] for i in ids),
-                    "killed_at": sorted(died[i] for i in ids if i in died and cause[i] == "killed")}   # deaths of this army caused by the other
+                    "killed_at": sorted(died[i] for i in ids if i in died and cause[i] == "killed"),   # deaths of this army caused by the other
+                    "causes": sorted((died[i], cls.get(cause[i], "other")) for i in ids if i in died)}
     near = {sp: [0.0, 0.0] for sp in ("red", "blue")}
     for r in csv.DictReader(open(Path(folder) / "stats.csv")):
         if int(r["t"]) <= max(Ts):
@@ -100,11 +103,11 @@ def alive(arm, t):
     return arm["n"] - sum(1 for d in arm["deaths"] if d <= t)
 
 
-def load(manifest, Ts):
-    """[run dict] of the tournament rows: the variant parts, the seed, and A's and B's data."""
+def load(manifest, Ts, stage="tournament"):
+    """[run dict] of the rows of a stage: the variant parts, the seed, and A's and B's data."""
     latest = {}
     for r in csv.DictReader(open(manifest, newline="")):
-        if r["stage"] == "tournament" and r["failures"] == "0" and r["folder"]:
+        if r["stage"] == stage and r["failures"] == "0" and r["folder"]:
             latest[(r["variant"], r["seed"])] = r
     runs = []
     for (variant, seed), r in sorted(latest.items()):
@@ -114,7 +117,7 @@ def load(manifest, Ts):
         arms = read_run(r["folder"], Ts, SURVIVOR_TICKS_TO)
         mine, other = (arms["red"], arms["blue"]) if m["side"] == "red" else (arms["blue"], arms["red"])
         runs.append({"variant": variant, "seed": int(seed), "a": m["a"], "b": m["b"], "side": m["side"], "tag": m["tag"],
-                     "arm": m["tag"].split("-")[0], "A": mine, "B": other})
+                     "arm": m["tag"].split("-")[0], "w": m["w"], "A": mine, "B": other})
     return runs
 
 
@@ -131,11 +134,11 @@ def by_source(runs, T):
     return {k: mean(v) for k, v in g.items()}
 
 
-def pairing_table(runs, arm, T, compact):
+def pairing_table(runs, arm, T, compact, label=None):
     pairs = sorted({(r["a"], r["b"]) for r in runs if r["arm"] == arm}, key=lambda p: (p[1] != "founders", p[1], p[0]))
     if not pairs:
         return
-    print(f"\n{arm}, T = {T}" + ("" if not compact else " (sensitivity)"))
+    print(f"\n{label or arm}, T = {T}" + ("" if not compact else " (sensitivity)"))
     head = "| pairing A v B | sources | runs | score of A, mean over sources (t 95 %) | sources > 0.5 / < 0.5, sign p | survivors A / B |"
     print(head + ("" if compact else " survivor share A/(A+B) (both 0) | survivor-ticks A / B to %d | kills A / B per run | near share |" % SURVIVOR_TICKS_TO))
     print("|---" * (head.count("|") - 1) + ("|" if compact else "|---|---|---|---|"))
@@ -157,9 +160,9 @@ def pairing_table(runs, arm, T, compact):
         print(line)
 
 
-def control(runs):
+def control(runs, label=""):
     ctl = [r for r in runs if r["tag"] == "control"]
-    print("\nSide-effect control: founders_v_founders (red is A), T = 500 / 250 / 1000")
+    print(f"\nSide-effect control{label}: founders_v_founders (red is A), T = 500 / 250 / 1000")
     if not ctl:
         print("  no control run in the manifest")
         return
@@ -272,7 +275,11 @@ def main():
     ap.add_argument("manifest")
     ap.add_argument("--T", type=int, default=500, help="primary tick (default 500)")
     ap.add_argument("--no-plots", action="store_true")
+    ap.add_argument("--stage", default="tournament", choices=("tournament", "contact"))
     a = ap.parse_args()
+    if a.stage == "contact":
+        import contact
+        return contact.report(a.manifest, a.T, a.no_plots)
     Ts = (a.T,) + SENSITIVITY
     runs = load(a.manifest, Ts)
     if not runs:

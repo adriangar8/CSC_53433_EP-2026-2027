@@ -274,6 +274,28 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-02: Training T6b: contact tournament (ContactStart, K08, `--stage contact`)
+
+- Builds on: T6 (tournament stage, armies, `tournament.py`), `KingdomBoard` (read only: `SignedDepth`, `LowerKingdom`, `CastleAt`; same placement pattern as its `OnBorn`).
+  No change to KingdomBoard, layoutSeed or any board field; no builder saves `Kingdoms.unity`.
+- What I added: T6 measured foraging, not fighting (armies start at least 30 m from the border: kills 0.78 v 0.75 per run, near-enemy samples 6 %, an army alone did
+  almost as well). (1) `ContactStart` (`Assets/Student/Tournament/`), a `TickPhase` placed first under Phases: at the first tick it moves every founder of both kingdoms to a
+  random point of its own side with 0 < depth <= `width` m, walkable, outside every castle, ground-snapped (rejection sampling, stream
+  `World.Random.Get("tournament/contact")`). Width 0 (default) returns before reading the board or drawing: strict no-op. Chosen as a phase, not an `OnBorn` service, so it does not
+  depend on its hierarchy position relative to the board; it runs after the founders are placed and before every other phase, hence before the first Act. (2) `KingdomsTournamentScene` adds
+  it (off); `KingdomsTournament.unity` regenerated (+1 object). (3) `make_tournament_scenario.py --contact`: K08_Contact.asset (per r4_d100_c100 source a10000 v founders, a3000 v
+  founders, a10000 v a3000; per `_nomut` source a10000 v founders; both assignments; widths 10 and 25 via the path `ContactStart/width`; seeds 1-5; 1100 ticks) and
+  K08_ContactControl.asset (founders v founders at both widths, seeds 1-30). (4) `tournament.py --stage contact` (`contact.py`): same metric as T6 (survivors at 500, source run as
+  unit) plus kills by A and B to 150 and 500, kill share per source, deaths by cause, survivors at 150 and 500, comparison with the far start paired by source, side and seed, control,
+  sensitivity at 150 and 1000, two plots. (5) `run_board.sh --only contact`.
+- Files and commits: `Assets/Student/Tournament/ContactStart.cs`, `Assets/Student/Tests/ContactStartTests.cs`, `Assets/Student/Editor/KingdomsTournamentScene.cs`, `Assets/Student/Scenes/KingdomsTournament.unity`,
+  `Tools/Evolution/{make_tournament_scenario.py,tournament.py,contact.py,run_board.sh}`; branch `train/t6b-contact`.
+- Results and evidence: no-op check: 5 K07 variants (including solo and control) rerun with the new scene have the same events hash as the T6 manifest rows. EditMode tests `ContactStartTests`
+  4/4. Tick 0 of `a10000_v_founders_Ared_*-r4_d100_c100-s6` seed 1: nearest red-blue pair 3.5 m (w10) / 4.3 m (w25) / 6.3 m (far start), median red-to-nearest-blue 10.0 / 16.0 / 48.8 m.
+  68 contact runs in the editor (2 sources x 2 seeds + nomut + control) and the analysis on them: plumbing only, no result.
+- Status: batchmode launches of the stage and the resume path not run by me.
+- AI assistance: Claude Code drafted the code and this entry; I review and run the stage.
+
 ### 2026-12-02: Training T6: the tournament as a pipeline stage, `tournament.py`, two tooling fixes
 
 - Builds on: T5 (`export_army.py`, `ArmyGenomeGene`, `KingdomsTournamentScene`, `make_tournament_scenario.py`), `run_board.sh` and `board_pipeline.py` (T4a), `garden.py` (T4a2).
