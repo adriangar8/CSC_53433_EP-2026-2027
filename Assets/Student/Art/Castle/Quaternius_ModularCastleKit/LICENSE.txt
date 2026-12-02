@@ -1,0 +1,10 @@
+Modular Castle Kit - by Quaternius
+
+This note was written when the file was added to this project (2026-11-30).
+It is not an author-supplied licence file: the download contained only the FBX.
+
+Licence: CC0 1.0 Universal (public domain dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+
+Stated on:
+  https://poly.pizza/m/AhhyXvO6Fd   (model page, "Public Domain (CC0)", dated Mar 4, 2022)

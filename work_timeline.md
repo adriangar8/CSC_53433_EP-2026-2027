@@ -356,4 +356,104 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Prakhar
 
-To be written by Prakhar, with the template above.
+### 2026-12-02: One map, two different castles, eagles in the sky
+
+- Builds on: the scenery scene builder of 2026-12-01 (entry below), the two brushes, Adrián's `KingdomBoard`.
+- What I added: the builder now makes only `Kingdoms_scaled_update.unity` (384 m, river off, so it can be done later with
+  physics). The two capitals are no longer alike. Red is a **fortress**: wall height 3.8 soldier heights (a soldier is
+  3.47 m in the scene), thickness 1.3, towers every 34 m, a second wall (also the castle wall brush) round the keep,
+  two big gate towers, siege engines (Kenney trebuchet, catapult, ballista), a small garrison, about 14 people. Blue is
+  a **market town**: wall 0.7 times the radius and lower (2.4), 22 houses inside round a fountain square with a bell
+  tower, 26 more houses outside the wall, about 46 people. Eagles (12 to 14) circle at 70 to 110 m above ground.
+- How it works: `KingdomSceneryBuilder.RealmOf` gives each kingdom its parameters (wall radius, heights, tower gap, house
+  counts, people). Houses are placed by `Scatter`: random points in a ring, at least 9 m apart, rejected inside the gate
+  lane, the keep or the square (rejection sampling, seeded). `KingdomBirdFlight` (new, `Assets/Student/Scenery`) moves
+  each eagle on a circle: angle = phase + direction * speed / radius * t, height = h + bob * sin(0.45 t), heading =
+  tangent, banked 12 degrees into the turn; the eagle model faces -Z so the model is turned 180 degrees. The clip
+  `Flying` loops through `KingdomScenicAnimator`. Capitals sit in the two opposite corners (`edgeMargin` 62 m). The
+  board seed is searched (4 front weights times 80 seeds, best 40 tried through the full terrain shaping) so that no
+  garden lies inside a capital's wall. `ringInner/ringOuter` were pushed to 66/106 m.
+- Files and commits: `Assets/Editor/KingdomScenery/KingdomSceneryBuilder.cs` (menu Tools > Kingdoms > Build Scenery
+  Scenes; batch `-executeMethod KingdomSceneryBuilder.RunCommandLine`), `Assets/Student/Scenery/KingdomBirdFlight.cs`,
+  scene `Assets/Student/Scenes/Kingdoms_scaled_update.unity`, generated meshes, layers and materials in
+  `Assets/Student/Scenery/Generated/Kingdoms_scaled_update/`. Nothing committed yet at the time of writing.
+- Results and evidence: headless run of 1000 ticks (random brain, no mutation): 0 soldiers off walkable ground,
+  fields on a simulation garden 78/78, 0 gardens inside a wall, walkable 75 %; armies fall to the floor of 10, as the
+  original Kingdoms scene does with a random brain. 2 of 80 gardens lie 56 to 59 m from a capital and have no field drawn.
+- References: assets below (all CC0 except the local-only textures).
+- Status: Play mode and mouse drawing with the brushes not retested after this change; eagles not seen flying in Play.
+  Walls do not block soldiers. No sleep animation exists in any animal model.
+- Grading item: Terrain deformation brush, Asset placement brush (the scene is where they are used).
+- AI assistance: Claude Code wrote the builder code and ran the Unity batch checks; I chose the design and reviewed it.
+
+### 2026-12-01: Scenery scene builder, `Kingdoms_update` and `Kingdoms_scaled_update`
+
+- Builds on: `Assets/EvoSim/Scenes/Kingdoms.unity`, `KingdomBoard`, `KingdomCastles`, `KingdomGardens`, `TerrainGround`,
+  the Lab 2 `CustomTerrain`, `HillBrush`, `MultiPrefabBrush`.
+- What I added: a script that makes two playable scenes from `Kingdoms.unity`, without editing YAML by hand: the flat
+  ground becomes a `Terrain` (layers grass, ploughed soil, cobblestone, packed dirt, rock, sand), the board's real
+  castle and garden squares get walls, houses, roads, fenced fields, farmsteads, trees, props and animals, and the
+  food view reads the terrain. The simulation stays the board's: a final check says "scenery matches the board".
+- How it works: the board is read on flat ground, the land is shaped (hills, rim mountains, flat ground under
+  castles and gardens), the board is read again, and this repeats until the castles stop moving (at most 6 passes).
+  The brush rig of the lab (Cursor Highlight projector, "SecondCamera", `CustomTerrain`, HillBrush,
+  MultiPrefabBrush, AncientRoadBrush, CastleWallBrush) is added to the scene. Walls come from `CastleWallFactory.Create`
+  on a closed polygon, roads from `AncientRoadBrush.BuildRoad` between gates and castles. Fields skip cells on the
+  actual road points. Trees do not block walking (footprint 0), so planting them cannot move the board.
+  Trees and models use flat colours converted for Gamma colour space (`KingdomSceneryAssets`).
+- Files and commits: `Assets/Editor/KingdomScenery/{KingdomSceneryBuilder,KingdomSceneryAssets}.cs`,
+  `Assets/Student/Scenery/KingdomScenicAnimator.cs` (idle/eat clips by `PlayableGraph`, scenery only),
+  scenes in `Assets/Student/Scenes/`. Early on, `Kingdoms_update` was 256 m and `Kingdoms_scaled_update` 384 m with a river.
+- Results and evidence: as in the entry above; earlier runs also reached 1000 ticks with 64/64 and 80/80 fields on gardens.
+- References: Unity 6000.3.9f1 terrain API; Lab 2 handout (`Course Material`).
+- Status: done for `Kingdoms_scaled_update`; `Kingdoms_update` is kept in the repo but no longer rebuilt.
+  Running the builder again overwrites the scene and any terrain edits made by hand.
+- Grading item: Terrain deformation brush, Asset placement brush.
+- AI assistance: Claude Code (code, batch tests, screenshots).
+
+### 2026-12-01: The two mathematical brushes (ancient road, fractal castle wall)
+
+- Builds on: Lab 2 `Brush`, `TerrainBrush`, `CustomTerrain` (the lab brushes were left unchanged apart from a fix in
+  `CustomTerrain.registerPrefab`, which used `object_prefab` instead of `go`; the same fix reached main).
+- What I added: `AncientRoadBrush` (drag a line, get a cart road) and `CastleWallBrush` (drag a closed or open line, get
+  a fractal castle wall with towers and gates). Full formulas are in the README next to each.
+- How it works: **Road**: the stroke is resampled every 1 m and a dynamic programme moves control points sideways inside a
+  corridor, minimising length + 3 (grade/G)^2 + 0.375 (cross slope/G)^2 + 8 water length + smoothness terms; the
+  ground is cut and filled within a maximum grade, painted with stone, dirt and verge, trees and grass are cleared, and
+  the centreline is saved in `<TerrainData> AncientRoads.asset` (`AncientRoadNetwork`). **Wall**: Douglas-Peucker on the
+  stroke, optional Koch or square bastions, then midpoint displacement with weights w_k = g^k / sum g^j, g = 2^(-H),
+  H = 1 - roughness, offsets capped by the painted amplitude; foundation, moat and rampart profiles use a cosine blend.
+- Files and commits: `Assets/02 - Scripts/01 - Terrain Brushes/AncientRoad/` (16 files + `Editor/AncientRoadSelfTest.cs`),
+  `.../CastleWall/` (14 files + `Editor/`). Meshes and prefabs of walls: `Assets/Student/Generated/CastleWalls/`.
+- Results and evidence: self tests in Unity batch mode: road 23/23, wall 518/518 (before the pull of 2026-11-30 and
+  not rerun since; everything still compiles).
+- References: Douglas-Peucker; midpoint displacement and fractional Brownian motion (Fournier, Fussell, Carpenter 1982;
+  Musgrave); Koch curve.
+- Status: done in code; mouse drawing of walls was not tested by hand, only through code in Play mode.
+- Grading item: Terrain deformation brush, custom + smart.
+- AI assistance: Claude Code wrote both brushes with two helper agents, from my brief.
+
+### 2026-12-01: Asset downloads (castle, town, townsfolk, farm, nature, animals, ground textures)
+
+- Builds on: nothing (the Knight soldier style, Quaternius low-poly, set the look).
+- What I added: about 142 MB under `Assets/Student/Art/` with a `SOURCES.md` in each folder that says where each file came
+  from and its licence: Castle, Town, Townsfolk, Farm, Nature, Animals (29 models), GroundTextures.
+- How it works: downloads only from public pages; no accounts, payment or human checks bypassed. Everything is CC0
+  except `LocalOnly/` (FreeStylized ground textures, GrimnirFarm, BrokenVectorCliffs): free to use, but the licence does not
+  say we may redistribute them. We are three students using them for this project only, so they are committed with the
+  rest (22 MB); delete them from the repository after the defense. 49 model files (27 castle, 14 animal, 8 farm tools) came through direct Poly Pizza
+  download links that skip a Cloudflare page; I should download those by hand before the final commit, or remove them.
+- Files and commits: `Assets/Student/Art/**`.
+- Results and evidence: bestiary page with pictures and moves of each animal (artifact made with Claude, not in the repo).
+- References: Quaternius, Kenney, KayKit (CC0); FreeStylized (free, not redistributable).
+- Status: done; the terrain uses the FreeStylized textures in `LocalOnly/`.
+- Grading item: asset use for the Kingdoms scene.
+- AI assistance: Claude Code subagents searched and downloaded.
+
+### Opening the scene on another machine
+
+- No new Unity package: `Packages/manifest.json` and `ProjectSettings` are unchanged by this work. Unity 6000.3.9f1,
+  Built-in render pipeline, Gamma colour space.
+- Everything the scene needs is in the repository once committed, including the FreeStylized ground textures in
+  `Assets/Student/Art/LocalOnly/` (22 MB). About 250 MB in total (Art 142 MB, Scenery 57 MB, Scenes 35 MB; the largest
+  file is under 50 MB). Delete `LocalOnly/` after the defense; then the terrain layers lose their textures.

@@ -1,0 +1,18 @@
+newmtl sickle_M_PCL_Flat_Brown_Taupe
+Kd 0.064803 0.045186 0.031896
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl sickle_M_PCL_Flat_Grey_Light
+Kd 0.212231 0.212231 0.212231
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl sickle_M_PCL_Flat_White
+Kd 0.783538 0.783538 0.783538
+Ks 0 0 0
+d 1
+illum 1
+
