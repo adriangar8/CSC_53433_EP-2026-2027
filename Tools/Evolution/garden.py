@@ -106,6 +106,32 @@ def kaplan_meier(lives):
     return steps
 
 
+T95 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101,
+       2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042]
+
+
+def t95(df):
+    """Two-sided 95 % critical value of Student's t (table up to 30 degrees of freedom, then 40, 60, 120, infinity)."""
+    return T95[df - 1] if df <= 30 else 2.021 if df <= 40 else 2.000 if df <= 60 else 1.980 if df <= 120 else 1.960
+
+
+def run_level(by_variant, names, a, b):
+    """Geometric mean of the per-source rate ratios a/b with a t 95 % interval on the log ratios, and the sources below 1.
+
+    The unit is the source run (all its seeds and both armies pooled); a source without deaths in a or b is left out."""
+    logs = [math.log(x[0]) for v in names if (x := rate_ratio(by_variant[v], a, b)) is not None]
+    if len(logs) < 2:
+        return None
+    m = sum(logs) / len(logs)
+    se = math.sqrt(sum((x - m) ** 2 for x in logs) / (len(logs) - 1) / len(logs))
+    h = t95(len(logs) - 1) * se
+    return math.exp(m), math.exp(m - h), math.exp(m + h), sum(1 for x in logs if x < 0), len(logs)
+
+
+def fmt_level(x):
+    return "n/a" if x is None else f"{x[0]:.2f} ({x[1]:.2f}-{x[2]:.2f}), {x[3]} of {x[4]} sources below 1"
+
+
 def fmt(x):
     return "n/a" if x is None else f"{x[0]:.2f} ({x[1]:.2f}-{x[2]:.2f})"
 
@@ -147,6 +173,8 @@ def main():
         w = {o: sum(1 for v in names if (x := rate_ratio(by_variant[v], o, "founder")) is not None and x[2] < 1) for o in ("evolved", "drifted")}
         print(f"\n{label}, {len(names)} source runs pooled: evolved/founder {fmt(rate_ratio(allr, 'evolved', 'founder'))}, "
               f"drifted/founder {fmt(rate_ratio(allr, 'drifted', 'founder'))}, evolved/drifted {fmt(rate_ratio(allr, 'evolved', 'drifted'))}")
+        print("Run level (geometric mean of the per-source ratios, t 95 % interval): " + "; ".join(
+            f"{a}/{b} {fmt_level(run_level(by_variant, names, a, b))}" for a, b in (("evolved", "founder"), ("drifted", "founder"), ("evolved", "drifted"))))
         print(f"Source runs where the CI is entirely below 1 (lower death rate than founders): evolved {w['evolved']} of {len(names)}, "
               f"drifted {w['drifted']} of {len(names)}")
 

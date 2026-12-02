@@ -10,7 +10,8 @@
     board_pipeline.py folders MANIFEST --stage S [--variant V] [--ticks N] [--takeoff [--min-stretch 1000 --min-gen 5] [--report FILE]]
         run folders of the rows with failures 0, one per line. --takeoff keeps only the runs in which an army takes off by the
         board_takeoff.py rule, judged at the run's own end (the garden's sources); --report FILE appends one line per candidate
-        run (every row of that stage, variant and ticks): "included" or "excluded", the run folder and the reason
+        run (every row of that stage, variant and ticks): "included" or "excluded", the run folder and the reason;
+        a failed row is not listed when a later row of the same (variant, seed, ticks) succeeded
 
 manifest.csv columns: stage, variant, seed, ticks, wall_s (the run, from the Unity log), launch_s (the whole launch with start-up),
 events_hash, failures, folder, log.
@@ -108,10 +109,13 @@ def folders(a):
                 print(r["folder"])
         return
     seen, lines = set(), []
-    for r in rows_of(a.manifest):
-        if r["stage"] != a.stage or (a.variant and r["variant"] != a.variant) or (a.ticks and r["ticks"] != str(a.ticks)):
-            continue
+    rows = [r for r in rows_of(a.manifest) if r["stage"] == a.stage and (not a.variant or r["variant"] == a.variant)
+            and (not a.ticks or r["ticks"] == str(a.ticks))]
+    for i, r in enumerate(rows):
         if r["failures"] != "0" or not r["folder"]:
+            key = lambda x: (x["variant"], x["seed"], x["ticks"])
+            if any(key(x) == key(r) and x["failures"] == "0" and x["folder"] for x in rows[i + 1:]):
+                continue                                         # a later successful row of the same run supersedes a failed attempt
             lines.append(f"excluded {r['variant']} s{r['seed']} {r['ticks']} ticks: failures {r['failures']} {r['folder']}")
             continue
         if r["folder"] in seen:
