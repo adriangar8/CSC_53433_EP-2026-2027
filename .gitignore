@@ -84,3 +84,9 @@ __pycache__/
 Tools/MARL/.venv/
 Tools/MARL/results/
 Captures/
+
+# Local editor history, crash dumps, ML-Agents run timers
+.history/
+mono_crash.*
+Assets/ML-Agents/
+Assets/ML-Agents.meta
