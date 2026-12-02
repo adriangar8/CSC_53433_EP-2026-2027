@@ -274,6 +274,22 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-02: Training T7: board evidence in the repo (`publish_evidence.py`, two plots, EVOLUTION.md "Board world (192 m)")
+
+- Builds on: T2c / T8 (`board_probe.py --groups`), T8 (`first_meal.py`), T6 / T6b (`tournament.py` plots), the board run folder `Logs/EvoSim/board-20261202/`.
+- What I added: (1) `Tools/Evolution/publish_evidence.py`: copies the newest plot (by modification time) of seven kinds from `Logs/EvoSim/plots/` to `Docs/Kingdoms/img/board-*.png`
+  (garden-km, tournament-curve, tournament-survival, contact-survival, contact-kills, probe-groups, first-meal), so the rerun after the freeze refreshes the page with one command.
+  (2) `board_probe.py --groups --plot` (`probe-groups-<stamp>.png`: per arm, one row per measure, a dot per source for evolved minus founder, the mean as a bar with its t 95 % interval)
+  and `first_meal.py --plot` (`first-meal-<stamp>.png`: shares no meal / ate / alive, by start and army, error bars as in the text); `run_board.sh` passes `--plot` in the analyse and contact stages.
+  (3) `Docs/Kingdoms/EVOLUTION.md`: new last section "Board world (192 m)", every number marked pre-freeze 2026-12-02 and read from the board output files; the 48 m part is untouched
+  (one line says it is the older evidence, tag `evo-48m`). (4) `CHECKLIST.md`: the status text of the GA row.
+- How it works: the plots reuse the existing statistics (`t_interval` in `board_probe.py`, `ci` in `tournament.py`); the text output of both scripts is unchanged (checked against the files of the board folder).
+- Files and commits: `Tools/Evolution/{publish_evidence.py,board_probe.py,first_meal.py,run_board.sh}`, `Docs/Kingdoms/{EVOLUTION.md,CHECKLIST.md}`, `Docs/Kingdoms/img/board-*.png`; branch `train/t7-evidence`.
+- Results and evidence: see the section in EVOLUTION.md. No simulation was run, no C# changed.
+- Status: done for the pre-freeze runs; to be refreshed after the freeze (Dec 7).
+- Grading item: Agents learning new behaviors with genetic algorithms.
+- AI assistance: Claude Code wrote the scripts, the section and this entry.
+
 ### 2026-12-02: Training T8: responding to the environment (source-level `--groups`, stay / enter counters, first-meal check)
 
 - Builds on: T2c (`BoardProbe` groups, `board_probe.py --groups`), T6 / T6b (tournament and contact runs, `tournament.py`).

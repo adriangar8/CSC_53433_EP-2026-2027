@@ -1,6 +1,6 @@
 """Offline first-meal check for the tournament (K07, far start) and contact (K08, w10 and w25) runs. Prints numbers only; no new runs.
 
-Usage: python3 -I Tools/Evolution/first_meal.py MANIFEST [--T 200] [--out FILE]
+Usage: python3 -I Tools/Evolution/first_meal.py MANIFEST [--T 200] [--out FILE] [--plot]
     MANIFEST: manifest.csv of run_board.sh (stages tournament and contact, failures 0, a later row of the same variant and seed replaces an
     earlier one). With --out the text goes to FILE as well (run_board.sh redirects stdout to <board folder>/first-meal.txt).
 
@@ -17,16 +17,19 @@ birth event of the army in the run):
 The three shares add up to 1. Unit = the source run (tag): the mean over its matches (both assignments, all seeds). Printed: the mean over
 sources with a t 95 % interval (as tournament.py ci), and for the differences (evolved - founders, contact - far start paired by source)
 the mean, the t interval, the sources with a positive / negative difference and the two-sided exact sign-test p (zero differences left out).
+With --plot, a10000 v founders (full arm) is also drawn: Logs/EvoSim/plots/first-meal-<timestamp>.png, one panel per share, bars per
+start (far, w10, w25) and army, error bars = the t 95 % interval over sources.
 """
 import argparse
 import csv
 import json
 import sys
+import time
 from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from tournament import NAME, ci, fmt, mean, sign_test  # noqa: E402
+from tournament import NAME, ROOT, ci, fmt, mean, sign_test  # noqa: E402
 
 STARTS = [("far", "tournament", None), ("w10", "contact", "10"), ("w25", "contact", "25")]
 PAIRS = [("a10000", "founders"), ("a3000", "founders")]
@@ -91,11 +94,51 @@ def line(label, values, diff=False):
     return f"{label:<44} {fmt(c, 3) if c else 'n/a'}  positive {up} / negative {down} of {len(values)} sources, sign p = {'n/a' if p is None else f'{p:.4f}'}"
 
 
+def plot(data, T):
+    """a10000 v founders: shares no meal / ate / alive by start and army, mean over sources with the t 95 % interval."""
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        print("\nmatplotlib is not importable here: no plot (pip install matplotlib)")
+        return
+    titles = [f"died with no meal (before tick {T})", f"died after a meal (before tick {T})", f"alive at tick {T}"]
+    fig, axes = plt.subplots(1, 3, figsize=(11, 4.3), sharey=True)
+    for k, ax in enumerate(axes):
+        for j, (army, label, color) in enumerate((("evolved", "a10000", "C3"), ("founders", "founders", "C0"))):
+            for i, (start, _, _) in enumerate(STARTS):
+                c = ci(list(data[("a10000", start, army, k)].values()))
+                if c is None:
+                    continue
+                x = i + (j - 0.5) * 0.36
+                err = None if c[1] is None else [[c[0] - c[1]], [c[2] - c[0]]]
+                ax.bar(x, c[0], width=0.34, color=color, alpha=0.8, label=label if i == 0 else None,
+                       yerr=err, error_kw={"ecolor": "0.2", "capsize": 3, "lw": 1.2})
+        ax.set_xticks(range(len(STARTS)))
+        ax.set_xticklabels([s for s, _, _ in STARTS])
+        ax.set_xlabel("start")
+        ax.set_title(titles[k], fontsize=10)
+        ax.grid(axis="y", color="0.9")
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("share of the army's 40 soldiers")
+    axes[0].legend(loc="upper left")
+    fig.suptitle("First meal: a10000 v founders, full arm. Start: far, w10 / w25 = within 10 / 25 m of the border. Bars: mean over sources, t 95 % interval", fontsize=10)
+    fig.tight_layout()
+    out = ROOT / "Logs/EvoSim/plots"
+    out.mkdir(parents=True, exist_ok=True)
+    f = out / f"first-meal-{time.strftime('%Y%m%d-%H%M%S')}.png"
+    fig.savefig(f, dpi=110)
+    plt.close(fig)
+    print(f"\nplot: {f.relative_to(ROOT)}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("manifest")
     ap.add_argument("--T", type=int, default=200)
     ap.add_argument("--out", default="")
+    ap.add_argument("--plot", action="store_true")
     a = ap.parse_args()
     runs = load(a.manifest, a.T)
     out = []
@@ -127,6 +170,8 @@ def main():
     print(text)
     if a.out:
         Path(a.out).write_text(text + "\n")
+    if a.plot:
+        plot(data, a.T)
 
 
 if __name__ == "__main__":

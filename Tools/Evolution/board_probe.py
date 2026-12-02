@@ -46,6 +46,7 @@ samples per sample (out_hungry_n / n). A run without a measure for both groups (
 the group columns are skipped with a note. Checks per run: the groups add up to at most the army column in every row, and to
 exactly the army column in a row whose window is the first sample alone (t < --sample-every, only a run made with a few ticks
 has one: stats.csv rows are 100 ticks apart, so a normal run's first row already holds descendants).
+With --plot (and --groups) the comparison is also drawn: probe-groups-<timestamp>.png in Logs/EvoSim/plots, one panel per arm.
 A share with no samples (0 / 0) prints "-".  Each run is also checked: counts <= n and in the same row, the constants in [0, 1]
 and constant over the run; problems are printed at the end of its table and the exit code is 1.
 """
@@ -56,6 +57,7 @@ import json
 import math
 import re
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -72,6 +74,10 @@ MEASURES = [("gar", "garden share"), ("in", "displacement in a garden, m/sample"
             ("away", "same-enemy near-away, m/sample"),
             ("near_exp", "near-enemy events per sample [exposure]"), ("hung_exp", "hungry-outside samples per sample [exposure]"),
             ("stay", "P(stay) = in garden now | in garden before"), ("enter", "P(enter) = in garden now | outside before")]
+
+PLOT_ROWS = [("gar", "garden share"), ("enter", "P(enter)"), ("stay", "P(stay)"), ("clos", "hungry closing outside, m/sample"),
+             ("near_exp", "near-enemy events per sample"), ("hung_exp", "hungry-outside samples per sample")]
+PLOT_DIR = Path(__file__).resolve().parents[2] / "Logs/EvoSim/plots"
 
 APPROACH = ["out_hungry_n", "out_hungry_closing", "out_sated_n", "out_sated_closing", "near_away_n", "near_away"]
 PARTS = ["n", "own_castle", "enemy_castle", "garden", "hungry_n", "hungry_garden", "sated_n", "sated_garden",
@@ -248,7 +254,50 @@ def sign_p(pos, neg):
     return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
 
 
-def groups_report(runs, max_t, armies_arg, every=5):
+def plot_groups(by_arm):
+    """One panel per arm, one row per measure: a dot per source (mean over its garden seeds of evolved - founder), the mean as a bar
+    with its t 95 % interval, a zero line. by_arm = {arm: {measure key: [per-source differences]}}. Writes probe-groups-<stamp>.png."""
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        print("\nmatplotlib is not importable here: no plot (pip install matplotlib)")
+        return
+    panels = [(a, t) for a, t in (("full", "full arm (mutation on)"), ("nomut", "no-mutation arm")) if by_arm.get(a)]
+    if not panels:
+        return
+    fig, axes = plt.subplots(1, len(panels), figsize=(6.5 * len(panels), 4.8), sharex=True, squeeze=False)
+    for ax, (arm, title) in zip(axes[0], panels):
+        n_max = 0
+        for i, (key, name) in enumerate(PLOT_ROWS):
+            d = by_arm[arm].get(key, [])
+            if not d:
+                continue
+            n_max = max(n_max, len(d))
+            y = len(PLOT_ROWS) - 1 - i
+            m, h = t_interval(d)
+            ax.barh(y, m, height=0.5, color="C3", alpha=0.30, xerr=h, error_kw={"ecolor": "C3", "capsize": 4, "lw": 1.6})
+            ax.scatter(d, [y + (j % 5 - 2) * 0.05 for j in range(len(d))], s=22, color="C0", alpha=0.8, zorder=3)
+        ax.axvline(0, color="0.4", lw=1)
+        ax.set_yticks(range(len(PLOT_ROWS)))
+        ax.set_yticklabels([n for _, n in PLOT_ROWS][::-1])
+        ax.set_xlabel("evolved minus founder (per source)")
+        ax.set_title(f"{title}, {n_max} sources")
+        ax.grid(axis="x", color="0.9")
+    axes[0][0].plot([], [], "o", color="C0", label="one source run")
+    axes[0][0].bar([0], [0], color="C3", alpha=0.30, label="mean, t 95 % interval")
+    fig.suptitle("Board gardens: evolved minus founder soldiers (last two rows: exposure, not behaviour)")
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.legend(*axes[0][0].get_legend_handles_labels(), loc="lower center", ncol=2, fontsize=9, frameon=False)
+    PLOT_DIR.mkdir(parents=True, exist_ok=True)
+    f = PLOT_DIR / f"probe-groups-{time.strftime('%Y%m%d-%H%M%S')}.png"
+    fig.savefig(f, dpi=110)
+    plt.close(fig)
+    print(f"\nplot: {f.relative_to(PLOT_DIR.parents[2])}")
+
+
+def groups_report(runs, max_t, armies_arg, every=5, plot=False):
     per_run = []        # (arm, run name, {group: sums})
     ok = True
     skipped = []
@@ -285,6 +334,7 @@ def groups_report(runs, max_t, armies_arg, every=5):
     if not per_run:
         print("\nno run with group columns: no comparison")
         return ok
+    by_arm = {}
     for arm, label in (("full", "full arm (mutation on)"), ("nomut", "no-mutation arm")):
         mine = [(n, i, s) for a, n, i, s in per_run if a == arm]
         sources = sorted({i for _, i, _ in mine})
@@ -307,10 +357,13 @@ def groups_report(runs, max_t, armies_arg, every=5):
             if not diffs:
                 print(f"  {name:<50} no source with both groups")
                 continue
+            by_arm.setdefault(arm, {})[key] = diffs
             m, h = t_interval(diffs)
             ci = "n/a (one source)" if h is None else f"{m - h:+.3f}, {m + h:+.3f}"
             pos, neg = sum(1 for d in diffs if d > 0), sum(1 for d in diffs if d < 0)
             print(f"  {name:<52} {m:+.3f}  [{ci}]  positive in {pos} of {len(diffs)} sources  sign p = {sign_p(pos, neg):.4f}")
+    if plot:
+        plot_groups(by_arm)
     return ok
 
 
@@ -321,12 +374,13 @@ def main():
     ap.add_argument("--sample-every", type=int, default=5, help="the probe's sampleEvery (default 5)")
     ap.add_argument("--armies", default="")
     ap.add_argument("--groups", action="store_true", help="garden runs: the evolved / founder / drifted comparison (T2c)")
+    ap.add_argument("--plot", action="store_true", help="with --groups: write Logs/EvoSim/plots/probe-groups-<stamp>.png")
     a = ap.parse_args()
     runs = find_runs(a.runs)
     if not runs:
         sys.exit("no run folders found")
     if a.groups:
-        sys.exit(0 if groups_report(runs, a.max_t, [x for x in a.armies.split(",") if x], a.sample_every) else 1)
+        sys.exit(0 if groups_report(runs, a.max_t, [x for x in a.armies.split(",") if x], a.sample_every, a.plot) else 1)
     ok = True
     for run in runs:
         rows = load(run, a.max_t)
