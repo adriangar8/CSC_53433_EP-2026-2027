@@ -1,0 +1,7 @@
+newmtl spade_Diffuse_Color
+Kd 1.000000 1.000000 1.000000
+Ks 0 0 0
+d 1
+illum 1
+map_Kd spade_Diffuse_Color.jpg
+

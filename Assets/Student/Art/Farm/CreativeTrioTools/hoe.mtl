@@ -1,0 +1,7 @@
+newmtl hoe_Material
+Kd 1.000000 1.000000 1.000000
+Ks 0 0 0
+d 1
+illum 1
+map_Kd hoe_Material.png
+
