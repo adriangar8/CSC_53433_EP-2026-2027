@@ -72,6 +72,13 @@ public static class KingdomsMarlScene
         so.FindProperty("brain").objectReferenceValue = marl;
         so.ApplyModifiedPropertiesWithoutUndo();
 
+        // Training runs: no tick limit, as many ticks per frame as fit in 40 ms.
+        var w = new SerializedObject(world);
+        w.FindProperty("tickLimit").intValue = 0;
+        w.FindProperty("runSpeed").enumValueIndex = (int)RunSpeed.Fast;
+        w.FindProperty("fastBudgetMs").floatValue = 40f;
+        w.ApplyModifiedPropertiesWithoutUndo();
+
         EditorSceneManager.MarkSceneDirty(scene);
         return EditorSceneManager.SaveScene(scene) ? null : "could not save " + ScenePath;
     }

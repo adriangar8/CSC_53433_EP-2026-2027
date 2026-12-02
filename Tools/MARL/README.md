@@ -7,14 +7,24 @@ evolves with the neural brain, so no model servers are needed.
 ## Once per machine: the Python trainer
 
 ML-Agents Release 23: Unity package `com.unity.ml-agents` 4.0.0 (already in Packages/manifest.json), Python package
-`mlagents` 1.1.0, which needs Python 3.10.
+`mlagents` 1.1.0, which needs Python 3.10.1 to 3.10.12.
+
+With conda:
+
+```
+conda create -n kingdoms-marl python=3.10.12 -y   # mlagents 1.1.0 needs Python 3.10.1 to 3.10.12
+conda activate kingdoms-marl
+pip install mlagents==1.1.0 "setuptools<70"   # mlagents 1.1.0 still imports pkg_resources, removed from newer setuptools
+mlagents-learn --help                         # check
+```
+
+Or with uv, inside the repo:
 
 ```
 cd Tools/MARL
 uv venv --python 3.10 .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-uv pip install mlagents==1.1.0
-mlagents-learn --help              # check
+uv pip install mlagents==1.1.0 "setuptools<70"
 ```
 
 `.venv/` and `results/` are git-ignored.
@@ -22,7 +32,7 @@ mlagents-learn --help              # check
 ## Train in the Editor (quick check)
 
 1. Open `KingdomsMARL.unity`. Set the World's run speed to the fastest.
-2. From the repo root, with the venv active:
+2. From the repo root, with the environment active (`conda activate kingdoms-marl`):
    `mlagents-learn Tools/MARL/kingdoms_poca.yaml --run-id=red-poca-01 --results-dir=Tools/MARL/results`
 3. When it prints "Start training by pressing the Play button", press Play.
 4. Curves: `tensorboard --logdir Tools/MARL/results` (Environment/Group Cumulative Reward goes up when red learns).
