@@ -159,6 +159,9 @@ public class KingdomBoard : WorldService
     /// <summary>Settings changed in the inspector: the layout is drawn again (and the view redraws it).</summary>
     void OnValidate() => Invalidate();
 
+    /// <summary>Edit mode: the ground changed (a terrain was sculpted): read it again and draw the layout again.</summary>
+    public void Relayout() => Invalidate();
+
     void Invalidate()
     {
         laidOut = false;
@@ -278,6 +281,9 @@ public class KingdomBoard : WorldService
             {
                 var world = GetComponentInParent<World>(true);
                 editGround = world != null ? world.GetComponentInChildren<Ground>(true) : null;
+                // Edit mode: a terrain ground knows its rectangle and walkable cells only once initialised (the World does it
+                // in Play mode). Its Initialize only reads the terrain, so the layout drawn here is the one Play mode draws.
+                if (editGround != null && editGround.Bounds.width <= 0f) editGround.Initialize();
             }
             return editGround;
         }

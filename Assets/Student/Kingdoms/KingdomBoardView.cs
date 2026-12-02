@@ -10,7 +10,9 @@ using UnityEngine;
 /// <remarks>
 /// <para>In Edit mode it also draws the ground (the two territories in slightly different soil colours, castle floors and
 /// garden plots), so the board is visible in the Scene view without pressing Play, for the work of the other labs
-/// (terrain, assets). In Play mode the ground view of EvoSim draws the ground and the food instead.</para>
+/// (terrain, assets). On a terrain, that ground is a mesh lying on the terrain's surface, and the walls, fences and border
+/// stand on it, also in Edit mode (the terrain is read directly: the ground's grid exists only in Play mode).
+/// In Play mode the ground view of EvoSim draws the ground and the food instead.</para>
 /// <para>Nothing it makes is saved with the scene (HideAndDontSave): the scene file never changes because of it.
 /// One of the run views: on the scene's <c>Run views</c> object (Tools ▸ Kingdoms ▸ Apply Board puts it there).</para>
 /// </remarks>
@@ -31,12 +33,20 @@ public class KingdomBoardView : MonoBehaviour
     [SerializeField, Min(0.05f)] float fenceHeight = 0.6f;
     [SerializeField, Min(0.05f)] float borderWidth = 1.2f;
 
+    [SerializeField, Min(0.5f), Tooltip("Edit mode on a terrain: spacing of the preview mesh's vertices, in meters.")]
+    float previewStep = 2f;
+    [SerializeField, Min(0f), Tooltip("Edit mode on a terrain: height of the preview above the terrain, in meters.")]
+    float previewLift = 0.05f;
+
     GameObject root;
     bool builtPlaying;
+    Terrain terrain;                // the ground's terrain, if any: read directly, so heights work in Edit mode too
+    float terrainSignature;         // edit mode: redraw when the terrain was sculpted
     int builtTick = int.MaxValue, builtVersion = -1;
     readonly Dictionary<Color, Material> materials = new Dictionary<Color, Material>();
     Texture2D groundTexture;
     Material groundMaterial;
+    Mesh previewMesh;
 
     void Update() => Refresh();
 
@@ -77,6 +87,7 @@ public class KingdomBoardView : MonoBehaviour
         }
         else
         {
+            if (root != null && !builtPlaying && TerrainSignature() != terrainSignature) board.Relayout();   // sculpted: walkable cells changed
             board.SignedDepth(Vector3.zero);                                    // draws the layout if needed
             if (root != null && !builtPlaying && board.LayoutVersion == builtVersion) return;
             Build(board, playing: false);
@@ -106,6 +117,8 @@ public class KingdomBoardView : MonoBehaviour
         groundTexture = null;
         if (groundMaterial != null) Kill(groundMaterial);
         groundMaterial = null;
+        if (previewMesh != null) Kill(previewMesh);
+        previewMesh = null;
     }
 
     static void Kill(Object o)
@@ -120,6 +133,8 @@ public class KingdomBoardView : MonoBehaviour
         builtPlaying = playing;
         root = new GameObject("Kingdom board (view)") { hideFlags = HideFlags.HideAndDontSave };
         var ground = world.GetComponentInChildren<Ground>(true);
+        terrain = ground != null ? ground.GetComponentInChildren<Terrain>(true) : null;
+        terrainSignature = TerrainSignature();
 
         string previous = null;
         foreach (var (r, owner) in board.Castles)
@@ -135,10 +150,42 @@ public class KingdomBoardView : MonoBehaviour
         builtVersion = board.LayoutVersion;
     }
 
-    /// <summary>Edit mode: a quad the size of the ground with one pixel per meter (territories, castles, gardens).</summary>
+    /// <summary>The ground's height at a point: the terrain's surface when there is one, else the ground's.</summary>
+    float HeightAt(Ground ground, Vector3 p)
+    {
+        if (terrain != null) return terrain.SampleHeight(p) + terrain.transform.position.y;
+        return ground != null ? ground.Height(p) : 0f;
+    }
+
+    /// <summary>The ground's rectangle (x, z): the terrain's when there is one (known in Edit mode too).</summary>
+    Rect BoundsOf(Ground ground)
+    {
+        if (terrain == null || terrain.terrainData == null) return ground.Bounds;
+        var o = terrain.transform.position;
+        var size = terrain.terrainData.size;
+        return new Rect(o.x, o.z, size.x, size.z);
+    }
+
+    /// <summary>A cheap summary of the terrain's heights (a few samples), to notice sculpting in Edit mode.</summary>
+    float TerrainSignature()
+    {
+        if (terrain == null || terrain.terrainData == null) return 0f;
+        var d = terrain.terrainData;
+        float sum = d.size.x + 7f * d.size.y + 13f * d.size.z;
+        for (int i = 1; i < 16; i++)
+            for (int j = 1; j < 16; j++)
+                sum += (i * 31 + j) * d.GetInterpolatedHeight(i / 16f, j / 16f);
+        return sum;
+    }
+
+    /// <summary>
+    /// Edit mode: the ground drawn with one pixel per meter (territories, castles, gardens): a flat quad on flat ground,
+    /// a mesh lying on the terrain's surface on a terrain.
+    /// </summary>
     void GroundPreview(KingdomBoard board, Ground ground)
     {
-        var b = ground.Bounds;
+        var b = BoundsOf(ground);
+        if (b.width <= 0f || b.height <= 0f) return;
         int w = Mathf.Max(1, Mathf.CeilToInt(b.width)), h = Mathf.Max(1, Mathf.CeilToInt(b.height));
         var pixels = new Color32[w * h];
         Color32 low = lowerSoil, up = upperSoil;
@@ -151,19 +198,61 @@ public class KingdomBoardView : MonoBehaviour
         groundTexture.SetPixels32(pixels);
         groundTexture.Apply(false);
 
-        var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        GameObject quad;
+        if (terrain != null) quad = DrapedMesh(b, ground);
+        else
+        {
+            quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            DestroyImmediate(quad.GetComponent<Collider>());
+            quad.transform.SetPositionAndRotation(new Vector3(b.center.x, -0.01f, b.center.y), Quaternion.Euler(90f, 0f, 0f));
+            quad.transform.localScale = new Vector3(b.width, b.height, 1f);
+        }
         quad.name = "Ground (edit preview)";
         quad.hideFlags = HideFlags.HideAndDontSave;
-        DestroyImmediate(quad.GetComponent<Collider>());
         quad.layer = ViewPool.IgnoreRaycastLayer;
-        quad.transform.SetParent(root.transform, false);
-        quad.transform.SetPositionAndRotation(new Vector3(b.center.x, -0.01f, b.center.y), Quaternion.Euler(90f, 0f, 0f));
-        quad.transform.localScale = new Vector3(b.width, b.height, 1f);
+        quad.transform.SetParent(root.transform, true);
         groundMaterial = new Material(Shader.Find("Standard")) { mainTexture = groundTexture, color = Color.white, hideFlags = HideFlags.HideAndDontSave };
         if (groundMaterial.HasProperty("_Glossiness")) groundMaterial.SetFloat("_Glossiness", 0f);
         var r = quad.GetComponent<Renderer>();
         r.sharedMaterial = groundMaterial;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+    }
+
+    /// <summary>A grid mesh over the rectangle, every vertex on the terrain's surface (lifted a little), UVs over the rectangle.</summary>
+    GameObject DrapedMesh(Rect b, Ground ground)
+    {
+        int nx = Mathf.Max(1, Mathf.CeilToInt(b.width / previewStep)), nz = Mathf.Max(1, Mathf.CeilToInt(b.height / previewStep));
+        var vertices = new Vector3[(nx + 1) * (nz + 1)];
+        var uv = new Vector2[vertices.Length];
+        for (int j = 0; j <= nz; j++)
+            for (int i = 0; i <= nx; i++)
+            {
+                float u = (float)i / nx, v = (float)j / nz;
+                var p = new Vector3(b.xMin + u * b.width, 0f, b.yMin + v * b.height);
+                p.y = HeightAt(ground, p) + previewLift;
+                vertices[j * (nx + 1) + i] = p;
+                uv[j * (nx + 1) + i] = new Vector2(u, v);
+            }
+        var triangles = new int[nx * nz * 6];
+        int t = 0;
+        for (int j = 0; j < nz; j++)
+            for (int i = 0; i < nx; i++)
+            {
+                int a = j * (nx + 1) + i, c = a + nx + 1;
+                triangles[t++] = a; triangles[t++] = c; triangles[t++] = a + 1;
+                triangles[t++] = a + 1; triangles[t++] = c; triangles[t++] = c + 1;
+            }
+        var mesh = previewMesh = new Mesh { name = "Ground preview", hideFlags = HideFlags.HideAndDontSave };
+        mesh.indexFormat = vertices.Length > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+        mesh.vertices = vertices;
+        mesh.uv = uv;
+        mesh.triangles = triangles;
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        var go = new GameObject();
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        go.AddComponent<MeshRenderer>();
+        return go;
     }
 
     static void Paint(Color32[] pixels, int w, int h, Rect b, IEnumerable<(RectInt rect, string owner)> squares, Color32 c)
@@ -187,7 +276,7 @@ public class KingdomBoardView : MonoBehaviour
         foreach (var p in board.BorderLine)
         {
             var q = p;
-            q.y = (ground != null ? ground.Height(p) : 0f) + 0.08f;
+            q.y = HeightAt(ground, p) + previewLift + 0.08f;
             points.Add(q);
         }
         lr.useWorldSpace = true;
@@ -217,7 +306,7 @@ public class KingdomBoardView : MonoBehaviour
         g.layer = ViewPool.IgnoreRaycastLayer;
         g.transform.SetParent(root.transform, false);
         var p = position;
-        if (ground != null) p.y += ground.Height(position);
+        p.y += HeightAt(ground, position);
         g.transform.position = p;
         g.transform.localScale = size;
         var renderer = g.GetComponent<Renderer>();
