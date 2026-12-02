@@ -90,7 +90,7 @@ JEV showcase (needs the servers, `Tools/EvoSimServers/evosim-connect.sh`): `Tool
 
 ### 1. Setting and takeoff
 
-Variant `r4_d100_c100` of `K05_BoardNeural.asset`, both armies: start 100, floor 10, cap 100, maturity 20, mateEnergy 30, kill chance 0.25, baseCost and moveCost 0.2, start energy 60, grass meal energy 50. The control `r4_d100_c100_nomut` is the same with `World/noMutation` on. Harvest: 21 seeds per arm, 3000 ticks. A run counts as a takeoff if an army keeps at least 1.5 × floor soldiers to the end (`takeoff.txt`).
+Variant `r4_d100_c100` of `K05_BoardNeural.asset`, both armies: start 100, floor 10, cap 100, maturity 20, mateEnergy 30, kill chance 0.25, baseCost and moveCost 0.2, start energy 60, grass meal energy 50. The control `r4_d100_c100_nomut` is the same with `World/noMutation` on. Harvest: 21 seeds per arm, 3000 ticks. An army takes off in a run if its population is at least 1.5 × floor from some row to the last row, that stretch lasts at least 1000 ticks, and its mean generation in the last row is at least 5 (`board_takeoff.py`, defaults `--min-stretch 1000 --min-gen 5`; the header of `takeoff.txt` names only the first condition).
 
 | arm | p(any army takes off) [95 % Wilson] | sources in the garden and tournament |
 |---|---|---|
@@ -151,12 +151,22 @@ The kill share is 0.50 at w10: the evolved army does not kill more. At T = 500 t
 | near-enemy events per sample (exposure) | −0.068 [−0.089, −0.047] | 0 of 11 | 0.0010 |
 | hungry-outside samples per sample (exposure) | −0.182 [−0.257, −0.106] | 1 of 11 | 0.0117 |
 
-The last two rows say how much of each situation a group meets, not how it behaves. The evolved soldiers meet fewer near enemies, because they spend more time in the gardens. No mutation: garden share +0.140 [+0.049, +0.231], 9 of 10 sources; P(enter) +0.110 [+0.049, +0.170], 9 of 10; P(stay) −0.074 [−0.208, +0.060].
+The last two rows say how much of each situation a group meets, not how it behaves. The evolved soldiers meet fewer near enemies. This may be because they spend more time in the gardens, but the file gives only the difference, not the reason. No mutation: garden share +0.140 [+0.049, +0.231], 9 of 10 sources; P(enter) +0.110 [+0.049, +0.170], 9 of 10; P(stay) −0.074 [−0.208, +0.060].
 
-Two sources differ from the rest. These per-source values are computed from the per-run tables in `probe-groups.txt` (the summary does not list sources):
+Three sources differ from the rest. These per-source values are computed (mean over the source's three garden seeds, from the per-run tables in `probe-groups.txt`; the summary does not list sources):
 
 - Full source s20: garden share −0.080, P(enter) −0.043, P(stay) +0.313. It is the only full source where the evolved soldiers are in the gardens less, and the only one with evolved/founder death rate above 1 (1.07 (0.81–1.42)). The no-mutation source s20 looks the same (garden share −0.051, ratio 1.03).
 - No-mutation source s13: garden share +0.392 (the largest), P(stay) +0.175, P(enter) +0.057. These soldiers get into the gardens and settle there.
+
+Displacement in m per sample (computed, same way), inside a garden / outside:
+
+| source | evolved inside / outside | founders inside / outside |
+|---|---|---|
+| full s20 | 0.04 / 0.28 | 2.01 / 2.27 |
+| no mutation s20 | 0.01 / 0.51 | 2.06 / 2.30 |
+| no mutation s13 | 0.31 / 2.50 | 1.48 / 2.27 |
+
+In full s20 and no-mutation s20 the evolved soldiers hardly move, inside or outside, while the founders move about 2 m per sample. In no-mutation s13 the evolved soldiers hardly move inside gardens but move normally outside (2.50 against 2.27 for the founders).
 
 ![Probe groups](img/board-probe-groups.png)
 
@@ -168,13 +178,15 @@ Two sources differ from the rest. These per-source values are computed from the 
 - At w10 that advantage is gone: 0.510 against 0.478. Compared with the far start, the share of a10000 that dies with no meal rises by 0.149 (0.115–0.183, 11 of 11 sources), that of the founders by 0.020 (−0.001–0.042). The share alive at tick 200 falls by 0.227 for a10000 and 0.089 for founders.
 - At w25 the rise for a10000 is 0.012 (−0.014–0.037), not different from zero.
 
+Kills are equal on both sides (kill share 0.50 in section 4), so kills do not explain the extra loss of the evolved army at 10 m.
+
 So the extra loss of the evolved army in contact is soldiers that never ate, and it shows at 10 m, not at 25 m. ![First meal](img/board-first-meal.png)
 
 ### 7. What we claim and what we don't
 
 We claim:
 
-- Selection on the soldiers' networks improves foraging and survival. Evolved soldiers die at about half the rate of founders in a common garden, with and without mutation (sections 2 and 3).
+- Selection on the soldiers' networks improves foraging and survival. Evolved soldiers die at about half the rate of founders in a common garden, with and without mutation (section 2). They also win the tournament (section 3).
 - The late army wins wars by surviving: more survivors, same kills (sections 3 and 4).
 
 We do not claim:

@@ -289,6 +289,7 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 - Status: done for the pre-freeze runs; to be refreshed after the freeze (Dec 7).
 - Grading item: Agents learning new behaviors with genetic algorithms.
 - AI assistance: Claude Code wrote the scripts, the section and this entry.
+- T7b (wording fixes, same branch): takeoff rule completed from `board_takeoff.py`; displacement table for the sources s20 / s13 (computed from the per-run tables); "may be because" for the exposure reading; a kills sentence in section 6; a section reference fixed.
 
 ### 2026-12-02: Training T8: responding to the environment (source-level `--groups`, stay / enter counters, first-meal check)
 
