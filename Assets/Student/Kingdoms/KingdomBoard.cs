@@ -285,14 +285,6 @@ public class KingdomBoard : WorldService
 
     Rect GroundBounds() => TheGround != null ? TheGround.Bounds : new Rect(0, 0, 1, 1);
 
-    /// <summary>Walkable ground for the layout: on the Kingdoms terrain the walls are ignored, so walls never move the board.</summary>
-    bool TerrainWalkable(Vector3 p)
-    {
-        var g = TheGround;
-        if (g == null) return true;
-        return g is KingdomTerrainGround k ? k.IsTerrainWalkable(p) : g.IsWalkable(p);
-    }
-
     static bool Contains(RectInt r, Vector3 p) => p.x >= r.xMin && p.x < r.xMax && p.z >= r.yMin && p.z < r.yMax;
 
     /// <summary>Draws the border, then the lower kingdom's castles and gardens; the upper kingdom gets their mirror image.</summary>
@@ -371,7 +363,7 @@ public class KingdomBoard : WorldService
             {
                 var p = new Vector3(x, 0f, z);
                 float s = SignedDepth(p);
-                if (s <= 0f || !TerrainWalkable(p)) continue;
+                if (s <= 0f || (TheGround != null && !TheGround.IsWalkable(p))) continue;
                 samples.Add(new Vector2(x, z));
                 depth.Add(s);
             }

@@ -10,22 +10,19 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 /// <summary>
-/// Builds <c>Kingdoms.unity</c>, the main scene, from the flat board scene <c>KingdomsFlat.unity</c>: 384 m, a Unity
-/// Terrain used by the simulation (<see cref="KingdomTerrainGround"/>: castle walls block soldiers, gates are open), the
-/// lab brush rig, castle walls made by the castle wall brush, roads made by the ancient road brush, and animated scenery
-/// animals, townspeople and eagles.
+/// Builds the two scenery copies of <c>Kingdoms.unity</c>: <c>Kingdoms_update</c> (256 m, castles in opposite corners,
+/// farms and forests) and <c>Kingdoms_scaled_update</c> (384 m, with a river, bridges and mountains). Each gets a Unity
+/// Terrain used by the simulation (<see cref="TerrainGround"/>), the lab brush rig, castle walls made by the castle wall
+/// brush, roads made by the ancient road brush, and animated scenery animals and townspeople.
 /// </summary>
 /// <remarks>
-/// Pipeline: Tools ▸ Kingdoms ▸ Apply Board (on KingdomsFlat), then Tools ▸ Kingdoms ▸ Build Scenery (writes
-/// Kingdoms.unity), then the neural and MARL scene builders (they copy Kingdoms.unity).
-/// Batch: <c>-executeMethod KingdomSceneryBuilder.RunCommandLine</c>. Rebuilding overwrites Kingdoms.unity (keeping its
-/// file id) and its generated assets; the same seed gives the same map. KingdomsFlat.unity is only copied. Everything is
-/// placed from the board's own castle and garden squares, so what you see matches the simulation. Kingdoms.unity keeps
-/// the brains of KingdomsFlat (JEV and the mutator); only <c>randomBrain</c> configs switch to the random brain.
+/// Menu: Tools ▸ Kingdoms ▸ Build Scenery Scenes. Batch: <c>-executeMethod KingdomSceneryBuilder.RunCommandLine</c>.
+/// Rebuilding overwrites both scenes and their generated assets; the same seed gives the same map. Kingdoms.unity is only
+/// copied. Everything is placed from the board's own castle and garden squares, so what you see matches the simulation.
 /// </remarks>
 public static class KingdomSceneryBuilder
 {
-    public const string Source = "Assets/Student/Scenes/KingdomsFlat.unity";
+    public const string Source = "Assets/EvoSim/Scenes/Kingdoms.unity";
     public const string SceneFolder = "Assets/Student/Scenes/";
     public const string GeneratedFolder = "Assets/Student/Scenery/Generated/";
     const string HighlightMaterialGuid = "f5ea8e3ac2fc54ceaa5c34f207ad28e0";   // the lab's cursor highlight
@@ -34,7 +31,7 @@ public static class KingdomSceneryBuilder
     {
         new Config
         {
-            name = "Kingdoms", path = "Assets/EvoSim/Scenes/Kingdoms.unity", randomBrain = false, size = 384, heightRes = 1025, alphaRes = 1024, seed = 23,
+            name = "Kingdoms_scaled_update", size = 384, heightRes = 1025, alphaRes = 1024, seed = 23,
             river = false, hillHeight = 5f, rimWidth = 46f, rimHeight = 34f,
             wallRadius = 52f, capitalSize = 54, edgeMargin = 62f, borderGap = 62f, castleSize = 10, gardens = 40,
             ringInner = 66f, ringOuter = 106f, gardenSpacing = 14f, spawnDepth = 50f,
@@ -46,8 +43,6 @@ public static class KingdomSceneryBuilder
     public class Config
     {
         public string name;
-        public string path;              // the scene written; empty = Assets/Student/Scenes/<name>.unity
-        public bool randomBrain;         // random brain and no mutation (Play without model servers)
         public int size, heightRes, alphaRes, seed;
         public bool river;
         public float hillHeight, rimWidth, rimHeight;
@@ -57,7 +52,7 @@ public static class KingdomSceneryBuilder
         public int castleSize, gardens;
         public float ringInner, ringOuter, gardenSpacing, spawnDepth;
         public int trees, props, herd, townsfolk;
-        public string ScenePath => string.IsNullOrEmpty(path) ? SceneFolder + name + ".unity" : path;
+        public string ScenePath => SceneFolder + name + ".unity";
     }
 
     // Heights, in meters above the terrain's base (the terrain stands at y = 0, as the lab brushes expect).
@@ -66,11 +61,11 @@ public static class KingdomSceneryBuilder
     const int Grass = 0, Soil = 1, Cobble = 2, Dirt = 3, Rock = 4, Sand = 5;
     static readonly Color Red = new Color(0.78f, 0.16f, 0.12f), Blue = new Color(0.14f, 0.28f, 0.78f);
 
-    [MenuItem("Tools/Kingdoms/Build Scenery (KingdomsFlat to Kingdoms)")]
+    [MenuItem("Tools/Kingdoms/Build Scenery Scenes")]
     static void BuildFromMenu()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        if (!Application.isBatchMode && !EditorUtility.DisplayDialog("Build scenery", "This overwrites Kingdoms.unity, including any brush work in it.", "Build", "Cancel")) return;
+        if (!EditorUtility.DisplayDialog("Build scenery scenes", "This overwrites Kingdoms_scaled_update, including any brush work in it.", "Build", "Cancel")) return;
         foreach (var c in Scenes) Debug.Log("[Scenery] " + Build(c));
     }
 
@@ -159,8 +154,7 @@ public static class KingdomSceneryBuilder
         if (AssetDatabase.IsValidFolder(folder)) AssetDatabase.DeleteAsset(folder);
         b.art = new KingdomSceneryAssets(folder);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);   // release the target if it is open
-        if (!File.Exists(Source)) throw new InvalidOperationException(Source + " is missing: run Tools > Kingdoms > Apply Board first.");
-        Directory.CreateDirectory(Path.GetDirectoryName(c.ScenePath));
+        Directory.CreateDirectory(SceneFolder);
         File.Copy(Source, c.ScenePath, true);
         AssetDatabase.ImportAsset(c.ScenePath, ImportAssetOptions.ForceUpdate);
         var scene = EditorSceneManager.OpenScene(c.ScenePath, OpenSceneMode.Single);
@@ -175,7 +169,7 @@ public static class KingdomSceneryBuilder
         var flat = b.world.GetComponentInChildren<FlatGround>(true);
         var groundObject = flat.gameObject;
         Object.DestroyImmediate(flat, true);
-        b.ground = groundObject.AddComponent<KingdomTerrainGround>();
+        b.ground = groundObject.AddComponent<TerrainGround>();
         groundObject.transform.position = Vector3.zero;
         b.terrain.transform.SetParent(groundObject.transform, true);
         b.ground.Configure(b.terrain, c.river ? Water : 0f, 35f, 0f);   // trees do not block: planting them must not move the board's gardens
@@ -202,7 +196,6 @@ public static class KingdomSceneryBuilder
         foreach (var t in b.scenery.GetComponentsInChildren<Transform>(true))
             if (t.GetComponentInParent<KingdomScenicAnimator>() == null) t.gameObject.isStatic = true;
 
-        SetWallObstacles(b);
         b.log.Add("capitals at " + string.Join(" and ", b.castles.Where((x, i) => IsCapital(b.castles, i)).Select(x => x.rect.center.ToString("F0"))));
         var used = (castles: b.castles, gardens: b.gardens);
         ReadLayout(b);
@@ -211,7 +204,7 @@ public static class KingdomSceneryBuilder
 
         // 5. Views, brain, camera, light.
         ConfigureViews(b);
-        if (c.randomBrain) ConfigureBrain(b);
+        ConfigureBrain(b);
         ConfigureLighting(b);
 
         b.terrain.Flush();
@@ -1476,41 +1469,6 @@ public static class KingdomSceneryBuilder
     }
 
     // ---- views, brain, light ----------------------------------------------------------------------------------
-
-    /// <summary>
-    /// Copies the footprint of every castle wall (segments and tower discs, in world space) into the ground, so that the
-    /// walls block the soldiers; gates stay open. The board ignores walls, so its castles and gardens do not move.
-    /// </summary>
-    static void SetWallObstacles(Build_ b)
-    {
-        var segments = new List<Vector4>();
-        var discs = new List<Vector3>();
-        float halfWidth = 0f;
-        foreach (var wall in Object.FindObjectsByType<CastleWallStructure>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-        {
-            var f = wall.Footprint;
-            if (f == null) continue;
-            var t = wall.transform;
-            Vector2 W(float x, float z) { var p = t.TransformPoint(new Vector3(x, 0f, z)); return new Vector2(p.x, p.z); }
-            foreach (var s in f.segments)
-            {
-                var a = W(s.x, s.y);
-                var e = W(s.z, s.w);
-                segments.Add(new Vector4(a.x, a.y, e.x, e.y));
-            }
-            foreach (var d in f.discs)
-            {
-                var c = W(d.x, d.y);
-                discs.Add(new Vector3(c.x, c.y, d.z * t.lossyScale.x));
-            }
-            halfWidth = Mathf.Max(halfWidth, f.halfWidth * t.lossyScale.x);
-        }
-        var ground = (KingdomTerrainGround)b.ground;
-        ground.SetWalls(segments, discs, halfWidth);
-        ground.Initialize();
-        EditorUtility.SetDirty(ground);
-        b.log.Add($"walls block {ground.BlockedCells} cells ({segments.Count} segments, {discs.Count} towers)");
-    }
 
     static void ConfigureViews(Build_ b)
     {

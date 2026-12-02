@@ -72,13 +72,11 @@ public static class KingdomsMarlScene
         so.FindProperty("brain").objectReferenceValue = marl;
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        // Training runs: no tick limit; 2 ticks per FixedUpdate, which keeps running when Unity is not the focused window;
-        // Freeze waits for blue's neural answers in place (EvoSim's Fast speed never resumes after a Responsive wait).
+        // Training runs: no tick limit, as many ticks per frame as fit in 40 ms.
         var w = new SerializedObject(world);
         w.FindProperty("tickLimit").intValue = 0;
-        w.FindProperty("runSpeed").enumValueIndex = (int)RunSpeed.PerFixedUpdate;
-        w.FindProperty("ticksPerFixedUpdate").intValue = 2;
-        w.FindProperty("waitMode").enumValueIndex = (int)WaitMode.Freeze;
+        w.FindProperty("runSpeed").enumValueIndex = (int)RunSpeed.Fast;
+        w.FindProperty("fastBudgetMs").floatValue = 40f;
         w.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.MarkSceneDirty(scene);

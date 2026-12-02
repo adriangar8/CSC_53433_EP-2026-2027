@@ -5,8 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 /// <summary>
-/// Turns <c>KingdomsFlat.unity</c> (the flat board scene, source of the scenery builder that writes Kingdoms.unity) into the
-/// Kingdoms game board, in place: a 192 m ground (Lab 1 Full's size) split along its
+/// Turns <c>Kingdoms.unity</c> into the Kingdoms game board, in place: a 192 m ground (Lab 1 Full's size) split along its
 /// diagonal into the red and blue territories, fixed castles that hide only their own army, food only in 3 × 3 gardens,
 /// newcomers spawned at home, and for each army a <c>Castle</c> sense and a <c>hide</c> action (go to your own castle).
 /// Everything else in the scene stays as it is (brains, diets, life rules, phases, knights).
@@ -17,9 +16,7 @@ using UnityEngine;
 /// </remarks>
 public static class KingdomsBoardScene
 {
-    public const string ScenePath = "Assets/Student/Scenes/KingdomsFlat.unity";
-    /// <summary>The main scene; KingdomsFlat is first made from it, while it still has a flat ground.</summary>
-    public const string MainScene = "Assets/EvoSim/Scenes/Kingdoms.unity";
+    public const string ScenePath = "Assets/EvoSim/Scenes/Kingdoms.unity";
 
     // Lab 1 Full's ground, and per-army populations at its scale (Lab 1 Full: 164 animals at the start, up to 338).
     const float GroundSize = 192f;
@@ -37,7 +34,7 @@ public static class KingdomsBoardScene
         "Shelter in the castle only after a long chase.",
     };
 
-    [MenuItem("Tools/Kingdoms/Apply Board (on KingdomsFlat)")]
+    [MenuItem("Tools/Kingdoms/Apply Board (192 m, territories, castles, gardens)")]
     static void ApplyFromMenu()
     {
         string problem = Apply();
@@ -58,11 +55,6 @@ public static class KingdomsBoardScene
     public static string Apply()
     {
         if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return "cancelled";
-        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
-        {
-            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ScenePath));
-            if (!AssetDatabase.CopyAsset(MainScene, ScenePath)) return "could not make " + ScenePath + " from " + MainScene;
-        }
         var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
         var world = Object.FindFirstObjectByType<World>();
@@ -72,7 +64,7 @@ public static class KingdomsBoardScene
 
         // 1. Ground: Lab 1 Full's size.
         var ground = world.GetComponentInChildren<FlatGround>(true);
-        if (ground == null) return "no FlatGround in " + ScenePath + " (it must be the flat board scene, not the scenery one)";
+        if (ground == null) return "no FlatGround";
         ground.SetSize(GroundSize, GroundSize);
         EditorUtility.SetDirty(ground);
 
