@@ -16,9 +16,14 @@ public static class KingdomsGardenScene
 {
     public const string DefaultSource = "Assets/Student/Scenes/KingdomsNeural.unity";
     public const string DefaultOut = "Assets/Student/Scenes/KingdomsGarden.unity";
+    /// <summary>The board garden (K06): the same build from the current KingdomsNeural.unity, a scene of its own.</summary>
+    public const string BoardOut = "Assets/Student/Scenes/KingdomsBoardGarden.unity";
 
     [MenuItem("Tools/Kingdoms/Build Garden Scene")]
     static void BuildFromMenu() => Debug.Log("KingdomsGardenScene: " + Build());
+
+    [MenuItem("Tools/Kingdoms/Build Board Garden Scene")]
+    static void BuildBoardFromMenu() => Debug.Log("KingdomsGardenScene: " + Build(DefaultSource, BoardOut));
 
     /// <summary>Copies <paramref name="sourceScene"/> to <paramref name="outScene"/> (overwritten) and swaps the genes.</summary>
     /// <param name="sourceRun">A run folder (relative to the project) to write into every gene, or empty to leave it to the scenario.</param>
@@ -62,12 +67,16 @@ public static class KingdomsGardenScene
         }
     }
 
-    /// <summary>Command line: <c>-executeMethod KingdomsGardenScene.RunCommandLine</c>; builds, then validates the scene.</summary>
+    /// <summary>Command line: <c>-executeMethod KingdomsGardenScene.RunCommandLine [-out path]</c>; builds (default out: the 48 m
+    /// garden; the board garden is <see cref="BoardOut"/>), then validates the scene.</summary>
     public static void RunCommandLine()
     {
-        string built = Build();
+        var args = System.Environment.GetCommandLineArgs();
+        string outScene = DefaultOut;
+        for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-out") outScene = args[i + 1];
+        string built = Build(DefaultSource, outScene);
         Debug.Log("KingdomsGardenScene: " + built);
-        string v = built.StartsWith("FAILED") ? "skipped" : KingdomsNeuralScene.Validate(DefaultOut);
+        string v = built.StartsWith("FAILED") ? "skipped" : KingdomsNeuralScene.Validate(outScene);
         Debug.Log("KingdomsGardenScene validate: " + v);
         if (Application.isBatchMode) EditorApplication.Exit(built.StartsWith("FAILED") || v.StartsWith("FAILED") ? 1 : 0);
     }

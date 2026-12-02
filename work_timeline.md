@@ -274,6 +274,34 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-02: Training T4a: the one-command board pipeline (code and smoke tests; the long runs are T4b)
+
+- Builds on: `run_night.sh` (one Unity launch per run, manifest-like log), `make_garden_scenario.py` and K04 (garden scenario per source
+  run), `KingdomsGardenScene`, `board_takeoff.py`, `neural_trends.py`, `garden.py`. K03, K05, K04, `KingdomsGarden.unity`, `Kingdoms.unity`, the board code
+  and EvoSim are unchanged (the 48 m garden keeps its meaning, tag evo-48m).
+- What I added: `Tools/Evolution/run_board.sh` (stages harvest, extend, trends, garden, analyse; `--only`, `--seeds A-B`, `--ticks`, `--long-ticks`,
+  `--want M --max-seeds N`, `--date`, `--dry-run`); `Tools/Evolution/board_pipeline.py` (manifest rows, resume test, takeoff selection);
+  `--board` in `make_garden_scenario.py` (writes `K06_BoardGarden.asset`); a second menu item `Tools > Kingdoms > Build Board Garden Scene` and a `-out`
+  argument in `KingdomsGardenScene.RunCommandLine` (writes `KingdomsBoardGarden.unity` from the current `KingdomsNeural.unity`).
+- How it works: harvest runs K05 `r4_d100_c100` and `r4_d100_c100_nomut` seed-major. Extend takes the harvest runs where an army takes off
+  (`board_takeoff.load`, its default rule: pop >= 1.5 x floor to the end for >= 1000 ticks, mean generation >= 5), either arm, and reruns the same seed at
+  `--long-ticks`. With `--want M` seeds B+1, B+2 ... are added (both arms) until each arm has M takeoff runs or `--max-seeds` seeds were run. A run is
+  skipped when `manifest.csv` has its (stage, variant, seed, ticks) with failures 0. K06 copies the settings of the K05 variant `r4_d100_c100` (read from the
+  asset: maturity 20, mate energy 30, base and move cost 0.2, kill chance 0.25, energy start 60, grass meal 50) with initialPopulation 45, floor 0, cap 100,
+  3000 ticks, seeds 1-3, one variant per extended full-arm run (`sourceRun` on both armies). Initial soldiers are drawn at random from the pool of 3 n alleles
+  (n = number of living evolved soldiers, at most 128), so 45 gives 3 x 15 in expectation, not exactly.
+- Files and commits: the files above, `Assets/Student/Scenes/KingdomsBoardGarden.unity` (+ .meta), this entry; branch `train/t4a-pipeline`.
+  `manifest.csv` columns: stage, variant, seed, ticks, wall_s (run, from the Unity log), launch_s (whole launch with start-up), events_hash, failures, folder, log.
+- Results and evidence: `bash -n` and `--dry-run` of a full default invocation (and with `--want 5`) are clean. `neural_trends.py` on `r4_d100_c100` s10
+  (cap 100) needs no fix: winner (red) pop 84.8 -> 98.7, mean generation 13.7 -> 88.8, births per soldier 12.6 -> 18.8 per 1000 ticks, starvation
+  hazard 8.7 -> 13.3; "both armies evolved" is 0 of 1 (the other army lives on floor immigrants) and means little on the board. K06 smoke through the
+  MCP (`KingdomsBatch.RunNamed`, 300 ticks, variant of `r4_d100_c100` s10, seed 1): scene valid (2 garden genes), failures 0, alleles.jsonl has
+  evolved / founder / drifted (99 each per army), 45 founders per army (realised cohort 24 / 37 / 29 over both armies), `garden.py` reads the folder.
+- Status: Unity start-up (about 30 s per launch, EVOLUTION.md) against about 17 s per 3000-tick run: harvest of 2 arms x 10 seeds is about 40 launches, more than
+  half of it start-up. A series method in `KingdomsBatch` (several seeds per launch) is proposed, not built. Not tested: any real `run_board.sh` launch (the editor
+  was open), the `-out` command-line path of `KingdomsGardenScene` (built through the editor with the same `Build` call), the garden stage end to end.
+- AI assistance: Claude Code wrote the scripts and the C# change and ran the checks; Karl reviews and runs the pipeline.
+
 ### 2026-12-02: Training T2b: BoardProbe approach rates (responding without reverse causality)
 
 - Builds on: T2 (below): `BoardProbe`, `board_probe.py`, `BoardProbeTests`.
