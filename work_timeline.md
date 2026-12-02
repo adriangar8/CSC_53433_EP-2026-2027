@@ -274,11 +274,414 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
-To be written by Karl, with the template above. His commits on master, to start from (git log --author=zeen):
-team docs (Docs/Kingdoms: README, DESIGN, CONVENTIONS, CHECKLIST, UNITY-MCP), the model-server guide and connect scripts
-(Tools/EvoSimServers), Unity MCP setup, new seed per run (RandomSeedPerRun), the Kingdoms scenarios K01 to K04 and
-KingdomsBatch, the neural Kingdoms scene builder, the common-garden experiment and its analysis
-(Docs/Kingdoms/EVOLUTION.md, Tools/Evolution).
+### 2026-12-02: Training T7: board evidence in the repo (`publish_evidence.py`, two plots, EVOLUTION.md "Board world (192 m)")
+
+- Builds on: T2c / T8 (`board_probe.py --groups`), T8 (`first_meal.py`), T6 / T6b (`tournament.py` plots), the board run folder `Logs/EvoSim/board-20261202/`.
+- What I added: (1) `Tools/Evolution/publish_evidence.py`: copies the newest plot (by modification time) of seven kinds from `Logs/EvoSim/plots/` to `Docs/Kingdoms/img/board-*.png`
+  (garden-km, tournament-curve, tournament-survival, contact-survival, contact-kills, probe-groups, first-meal), so the rerun after the freeze refreshes the page with one command.
+  (2) `board_probe.py --groups --plot` (`probe-groups-<stamp>.png`: per arm, one row per measure, a dot per source for evolved minus founder, the mean as a bar with its t 95 % interval)
+  and `first_meal.py --plot` (`first-meal-<stamp>.png`: shares no meal / ate / alive, by start and army, error bars as in the text); `run_board.sh` passes `--plot` in the analyse and contact stages.
+  (3) `Docs/Kingdoms/EVOLUTION.md`: new last section "Board world (192 m)", every number marked pre-freeze 2026-12-02 and read from the board output files; the 48 m part is untouched
+  (one line says it is the older evidence, tag `evo-48m`). (4) `CHECKLIST.md`: the status text of the GA row.
+- How it works: the plots reuse the existing statistics (`t_interval` in `board_probe.py`, `ci` in `tournament.py`); the text output of both scripts is unchanged (checked against the files of the board folder).
+- Files and commits: `Tools/Evolution/{publish_evidence.py,board_probe.py,first_meal.py,run_board.sh}`, `Docs/Kingdoms/{EVOLUTION.md,CHECKLIST.md}`, `Docs/Kingdoms/img/board-*.png`; branch `train/t7-evidence`.
+- Results and evidence: see the section in EVOLUTION.md. No simulation was run, no C# changed.
+- Status: done for the pre-freeze runs; to be refreshed after the freeze (Dec 7).
+- Grading item: Agents learning new behaviors with genetic algorithms.
+- AI assistance: Claude Code wrote the scripts, the section and this entry.
+- T7b (wording fixes, same branch): takeoff rule completed from `board_takeoff.py`; displacement table for the sources s20 / s13 (computed from the per-run tables); "may be because" for the exposure reading; a kills sentence in section 6; a section reference fixed.
+
+### 2026-12-02: Training T8: responding to the environment (source-level `--groups`, stay / enter counters, first-meal check)
+
+- Builds on: T2c (`BoardProbe` groups, `board_probe.py --groups`), T6 / T6b (tournament and contact runs, `tournament.py`).
+- What I added: (1) `board_probe.py --groups` now takes the source run as the unit (the variant part after `src-`): per source the mean over its garden seeds of
+  evolved - founder, then mean, t 95 % interval over sources, sources with a positive difference, two-sided exact sign-test p; per-run blocks unchanged; two exposure rows
+  (near-enemy events per sample = near_same_n / n, hungry-outside samples per sample = out_hungry_n / n). (2) Two read-only counters in `BoardProbe`, `in_stay` and
+  `out_enter` (army columns `A_pb_*` and group columns `A_pbg_<group>_*`), and P(stay) = in_stay / in_n, P(enter) = out_enter / out_n in `--groups`. (3) `Tools/Evolution/first_meal.py`
+  (offline, called at the end of the contact stage of `run_board.sh`, writes `first-meal.txt` in the board folder): of the 40 soldiers of each army in the K07 far-start and
+  K08 w10 / w25 runs of a10000 v founders and a3000 v founders (full arm), the shares dead before tick 200 with no meal, dead before 200 having eaten, alive at 200.
+- How it works: the counters sit in `BoardProbe.Approach`, on the same set as the displacement columns: a soldier alive at the previous and the current sample, in a garden at
+  the previous one when its distance to the nearest garden square is 0 (`Seen.Garden == 0`), the same test for "now". So `in_n` and `out_n` are exactly the denominators
+  (nothing new is read). This test is the closed garden rectangle with no castle precedence, so it differs from the `garden` column (`Classify`) on the border and under a castle.
+  `first_meal.py` uses the death row's `food`, which is `Animal.Meals` (every call of `InteractionResolver.Eat`, lifetime), so 0 means never ate. Shares: died at t < 200
+  / alive = no death row at t < 200, so the three add up to 1; unit = source run, mean over its matches, as in `tournament.py`.
+- Files and commits: `Assets/Student/Kingdoms/BoardProbe.cs`, `Assets/Student/Tests/BoardProbeTests.cs` (`StayAndEnterAGarden`; column-count test updated),
+  `Tools/Evolution/{board_probe.py,first_meal.py,run_board.sh}`; branch `train/t8-response`.
+- Results and evidence: the numbers are in the task handoff, not interpreted here. The C# change is untested (editor not run): Test Runner, `BoardProbeTests`, and the K06 events hashes (garden rerun) are Karl's check.
+- Status: Python done and run on the existing runs; C# not compiled.
+- AI assistance: Claude Code wrote the code, tests and script and this entry.
+
+### 2026-12-02: Training T6b: contact tournament (ContactStart, K08, `--stage contact`)
+
+- Builds on: T6 (tournament stage, armies, `tournament.py`), `KingdomBoard` (read only: `SignedDepth`, `LowerKingdom`, `CastleAt`; same placement pattern as its `OnBorn`).
+  No change to KingdomBoard, layoutSeed or any board field; no builder saves `Kingdoms.unity`.
+- What I added: T6 measured foraging, not fighting (armies start at least 30 m from the border: kills 0.78 v 0.75 per run, near-enemy samples 6 %, an army alone did
+  almost as well). (1) `ContactStart` (`Assets/Student/Tournament/`), a `TickPhase` placed first under Phases: at the first tick it moves every founder of both kingdoms to a
+  random point of its own side with 0 < depth <= `width` m, walkable, outside every castle, ground-snapped (rejection sampling, stream
+  `World.Random.Get("tournament/contact")`). Width 0 (default) returns before reading the board or drawing: strict no-op. Chosen as a phase, not an `OnBorn` service, so it does not
+  depend on its hierarchy position relative to the board; it runs after the founders are placed and before every other phase, hence before the first Act. (2) `KingdomsTournamentScene` adds
+  it (off); `KingdomsTournament.unity` regenerated (+1 object). (3) `make_tournament_scenario.py --contact`: K08_Contact.asset (per r4_d100_c100 source a10000 v founders, a3000 v
+  founders, a10000 v a3000; per `_nomut` source a10000 v founders; both assignments; widths 10 and 25 via the path `ContactStart/width`; seeds 1-5; 1100 ticks) and
+  K08_ContactControl.asset (founders v founders at both widths, seeds 1-30). (4) `tournament.py --stage contact` (`contact.py`): same metric as T6 (survivors at 500, source run as
+  unit) plus kills by A and B to 150 and 500, kill share per source, deaths by cause, survivors at 150 and 500, comparison with the far start paired by source, side and seed, control,
+  sensitivity at 150 and 1000, two plots. (5) `run_board.sh --only contact`.
+- Files and commits: `Assets/Student/Tournament/ContactStart.cs`, `Assets/Student/Tests/ContactStartTests.cs`, `Assets/Student/Editor/KingdomsTournamentScene.cs`, `Assets/Student/Scenes/KingdomsTournament.unity`,
+  `Tools/Evolution/{make_tournament_scenario.py,tournament.py,contact.py,run_board.sh}`; branch `train/t6b-contact`.
+- Results and evidence: no-op check: 5 K07 variants (including solo and control) rerun with the new scene have the same events hash as the T6 manifest rows. EditMode tests `ContactStartTests`
+  4/4. Tick 0 of `a10000_v_founders_Ared_*-r4_d100_c100-s6` seed 1: nearest red-blue pair 3.5 m (w10) / 4.3 m (w25) / 6.3 m (far start), median red-to-nearest-blue 10.0 / 16.0 / 48.8 m.
+  68 contact runs in the editor (2 sources x 2 seeds + nomut + control) and the analysis on them: plumbing only, no result.
+- Status: batchmode launches of the stage and the resume path not run by me.
+- AI assistance: Claude Code drafted the code and this entry; I review and run the stage.
+
+### 2026-12-02: Training T6: the tournament as a pipeline stage, `tournament.py`, two tooling fixes
+
+- Builds on: T5 (`export_army.py`, `ArmyGenomeGene`, `KingdomsTournamentScene`, `make_tournament_scenario.py`), `run_board.sh` and `board_pipeline.py` (T4a), `garden.py` (T4a2).
+  No C# change.
+- What I added: (1) `run_board.sh --only tournament` (also the last stage of a plain run): for every garden source (same takeoff rule) it exports the winner army at
+  the run's end (`a10000`, `--species winner --tick end`) and, with that species, at 3000 (`a3000`) and for `r4_d100_c100` at 1000 (`a1000`), to
+  `Logs/EvoSim/armies/<arm>-s<seed>-aN.json`; an army with fewer than 20 soldiers is skipped and listed in `tournament-armies.txt` (`export_army.py --min-soldiers`, exit 3).
+  (2) `make_tournament_scenario.py --board`: K07_Tournament.asset (40 soldiers per army, no births, seeds 1-5, 1100 ticks) with, per `r4_d100_c100` source, a1000/a3000/a10000
+  v founders, a10000 v a3000, a10000 v a1000, a3000 v a1000 and a10000 alone (the other army has `initialPopulation` 0), each with both assignments (A red, A blue); per
+  `_nomut` source a10000 v founders and a10000 v a3000; K07_TournamentControl.asset: founders v founders, seeds 1-30. Variant names: `<A>_v_<B>_A<red|blue>-<tag>`.
+  One Unity launch per variant (all seeds), resumable through the manifest (stage `tournament`). (3) `tournament.py MANIFEST`: the analysis (below).
+  (4) Separate commit T6a: `garden-sources.txt` no longer lists a launch-failed row that a later successful row of the same run supersedes; `garden.py` prints the run-level
+  estimate (geometric mean of the per-source ratios, t 95 % interval, sources below 1) next to each pooled ratio.
+- How it works: metric = survivors of A at T = 500 ticks (fixed armies die of old age at 1500 and the pilot curves are flat from about 500); a match scores 1 / 0.5 / 0 for more /
+  equal / fewer survivors of A. The unit is the source run: per source the mean over both assignments and the seeds, then the mean over sources with a t 95 % interval,
+  the number of sources above 0.5 and an exact two-sided sign test. Also reported: survivors, survivor share A/(A+B) (0.5 when both are 0, counted), survivor-ticks to 1000,
+  kills, near-enemy share (pb_near_n / pb_n up to T), the learning curve (score against founders at army age 0 / 1000 / 3000 / 10000), the red/blue side control, the solo
+  comparison (a10000 alone against v founders, paired by source, seed and side), sensitivity tables at T = 250 and 1000, and two plots in `Logs/EvoSim/plots/`.
+  1100 ticks are enough: nothing in the analysis looks beyond 1000 and nobody dies of age before 1500. Survivors are counted from `events.jsonl` (stats.csv has a row every 100 ticks only).
+- Files and commits: `Tools/Evolution/{tournament.py,run_board.sh,make_tournament_scenario.py,export_army.py,board_pipeline.py,garden.py}`, this entry; branch `train/t6-tournament`.
+- Results and evidence: fixes checked on the existing K06 runs: full arm 0.50 (0.40-0.63), 10 of 11 sources below 1; no mutation 0.54 (0.42-0.71), 9 of 10. Dry run of the stage;
+  exports of all 21 sources (the s1 source has 3 soldiers at tick 1000, so no a1000); 188 variants + the control generated; 100 runs of 5 sources (seeds 1-2) and 10 control runs
+  through the editor (1 s each, no failure, solo variant works) and `tournament.py` on them and on the T5 pilot. These are plumbing tests, not results.
+- References: sign test and t interval: standard.
+- Status: the whole stage (Unity launches, resume) not run through the shell script yet (editor was open); no real result yet.
+- Grading item: none directly (training evidence for the report).
+- AI assistance: Claude Code drafted the code and this entry; I review and run the stage.
+
+### 2026-12-02: Training T5: tournament building blocks (army export, army gene, tournament scene, pilot)
+
+- Builds on: `GardenNeuralGenomeGene` (model of the gene), `KingdomsGardenScene` (model of the builder), `make_garden_scenario.board_rules()`, the K05 variant
+  `r4_d100_c100`, the extended 10 000-tick run `K05_BoardNeural-r4_d100_c100-s10-20261202-020258`. No change to K03-K06, the board code, EvoSim or `Kingdoms.unity`.
+- What I added: (1) `Tools/Evolution/export_army.py RUN --species red|blue|winner --tick N|end --out FILE`: the living soldiers (generation >= 1) of one army at a
+  tick, rebuilt from `events.jsonl` + `vectors.jsonl`, as JSON. Alive at N = created at t <= N and no death row with t <= N (a death at tick N is not alive at N);
+  `end` = no death row. (2) `ArmyGenomeGene` (`Assets/Student/Tournament/`): a `NeuralGenomeGene` whose founder pool is the file (one allele per soldier, file
+  order, origin label); empty file = standard pool; wrong length throws; no random draw. (3) `KingdomsTournamentScene` (Tools > Kingdoms > Build Tournament Scene,
+  `-executeMethod KingdomsTournamentScene.RunCommandLine -out path`): builds `KingdomsTournament.unity` from `KingdomsNeural.unity`, swapping the genes. (4)
+  `make_tournament_scenario.py` writes K07 (generated asset not committed): K05 r4_d100_c100 settings, 40 per army, floor 0, cap 40, seeds 1-3, 3000 ticks, variants
+  `founders_vs_founders`, `late_red_vs_founders_blue`, `founders_red_vs_late_blue`, `late_vs_early`. (5) `tournament_report.py`: survivors, kills, deaths by cause,
+  births, immigrants and near-enemy share at chosen ticks.
+- How it works: no births without touching a network input: every K07 variant has `remove: Phases/Breed` (the breed phase GameObject is switched off), so no egg is
+  laid and no mating cost is paid. Maturity and mate energy stay at the evolution values (20 / 30), so input 2 (age/maturity), input 3 (ready to mate) and the
+  ReadyKin ray hit read as in the evolution runs. Founders are drawn with replacement from the pool (`World.FounderGenome`), so an army of 40 is a sample of the file.
+- Files and commits: `Tools/Evolution/{export_army.py,make_tournament_scenario.py,tournament_report.py}`, `Assets/Student/Tournament/ArmyGenomeGene.cs`,
+  `Assets/Student/Editor/KingdomsTournamentScene.cs`, `Assets/Student/Tests/{ArmyGenomeGeneTests.cs,Student.Tests.asmdef}`, this entry; branch `train/t5-tournament`.
+- Results and evidence: export `--tick end` on the s10 run = the 96 red soldiers of `final_population.json` (gen >= 1); `--tick 3000` = 99 soldiers = stats pop 99 minus
+  0 founders/immigrants alive (checked also at t = 200/500/1000, both armies). 7 EditMode tests pass. Pilot: no births, no immigrants in any run; same-seed rerun gives the same
+  events hash; everyone still alive at tick 1500 dies of old age (162 deaths, all at t = 1500), so the tournament tick must be below 1500. Tables in the T5 handoff.
+- Status: full suite not run (Karl runs it); `late` army is from one run (s10, red); no choice of T yet.
+- AI assistance: Claude Code wrote the code and ran the checks; Karl reviews.
+
+### 2026-12-02: Training T4a2: garden rules (takeoff filter, no-mutation garden)
+
+- Builds on: T4a (`run_board.sh`, `board_pipeline.py`, `make_garden_scenario.py --board`), `board_takeoff.py`, `garden.py`, the K05 variant
+  `r4_d100_c100_nomut` (`World/noMutation` true). No C#, board code or EvoSim change; 48 m files untouched.
+- What I added: (1) `board_pipeline.py folders --takeoff [--min-stretch 1000 --min-gen 5] [--report FILE]`: keeps only runs in which an army takes off by the
+  `board_takeoff.py` rule, judged at the run's own last row; the garden stage uses it and writes `$DIR/garden-sources.txt` (every candidate extended run:
+  included / excluded, with the reason per army: no takeoff at the end, stretch < 1000, or generation < 5). (2) `make_garden_scenario.py --board` turns a source
+  run of `r4_d100_c100_nomut` into a variant `nomut-src-...` that also sets `World/noMutation` true (same path as the K05 nomut variant); the garden stage
+  passes both kinds. (3) `garden.py` pools `nomut-src-` variants apart from the others (each with its own "evolved/founder, drifted/founder, evolved/drifted" and
+  count of source runs below 1); in the no-mutation block "drifted" is labelled a second founder set, not a control (EVOLUTION.md, 48 m evidence).
+- Files and commits: `Tools/Evolution/{run_board.sh,board_pipeline.py,make_garden_scenario.py,garden.py}`, this entry; branch `train/t4a2-garden-rules`.
+- Results and evidence: `bash -n` and `run_board.sh --only garden --dry-run` clean. The filter on the 42 harvest runs (3000 ticks, relabelled "extend" in a scratch
+  manifest, since no 10 000-tick run exists yet): 11 of 21 `r4_d100_c100` and 10 of 21 `r4_d100_c100_nomut` included; reasons read correctly (e.g. nomut s14
+  "red: stretch 900 < 1000"). MCP smoke, 300 ticks, seed 1: `src-` variant (s10) mutations tried 26, `nomut-src-` variant (s10) mutations tried 0, `World/noMutation`
+  true in its run_info; failures 0 in both; `garden.py` prints the two pooled blocks separately.
+- Status: the filter and variant naming are tested on 3000-tick folders and the smoke only; the real extend runs and `run_board.sh` garden launch are not run. The
+  Kaplan-Meier plot still pools all variants (not split by kind).
+- AI assistance: Claude Code wrote the changes and ran the checks; Karl reviews.
+
+### 2026-12-02: Training T4a: the one-command board pipeline (code and smoke tests; the long runs are T4b)
+
+- Builds on: `run_night.sh` (one Unity launch per run, manifest-like log), `make_garden_scenario.py` and K04 (garden scenario per source
+  run), `KingdomsGardenScene`, `board_takeoff.py`, `neural_trends.py`, `garden.py`. K03, K05, K04, `KingdomsGarden.unity`, `Kingdoms.unity`, the board code
+  and EvoSim are unchanged (the 48 m garden keeps its meaning, tag evo-48m).
+- What I added: `Tools/Evolution/run_board.sh` (stages harvest, extend, trends, garden, analyse; `--only`, `--seeds A-B`, `--ticks`, `--long-ticks`,
+  `--want M --max-seeds N`, `--date`, `--dry-run`); `Tools/Evolution/board_pipeline.py` (manifest rows, resume test, takeoff selection);
+  `--board` in `make_garden_scenario.py` (writes `K06_BoardGarden.asset`); a second menu item `Tools > Kingdoms > Build Board Garden Scene` and a `-out`
+  argument in `KingdomsGardenScene.RunCommandLine` (writes `KingdomsBoardGarden.unity` from the current `KingdomsNeural.unity`).
+- How it works: harvest runs K05 `r4_d100_c100` and `r4_d100_c100_nomut` seed-major. Extend takes the harvest runs where an army takes off
+  (`board_takeoff.load`, its default rule: pop >= 1.5 x floor to the end for >= 1000 ticks, mean generation >= 5), either arm, and reruns the same seed at
+  `--long-ticks`. With `--want M` seeds B+1, B+2 ... are added (both arms) until each arm has M takeoff runs or `--max-seeds` seeds were run. A run is
+  skipped when `manifest.csv` has its (stage, variant, seed, ticks) with failures 0. K06 copies the settings of the K05 variant `r4_d100_c100` (read from the
+  asset: maturity 20, mate energy 30, base and move cost 0.2, kill chance 0.25, energy start 60, grass meal 50) with initialPopulation 45, floor 0, cap 100,
+  3000 ticks, seeds 1-3, one variant per extended full-arm run (`sourceRun` on both armies). Initial soldiers are drawn at random from the pool of 3 n alleles
+  (n = number of living evolved soldiers, at most 128), so 45 gives 3 x 15 in expectation, not exactly.
+- Files and commits: the files above, `Assets/Student/Scenes/KingdomsBoardGarden.unity` (+ .meta), this entry; branch `train/t4a-pipeline`.
+  `manifest.csv` columns: stage, variant, seed, ticks, wall_s (run, from the Unity log), launch_s (whole launch with start-up), events_hash, failures, folder, log.
+- Results and evidence: `bash -n` and `--dry-run` of a full default invocation (and with `--want 5`) are clean. `neural_trends.py` on `r4_d100_c100` s10
+  (cap 100) needs no fix: winner (red) pop 84.8 -> 98.7, mean generation 13.7 -> 88.8, births per soldier 12.6 -> 18.8 per 1000 ticks, starvation
+  hazard 8.7 -> 13.3; "both armies evolved" is 0 of 1 (the other army lives on floor immigrants) and means little on the board. K06 smoke through the
+  MCP (`KingdomsBatch.RunNamed`, 300 ticks, variant of `r4_d100_c100` s10, seed 1): scene valid (2 garden genes), failures 0, alleles.jsonl has
+  evolved / founder / drifted (99 each per army), 45 founders per army (realised cohort 24 / 37 / 29 over both armies), `garden.py` reads the folder.
+- Status: Unity start-up (about 30 s per launch, EVOLUTION.md) against about 17 s per 3000-tick run: harvest of 2 arms x 10 seeds is about 40 launches, more than
+  half of it start-up. A series method in `KingdomsBatch` (several seeds per launch) is proposed, not built. Not tested: any real `run_board.sh` launch (the editor
+  was open), the `-out` command-line path of `KingdomsGardenScene` (built through the editor with the same `Build` call), the garden stage end to end.
+- AI assistance: Claude Code wrote the scripts and the C# change and ran the checks; Karl reviews and runs the pipeline.
+
+### 2026-12-02: Training T2c: BoardProbe groups (evolved, founder, drifted), same-enemy near-away, displacement
+
+- Builds on: T2 and T2b (below): `BoardProbe`, `board_probe.py`; T4 `GardenNeuralGenomeGene` (the origin labels).
+- What I added: a `groupSplit` setting on `BoardProbe` (off by default; `KingdomsGardenScene.Build` switches it on). When on, `stats.csv` gets per army
+  `A_pbg_<group>_<counter>` for the groups evolved, founder, drifted, other and 14 counters (n, garden, hungry_n, hungry_garden, out_hungry_n,
+  out_hungry_closing, out_sated_n, out_sated_closing, near_same_n, near_same_away, in_n, in_disp, out_n, out_disp), and the army columns
+  `A_pb_near_same_n`, `_near_same_away`, `_in_n`, `_in_disp`, `_out_n`, `_out_disp`. `board_probe.py --groups`; a call in the analyse stage of `run_board.sh`
+  (`$DIR/probe-groups.txt`); four tests.
+- How it works: the group is the origin label of the soldier's founder allele (`Genome[locus].Origin`, the label `Alleles.Register` stores and
+  `alleles.jsonl` shows), read at the species' first `NeuralGenomeGene`; fixed at the first sample by animal id, so descendants are in no group (group
+  columns are the initial cohort only; they add up to at most the army columns). Same-enemy near-away: a soldier whose nearest enemy at the previous
+  sample was < 15 m away counts only if that enemy (id kept in `Seen`) is alive now, with current - previous distance to that enemy (the old
+  `pb_near_away` is unchanged and still compares whatever is nearest). Displacement: ground-plane distance between two samples, to `in_*` when the soldier
+  was inside a garden (distance 0) at the previous sample, else `out_*`. `--groups` pools both armies and the whole run per group, then pairs evolved
+  with founder within each run and gives the mean difference with a t 95 % interval and the runs with a positive difference, per arm.
+- Files and commits: `Assets/Student/Kingdoms/BoardProbe.cs`, `Assets/Student/Tests/BoardProbeTests.cs`, `Assets/Student/Editor/KingdomsGardenScene.cs`,
+  `Assets/Student/Scenes/KingdomsBoardGarden.unity` (groupSplit 1), `Tools/Evolution/board_probe.py`, `Tools/Evolution/run_board.sh`; branch `train/t2c-probe-groups`.
+- Results and evidence: read-only: events hashes of 8 K06 runs (full and no-mutation, 2 sources x seeds 1, 2) equal the manifest
+  `Logs/EvoSim/board-20261202/manifest.csv`; K05 `r4_d100_c100` s1 and K07 `a3000_v_founders_Ared-r4_d100_c100-s1` s1 equal too, and their `stats.csv` are
+  byte-identical to the old runs. Old columns of a K06 run are identical with groupSplit on. At the first sample evolved + founder + drifted + other = 45
+  per army (3 sources). Cost in the editor, same run four times: 69.5, 67.7 s without, 68.2, 75.1 s with the new columns (+0.7 % on the minima, +4.5 % on the
+  means; run-to-run noise about 5 %). The numbers `--groups` prints are in the handoff of the task, not interpreted here.
+- Status: done; filtered tests `BoardProbeTests` 8/8. Not run: the full EditMode suite (Karl), a real `run_board.sh` analyse stage.
+- AI assistance: Claude Code wrote the code, tests and script, ran the runs and wrote this entry.
+
+### 2026-12-02: Training T2b: BoardProbe approach rates (responding without reverse causality)
+
+- Builds on: T2 (below): `BoardProbe`, `board_probe.py`, `BoardProbeTests`.
+- What I added: six window-sum columns per army in `BoardProbe`: `A_pb_out_hungry_n`, `_out_hungry_closing`, `_out_sated_n`,
+  `_out_sated_closing`, `_near_away_n`, `_near_away`; a test `ApproachRatesOnAHandMadeCase`; a second table in `board_probe.py`.
+- How it works: the T2 counts compare where hungry and sated soldiers are, but eating in a garden makes a soldier sated, so a
+  hungry soldier being less often in a garden says nothing about responding. The probe now follows each soldier between two
+  samples (dictionary by animal id, rebuilt at every sample, so the dead drop out): distance to the nearest garden square (0 inside;
+  all gardens, because grass in any garden is edible by any soldier: `KingdomGardens` says raiding the enemy's farms is allowed),
+  energy fraction and distance to the nearest living enemy. A soldier outside every garden at both samples adds
+  closing = previous - current (positive = toward a garden) to the sum of its energy class at the previous sample (hungry < 0.3, sated
+  >= 0.7) and 1 to that count; a soldier whose nearest enemy was < 15 m away at the previous sample (and with an enemy alive at both)
+  adds current - previous (positive = moved away) and 1. `board_probe.py` prints closing / n in m per sample and per tick
+  (`--sample-every`, default 5), the flee distance, and the mean and maximum `nn_speed` for comparison. The old table is unchanged,
+  and runs without the new columns print only it.
+- Files and commits: `Assets/Student/Kingdoms/BoardProbe.cs`, `Assets/Student/Tests/BoardProbeTests.cs`, `Tools/Evolution/board_probe.py`,
+  `KingdomsNeural.unity` regenerated (semantic diff to T2: none, no serialized field changed); branch `train/t2b-approach`.
+- Results and evidence (3 000 ticks, none committed): events_sha unchanged: `r4_d100_c100` s10 16d62a473ef41ad8, s5 8c44835e81079b8f,
+  nomut s10 a0d9c3d239086e44. Cost, seed 10 (326 900 soldier-ticks): 52.6 and 52.0 ms per 1 000 soldier-ticks with the new code
+  (17.2 s, 17.0 s), 51.7 and 51.4 without the probe (16.9 s, 16.8 s), T2 51.1 to 52.0: about +2 %, under +10 %. Red takeoff s10:
+  hungry soldiers close 0.05 / 0.07 / 0.10 m per sample (0.01 to 0.02 m per tick) over the thirds, sated -0.24 / -0.16 / -0.07; the
+  other runs are in the handoff of the task. A closing mean cannot exceed the largest speed x 5 ticks (about 3 to 4 m); the means
+  are 0.1 m or less.
+- Status: done; filtered tests pass (BoardProbeTests 4/4, PhaseConformance 15/15); the full EditMode suite is Karl's to run.
+- AI assistance: Claude Code wrote the code, tests and script, ran the runs and wrote this entry.
+
+### 2026-12-02: Training T2: BoardProbe, where do the soldiers stand?
+
+- Builds on: `NeuroStats` (teacher: `IStatsColumns` on a module, window by ring buffer), `KingdomCastles` / `KingdomGardens` /
+  `KingdomBoard` (our board), `KingdomsNeuralScene` (our builder), `Docs/Interface/22-extending-recipes.md`. `stats.csv` had no positions.
+- What I added: `Assets/Student/Kingdoms/BoardProbe.cs`, a read-only tick phase (just before Record) with `IStatsColumns`; the builder
+  `KingdomsNeuralScene.Build` adds it (`AddBoardProbe`); `KingdomsNeural.unity` regenerated; `Tools/Evolution/board_probe.py`;
+  tests `Assets/Student/Tests/BoardProbeTests.cs`.
+- How it works: every `sampleEvery` (5) ticks, for each living soldier: in own castle (the board's `CastleAt` owner equals the soldier's
+  species, the same test `KingdomCastles.IsHiddenFrom` uses; checked against `CastleAt` on a grid in a test), in an enemy castle, in a
+  garden (a board garden square and no castle: castle first), energy fraction (energy / max: hungry < 0.3, sated >= 0.7), distance to
+  the nearest living enemy (near < 15 m, far >= 40 m; no enemy alive = neither). Columns per army A: `A_pb_n`, `_own_castle`,
+  `_enemy_castle`, `_garden`, `_hungry_n`, `_hungry_garden`, `_sated_n`, `_sated_garden`, `_near_n`, `_near_own_castle`, `_far_n`,
+  `_far_own_castle` (counts over the window since the previous row; the first column read at a new tick closes the window) and the
+  constants `_castle_area_share`, `_garden_area_share` (area of own castles / gardens over the area of the kingdom, counted on a 1 m
+  grid with `SignedDepth`). Red: castles 340 m2 / 18 432 m2 = 0.0184, gardens 32 x 36 = 1152 / 18 432 = 0.0625. No castle and
+  garden overlap on this board (checked); the code still gives the castle precedence. No random number, no write, no event.
+  `board_probe.py`: per army and third of the run, turtling index = (own_castle/n) / castle_area_share, garden index likewise, share in
+  a garden for hungry vs sated, share in the own castle for near vs far enemy, raw counts; it also checks counts <= n and the constants.
+- Files and commits: see the commit of this entry on `train/t2-probe`; scene objects: `Lab1 World/Phases/Board probe` (component
+  `BoardProbe`, defaults). The semantic diff of the scene (hierarchy, components, properties with fileIDs resolved) adds only that
+  object and its entry in the Phases children; K03 and K05 assets unchanged.
+- Results and evidence (3 000 ticks, runs in `Logs/EvoSim/runs`, none committed): events_sha identical with and without the probe:
+  `r4_d100_c100` s10 16d62a473ef41ad8 (as T3d), s5 8c44835e81079b8f, `r4_d100_c100_nomut` s10 a0d9c3d239086e44. Red takeoff (s10): turtling
+  index 0.34 / 0.08 / 0.02 over the thirds, garden index 3.8 / 5.1 / 5.4, hungry in a garden 0.20 -> 0.27 against sated 0.33 -> 0.46.
+  Cost, seed 10 (326 900 soldier-ticks): 51 ms / 1000 soldier-ticks both with (16.7, 16.8, 17.0 s; one 59.7 s outlier) and without (16.6,
+  16.7 s) the probe: about +1 %, under the +10 % limit; one sample costs about 1.6 us per soldier.
+- References: none beyond the Unity docs.
+- Status: done; filtered tests pass (BoardProbeTests 3/3, PhaseConformance 15/15); the full EditMode suite is run by Karl.
+- AI assistance: Claude Code wrote the code, tests and script, ran the runs and wrote this entry.
+
+### 2026-12-02: Training T3d: takeoff harvest at 100/10/100 (K05 r4)
+
+- Builds on: T3b (below): `board_takeoff.py`, the `r3_*` study; T3 `r2_meal50_low_dense` (100/10/200, meal energy 50).
+- What I added: variants `r4_d100_c100` (= `r2_meal50_low_dense` with cap 100, meal energy 50 kept) and `r4_d100_c100_nomut`
+  (same plus `World/noMutation = true`, as K03's `_nomut` variants) in K05; the 19 older variants are byte-identical, K03 untouched.
+  `board_takeoff.py`: the takeoff rule now also needs the stretch to last >= 1000 ticks (`--min-stretch`) and mean generation >= 5
+  in the last row (`--min-gen`); `--min-stretch 0 --min-gen 0` is the T3b rule. `board_demography.py`: the override check now
+  compares non-numbers without case (a bool setting `True` against the override `true`); before, it flagged `World/noMutation`.
+- How it works: the harvest is 20 seeds per variant at 3000 ticks (seed-major, 2 runs per MCP call), read with `--max-t 3000`.
+- Results and evidence (runs `Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100[_nomut]-s1..20-*`, timings `Logs/EvoSim/t3d_timings.json`,
+  none committed; failures 0, overrides applied, `mutations.tried` 0 in the nomut runs):
+  - `r4_d100_c100`: red 7/20 = 0.35 [0.18, 0.57], blue 4/20 = 0.20 [0.08, 0.42], p(any) 10/20 = 0.50 [0.30, 0.70], p(both) 1/20.
+  - `r4_d100_c100_nomut`: red 6/20 = 0.30 [0.15, 0.52], blue 5/20 = 0.25 [0.11, 0.47], p(any) 9/20 = 0.45 [0.26, 0.66], p(both) 2/20.
+  - Cap 200 (`r2_meal50_low_dense`, seeds 1 to 5, 3000 ticks): 4/10 army-runs, p(any) 3/5; cap 100 gives 11/40 army-runs
+    [0.16, 0.43] and p(any) 10/20 [0.30, 0.70]: no difference the data can show.
+  - Takeoff runs take 55 s (plain) and 41 s (nomut) on average against 13.5 s and 14.8 s without; the rerun of seed 10 (plain)
+    gives the same events_sha 16d62a473ef41ad8. New rule on the T3b table: drops `r3_low_en100` s1 red and also `r3_vlow` s1 blue
+    (takeoff at 4300, only 700 ticks of stretch within 5000).
+- Status: done for seeds 1 to 20 at 3000 ticks; takeoff seeds not rerun longer. No winner picked.
+- AI assistance: Claude Code wrote the scripts, ran the harvest and wrote this entry.
+
+### 2026-12-01: Training T3b: how often does an army take off on the board? (stage A done)
+
+- Builds on: T3 (below): K05, `make_board_scenario.py`, `board_demography.py` (its run finder and override check are reused).
+- What I added: 5 variants `r3_*` in K05, all built from `r2_low` (L: armies 40/10/80, maturity 20, mateEnergy 30, kill 0.25,
+  baseCost 0.2, moveCost 0.2, start energy 60, scene grass): `r3_low_f20` (floor 20), `r3_low_dense` (100/10/200), `r3_vlow`
+  (baseCost and moveCost 0.1), `r3_low_easy` (maturity 10, mateEnergy 20), `r3_low_en100` (start energy 100). The 14 older variants are
+  byte-identical in the asset; K03 untouched. New script `Tools/Evolution/board_takeoff.py` (stdlib only).
+- How it works: an army takes off in a run when its population in stats.csv is >= 1.5 x its floor from some row to the last row;
+  takeoff time = tick of the first such row. Per config and army: takeoffs / runs with a 95 % Wilson interval, median takeoff tick,
+  p(any army), p(both); for takeoff armies the mean final generation and, from the death rows, the share of dead soldiers that ate
+  >= 1 meal and the starvation share, for generation 0 and generation >= 11 (learning indicator). `--max-t N` cuts rows and events
+  at t = N so runs of different length are comparable. Why a rate: T3 found only 2 takeoffs in 42 army-runs, so "2 of 3 seeds" is too
+  strict for a rare event.
+- Results and evidence (stage A: 7 configs x seeds 1 to 5, 35 runs, failures 0, overrides applied; seed 1 was run at 8000 ticks,
+  seeds 2 to 5 at 5000, all read with `--max-t 5000`; timings in Logs/EvoSim/t3b_timings.json, not committed). Takeoffs within 5000
+  ticks, runs with any army taking off: r2_low 1/5, r2_meal50_low_dense 3/5, r3_low_f20 1/5, r3_low_dense 1/5, r3_vlow 2/5,
+  r3_low_easy 0/5, r3_low_en100 2/5. With n = 5 every 95 % Wilson interval is wide (about 0.04 to 0.62 for 1/5), so no config can be
+  told apart from another yet. Caveats: a takeoff at tick 100 (r2_meal50_low_dense s4 blue and s5 red, r3_low_en100 s5 red) only means
+  the starting population never dropped below 1.5 x floor; r3_low_en100 s1 red "takes off" at the very last row (tick 5000).
+  `r2_low` seed 1 twice at 8000 ticks: same events_sha 052c3e02abc4c19e. Takeoff runs are the slow ones (r2_meal50_low_dense s5,
+  both armies at the cap: 450 s; s4: about 294 s, both over or at the 300 s limit, MCP call timed out but Unity finished).
+  The T3 takeoff rule finds exactly the 2 known takeoffs in the T3 folders and none in the other 40 army-runs.
+- Status: stage A done, seeds 6 to 10 not run (waiting for a decision). No winner picked.
+- AI assistance: Claude Code wrote the scripts, ran the study and wrote this entry.
+
+### 2026-12-01: Training T3: round 2 of the board demography screening
+
+- Builds on: T1 (below): K05, `make_board_scenario.py`, `board_demography.py`.
+- What I added: 6 variants `r2_*` in K05 (food and metabolism levers, floor 2, 100/10/200 armies; the 8 old variants are
+  byte-identical in the asset); `board_demography.py` now also reports, per army, how many dead soldiers ate and
+  had offspring, median age at death, births per 1000 ticks, share of rows above the floor, ms per 1000 soldier-ticks
+  (`--timings`) and marks a variant `[REGIME FOUND]` (births > immigrants in 2 of 3 seeds and above the floor in half the rows,
+  both armies). Default warm-up now 1000 (T1 used 2000).
+- Results and evidence: 7 variants (6 `r2_*` and `m20e30_meal`) x seeds 1 to 3 x 5000 ticks, failures 0, all overrides
+  applied, no variant meets the regime rule. Self-sustaining populations appear in single seeds only: `r2_low` red seed 1
+  (3531 births, 2 immigrants after t > 1000) and `r2_meal50_low_dense` blue seed 2 (13520 births, population at the cap
+  of 200). The T1 table is reproduced by the new script. Wall-clock per run varies a lot for identical runs (4.7 s and
+  25.3 s for the same hash), so ms per 1000 soldier-ticks is only indicative.
+- Status: done; no winner picked, round 3 to be decided.
+- AI assistance: Claude Code wrote the scripts, ran the grid and wrote this entry.
+
+### 2026-12-01: Training T1: screening grid for board demography (K05)
+
+- Builds on: T0 (below), K03 and `KingdomsBatch`, `Tools/Evolution/demography.py` (same idea, written for the old 48 m world).
+- What I added: scenario K05 `BoardNeural` (8 variants, 5000 ticks, seeds 1 to 3, same scene as K03), its generator
+  `Tools/Evolution/make_board_scenario.py`, and `Tools/Evolution/board_demography.py` (stdlib only: per variant, pooled over
+  seeds, births and immigrants after t > 2000, starvation share, kills by army, meals per tick, max generation, share at the floor).
+- How it works: every variant lists all eight values on both armies (initialPopulation, floor, cap, maturity, mateEnergy,
+  killChance, baseCost, energy start); a variant changes one or two values of an earlier one. The script compares each
+  override in run_info.json with the value the World held (settings) and fails on a mismatch or a missing one.
+- Files and commits: Assets/Student/Scenarios/K05_BoardNeural.asset, Tools/Evolution/make_board_scenario.py, board_demography.py
+  (branch train/t1-board-demography). K03 untouched.
+- Results and evidence: 6 of 8 variants run (18 runs, failures 0, all overrides applied); the grid stopped at
+  `m20e30_met_pop160` because seed 2 took 64 s (> 60 s). `m20e30_met_k10` and `m20e30_meal` not run. The tool reproduces T0
+  (immigrants 186/188 and 82/96, 0 births). Rerun of b00 seed 1 gives the same events_sha 3d58c59a44713f58. Table: see the Handoff of T1.
+- Status: partly done (2 variants missing). No winner picked.
+- AI assistance: Claude Code wrote the scripts, ran the grid and wrote this entry.
+
+### 2026-12-01: Training T0: checks of the neural pipeline (no code changed)
+
+- Builds on: my K03 scenario, KingdomsBatch and KingdomsNeuralScene (entry of 2026-11-26), Unity MCP (Docs/Kingdoms/UNITY-MCP.md).
+- What I added: nothing in code; measurements before the training work. Through the Unity MCP, Unity open on HideVsFlee:
+  forced refresh and compile (no errors; com.unity.ml-agents 4.0.0 resolved), `KingdomsNeuralScene.Validate()` returned
+  `valid`, then K03 seed 1, 3000 ticks via `KingdomsBatch.RunNamed`, each timed with a Stopwatch around the call.
+- Results and evidence (branch train/t0-checks, runs in Logs/EvoSim/runs/, not committed):
+  - cap20 (20 founders, floor 5, cap 20): events_sha a9ee315ab82eb2c7, 1.46 to 1.55 s per run, about 0.5 s per 1000 ticks.
+  - base (scene defaults 80 founders, floor 10, cap 160): events_sha 52a93f73e102c3fe, 2.52 s, about 0.84 s per 1000 ticks.
+  - Rerun of cap20: same events_sha and byte-identical events.jsonl, so the run is deterministic.
+  - Both runs: 0 births, armies are kept alive only by immigrants and die of starvation; base has 7 kills.
+- Status: done. The MCP `execute_code` tool was needed to call RunNamed (UNITY-MCP.md says to keep that group off).
+- AI assistance: Claude Code ran the checks and wrote this entry.
+
+### 2026-12-01: Housekeeping: tag, checklist, design, timeline
+
+- Builds on: the teachers' grading grid of 2026-12-01 and Adrián's board entries.
+- What I added: tag `evo-48m` on f6ba04b (the 48 m evidence, before the board); CHECKLIST.md rewritten to the new grid;
+  DESIGN.md World section matched to the board code; this section.
+- Files and commits: Docs/Kingdoms/CHECKLIST.md, DESIGN.md, work_timeline.md (branch docs/refresh-dec1).
+- Status: done; the tag is local, not pushed.
+- AI assistance: Claude (chat for planning and review, Claude Code for implementation).
+
+### 2026-11-26: Evolution on the 48 m world (neural genomes, scenarios, common garden)
+
+- Builds on: EvoSim's neural species, its scenario system and Adrián's Kingdoms scene. The original scene (6 soldiers,
+  JEV brain) had too few births and took 6 to 60 minutes per 5000-tick run, so it could not show evolution.
+- What I added: scenarios K01 to K04, the batch runner, builders for a neural and a garden scene, a genome gene for
+  the garden experiment, and the analysis scripts.
+  - K01 (demography variants, random brain) and K02 (JEV showcase, 4 variants × 3 seeds).
+  - K03 `KingdomsNeural`: both armies get NeuralBrain, the weights are the genome; 30 000 ticks in about 25 s, no servers.
+  - K04 common garden: three groups of 20 networks per army (evolved, founder, drifted) released into a fresh world and
+    compared by death rate.
+- How it works: the evolved group is the living soldiers (generation ≥ 1) of the better army of a K03 run; the drifted
+  group is founder networks given as many random mutations as the evolved ones carry (mutation without selection).
+  Death-rate ratios with 95 % confidence intervals are pooled over 3 seeds and both armies (Tools/Evolution/garden.py).
+- Files and commits (87c5339 … f6ba04b): Assets/Student/Scenarios/K01 to K04 (.asset), Assets/Student/Editor/KingdomsBatch.cs,
+  KingdomsNeuralScene.cs, KingdomsGardenScene.cs, Assets/Student/Garden/GardenNeuralGenomeGene.cs, Assets/Student/Scenes/
+  KingdomsNeural.unity, KingdomsGarden.unity, Tools/Evolution/ (demography.py, neural_trends.py, make_garden_scenario.py,
+  garden.py, jev_alleles.py, run_night.sh, requirements.txt), Docs/Kingdoms/EVOLUTION.md (how to rerun). Tag `evo-48m`.
+- Results and evidence (EVOLUTION.md, 10 source runs): evolved/founder death-rate ratio 0.63 (95 % CI 0.56–0.71),
+  below 1 in 7 of 10 source runs; drifted/founder 0.94 (0.84–1.05). Sources without mutation: evolved 0.76 (0.68–0.85).
+  Neural runs replay exactly (same events hash on two launches of cap20 seed 1).
+- Limits: on the 48 m world one army wins the shared grass; the other lives on floor immigrants. JEV changes are mostly
+  drift. Not yet rerun on the 192 m board.
+- Status: done on 48 m; rerun on the board pending.
+- Grading item: "Agents learning new behaviors with genetic algorithms".
+- AI assistance: Claude (chat for planning and review, Claude Code for implementation).
+
+### 2026-11-25: Unity MCP
+
+- Builds on: nothing (the MCP for Unity package, v10.3.0).
+- What I added: the package in the project, team defaults, and a guide for the group.
+- How it works: McpTeamDefaults (editor script, runs on load) sets the EditorPrefs for auto-register off and telemetry off
+  when they are not set yet, before the package's own startup rewrite of client configs; the guide covers the team setup
+  and the rule that shared scenes are never edited or saved through the MCP.
+- Files and commits (f2fdff2 … c0f7eea): Packages/manifest.json and packages-lock.json (MCP for Unity v10.3.0), Assets/Student/Editor/McpTeamDefaults.cs,
+  Docs/Kingdoms/UNITY-MCP.md.
+- Status: done; verified on macOS only.
+- Grading item: infrastructure.
+- AI assistance: Claude (chat for planning and review, Claude Code for implementation).
+
+### 2026-11-25: Team docs
+
+- Builds on: nothing.
+- What I added: Docs/Kingdoms (README, DESIGN, CONVENTIONS, CHECKLIST; UNITY-MCP.md came with the MCP entry) so that everyone and every AI assistant works
+  with the same rules and grading tracker (d7ad439).
+- Status: done; CHECKLIST and DESIGN updated 2026-12-01.
+- Grading item: infrastructure.
+- AI assistance: Claude (chat for planning and review, Claude Code for implementation).
+
+### 2026-11-24: Model servers guide and connect scripts
+
+- Builds on: the course's Docker setup and Adrián's evosim-servers.sh (see his entry "EvoSim model servers on the
+  Polytechnique machines"; he wrote the install and start script, I integrated it).
+- What I added: a guide and laptop-side scripts to reach the servers (ssh tunnel to localhost:8000 and :11434),
+  background tunnel (-b) and disconnect, a candidate list of machines (france and vanda added), a reminder after setup.
+  Later changes for busy GPUs and gpu-scan.sh are Adrián's (entry 2026-11-30).
+- Files and commits (237ccf6 … 96f7c8f): Tools/EvoSimServers/ (README.md, evosim-connect.sh, evosim-servers.sh).
+- Status: done.
+- Grading item: infrastructure.
+- AI assistance: Claude (chat for planning and review, Claude Code for implementation).
+
+### 2026-11-18: New seed for each run
+
+- Builds on: EvoSim's run seed and run folders.
+- What I added: RandomSeedPerRun, so each run in Kingdoms gets a new seed and its folder is named after it
+  (573beb3). Also gave Kingdoms its own scene GUID (the .meta) and restored Lab1_Small (204f8f0).
+- Files and commits: Assets/Student/RandomSeedPerRun.cs; Assets/EvoSim/Scenes/Kingdoms.unity.meta.
+- Status: done.
+- AI assistance: Claude (chat for planning and review, Claude Code for implementation).
 
 ---
 

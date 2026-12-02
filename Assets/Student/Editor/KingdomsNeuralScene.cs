@@ -68,6 +68,7 @@ public static class KingdomsNeuralScene
             var pairs = world.GetComponentInChildren<MatchedPairs>(true);              // the template pairs each copy with its source, which is gone
             if (pairs != null) Object.DestroyImmediate(pairs.gameObject);
             world.DefaultBrain = NeuralTemplates.BrainOf(world);
+            AddBoardProbe(world);
             EditorSceneManager.SaveScene(scene, outScene);
             return outScene + " built from " + sourceScene + "; " + string.Join("; ", lines);
         }
@@ -75,6 +76,17 @@ public static class KingdomsNeuralScene
         {
             EditorSceneManager.CloseScene(scene, true);
         }
+    }
+
+    /// <summary>Adds the read-only <see cref="BoardProbe"/> as a child of Phases, just before the record phase (positions of the finished tick).</summary>
+    static void AddBoardProbe(World world)
+    {
+        var record = world.GetComponentInChildren<RecordPhase>(true);
+        if (record == null || world.GetComponentInChildren<BoardProbe>(true) != null) return;
+        var probe = new GameObject("Board probe");
+        probe.transform.SetParent(record.transform.parent, false);
+        probe.AddComponent<BoardProbe>();
+        probe.transform.SetSiblingIndex(record.transform.GetSiblingIndex());           // the record phase moves up one place, after the probe
     }
 
     /// <summary>

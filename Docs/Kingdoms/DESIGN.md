@@ -2,29 +2,33 @@
 
 **Status: draft, will change.**
 
-A medieval evolution simulator. Two kingdoms (red and blue soldiers) are each other's predator and prey. Final project for "Creative and Generative Models in CG"; defense on Dec 16.
+A medieval evolution simulator. Two kingdoms (red and blue soldiers) are each other's predator and prey. Final project for "Creative and Generative Models in CG"; defense on Dec 16 (morning, 20 min).
 
 ## World
 
-- Two kingdoms on either side of a river carved by physical erosion. The river is impassable except at bridges.
-- Castles (safe zones; dark green cover cells today) and gardens (food; light green) on each kingdom's own side.
-- A dirt battlefield in between.
+A fixed game board (code: `Assets/Student/Kingdoms/`, details in `work_timeline.md`):
+
+- 192 m ground. A fractal, medieval-looking border splits it into the red (lower-left) and blue (upper-right) territories, which have the same shape and area.
+- 5 castles per kingdom: the capital (14 m side) and four others (10 m). Safe only inside **your own** castle: the `hide` action runs to the nearest own castle, and the enemy cannot see or strike a soldier there.
+- 32 gardens per kingdom (3 × 3 food cells each). Food grows only in gardens. Any soldier may eat in any garden, so the enemy's gardens can be raided.
+- The layout comes from `layoutSeed` (= 1 on `KingdomBoard`), not from the run seed, so it is the same in every run and in Edit mode. **Do not change it**: the team's scenes, runs and evidence assume this board.
+- **Open: the river.** It is not on the board. Options: a river along the border with bridges; small impassable water inside the kingdoms; visual only.
+- Earlier idea, not built: a dirt battlefield between the kingdoms.
 
 ## Agents and evolution
 
-- A soldier's genes are English sentences. An LLM (JEV) reads them and picks actions.
-- Between generations an LLM mutator (gemma4:26b) rewrites the genes.
+- JEV runs (LLM brain): a soldier's genes are English sentences, an LLM (JEV) reads them and picks actions; between generations an LLM mutator (gemma4:26b) rewrites the genes.
+- Training that carries the "learning new behaviors" item: **GA vs GA**. Both armies are neural networks whose weights are the genome, evolved by selection, crossover and mutation (`KingdomsNeural`; evidence in [EVOLUTION.md](EVOLUTION.md)).
+- Optional comparison: red trained with MARL (ML-Agents, MA-POCA) against evolving blue: [MARL.md](MARL.md). Implemented, not trained yet.
 
-Current configuration:
+Configuration of the original scene (48 m world, before the board):
 
 - Species `red` and `blue`, each eating Grass and the other species; kill chance 0.5.
-- Actions: hunt, eat, rest, mate, follow.
-- 6 soldiers at start, floor 3, cap 15, maturity 150.
-- Flat 48 m ground.
+- Actions: hunt, eat, rest, mate, follow (the board adds hide).
+- 6 soldiers at start, floor 3, cap 15, maturity 150. On the board: 80 per army at start, floor 10, cap 160.
 
 ## Planned
 
-- Scale to 192 m (like `Lab1_Full`).
 - Sub-economies (peasants, animals).
 - War and peace cycles.
 - "A civilization that grew from the river".
@@ -34,4 +38,4 @@ Current configuration:
 
 - Sub-economy design.
 - How wars start and stop.
-- The defense format.
+- How the river is drawn (see World).
