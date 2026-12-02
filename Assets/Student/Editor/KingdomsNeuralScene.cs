@@ -16,7 +16,8 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public static class KingdomsNeuralScene
 {
-    public const string DefaultSource = "Assets/EvoSim/Scenes/Kingdoms.unity";
+    /// <summary>The flat board scene (Kingdoms.unity before the scenery): the evolution runs keep the fast flat ground.</summary>
+    public const string DefaultSource = "Assets/Student/Scenes/KingdomsFlat.unity";
     public const string DefaultOut = "Assets/Student/Scenes/KingdomsNeural.unity";
 
     [MenuItem("Tools/Kingdoms/Build Neural Scene")]
