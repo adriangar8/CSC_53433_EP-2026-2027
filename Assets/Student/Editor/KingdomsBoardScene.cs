@@ -16,7 +16,7 @@ using UnityEngine;
 /// </remarks>
 public static class KingdomsBoardScene
 {
-    public const string ScenePath = "Assets/EvoSim/Scenes/Kingdoms.unity";
+    public const string ScenePath = "Assets/Student/Scenes/Kingdoms.unity";
 
     // Lab 1 Full's ground, and per-army populations at its scale (Lab 1 Full: 164 animals at the start, up to 338).
     const float GroundSize = 192f;

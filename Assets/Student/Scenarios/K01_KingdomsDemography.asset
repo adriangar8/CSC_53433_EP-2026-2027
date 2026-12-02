@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: K01_KingdomsDemography
   m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.ScenarioAsset
   title: K01 Kingdoms demography
-  scene: Assets/EvoSim/Scenes/Kingdoms.unity
+  scene: Assets/Student/Scenes/Kingdoms.unity
   set:
   - path: World/noMutation
     value: true

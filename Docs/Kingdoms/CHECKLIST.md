@@ -25,7 +25,7 @@ Grading grid (out of 20, teachers' version of 2026-12-01) as a tracker. Status: 
 | Agents learning new behaviors with genetic algorithms | 4 | doing | Karl | board evidence pre-freeze (2026-12-02), rerun after the freeze (Dec 7); see EVOLUTION.md | [EVOLUTION.md](EVOLUTION.md) (48 m world): evolved networks' death rate 0.63 (0.56–0.71) of founders in a common garden, 7 of 10 source runs; drifted control 0.94. Board world (192 m): 0.50 (0.45–0.55) |
 | Procedural animation of the agents' gait | 2 | todo | | | |
 | Agents responding to the surrounding environment | 2 | doing | | | Castle hide action and gardens: `Assets/Student/Kingdoms/` |
-| Agents interacting with other agents | 2 | doing | | | Fight, mate, follow, attack animation (`KnightView`); `Assets/EvoSim/Scenes/Kingdoms.unity` |
+| Agents interacting with other agents | 2 | doing | | | Fight, mate, follow, attack animation (`KnightView`); `Assets/Student/Scenes/Kingdoms.unity` |
 | Agents changing their environment | 2 | todo | | | |
 
 ## Defense

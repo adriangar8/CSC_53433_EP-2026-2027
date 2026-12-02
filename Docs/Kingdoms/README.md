@@ -14,8 +14,9 @@ Shared knowledge base for the team (Karl, Adrian, Prakhar) and our AI tools. Sho
 
 | What | Where |
 |---|---|
-| Kingdoms scene | `Assets/EvoSim/Scenes/Kingdoms.unity` |
-| Team code | `Assets/Student/` (`Student.asmdef`) |
-| Lab 2 terrain tools | `Assets/02 - Scripts/` |
+| Kingdoms scene | `Assets/Student/Scenes/Kingdoms.unity` |
+| Team code on EvoSim | `Assets/Student/` (`Student.asmdef`) |
+| Team Lab 2/3 brushes and tools | `Assets/StudentLabs/` (no assembly: it uses the lab's `Brush` and `CustomTerrain`) |
+| Teachers' Lab 2/3 tools | `Assets/02 - Scripts/` |
 | EvoSim docs | `Docs/Interface/` (start with `22-extending-recipes.md`) |
 | Model servers guide | `Tools/EvoSimServers/README.md` |

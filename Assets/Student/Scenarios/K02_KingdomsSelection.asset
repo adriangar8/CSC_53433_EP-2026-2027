@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: K02_KingdomsSelection
   m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.ScenarioAsset
   title: K02 Kingdoms selection
-  scene: Assets/EvoSim/Scenes/Kingdoms.unity
+  scene: Assets/Student/Scenes/Kingdoms.unity
   set:
   - path: red/MatingRule/maturity
     value: 50

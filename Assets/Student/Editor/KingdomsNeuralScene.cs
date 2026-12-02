@@ -16,7 +16,7 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public static class KingdomsNeuralScene
 {
-    public const string DefaultSource = "Assets/EvoSim/Scenes/Kingdoms.unity";
+    public const string DefaultSource = "Assets/Student/Scenes/Kingdoms.unity";
     public const string DefaultOut = "Assets/Student/Scenes/KingdomsNeural.unity";
 
     [MenuItem("Tools/Kingdoms/Build Neural Scene")]

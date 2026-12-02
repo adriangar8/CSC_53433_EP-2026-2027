@@ -16,7 +16,7 @@ using UnityEngine;
 /// <remarks>Menu: Tools ▸ Kingdoms ▸ Build MARL Scene. Kingdoms.unity is only copied, never changed.</remarks>
 public static class KingdomsMarlScene
 {
-    public const string SourceScene = "Assets/EvoSim/Scenes/Kingdoms.unity";
+    public const string SourceScene = "Assets/Student/Scenes/Kingdoms.unity";
     public const string ScenePath = "Assets/Student/Scenes/KingdomsMARL.unity";
     const string Trained = "red", Enemy = "blue";
 
