@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run_night.sh - runs every (variant, seed) of a Student scenario asset, one Unity -batchmode launch each (macOS).
+# run_night.sh - runs every (variant, seed) of a Student scenario asset, one Unity -batchmode launch each (macOS, WSL).
 #   Tools/Evolution/run_night.sh K02_KingdomsSelection [--stop HH:MM]          # default stop 07:45 (next occurrence)
 #   Tools/Evolution/run_night.sh K02_KingdomsSelection --only full 1 [--ticks 100]   # a single run (smoke test)
 # The log folder is named after the START date, taken once at launch; --date YYYYMMDD reuses another night's folder (e.g. several
@@ -23,7 +23,7 @@ while [ $# -gt 0 ]; do
     esac
 done
 cd "$(dirname "$0")/../.."
-UNITY=${UNITY:-/Applications/Unity/Hub/Editor/6000.3.9f1/Unity.app/Contents/MacOS/Unity}
+. "$(dirname "$0")/unity_env.sh"
 DIR=Logs/EvoSim/night-${NIGHT_DATE:-$(date +%Y%m%d)}; mkdir -p "$DIR"        # the start date, once
 say() { echo "$(date +%H:%M:%S) $*" | tee -a "$DIR/night.log"; }
 
@@ -64,7 +64,7 @@ echo "$PAIRS" | while read -r seed variant; do
     log=$DIR/$variant-s$seed.log
     for attempt in 1 2; do
         say "run $variant s$seed (attempt $attempt)"
-        "$UNITY" -batchmode -nographics -projectPath . -executeMethod KingdomsBatch.RunCommandLine -asset "$ASSET" \
+        unity -batchmode -nographics -projectPath . -executeMethod KingdomsBatch.RunCommandLine -asset "$ASSET" \
             -variant "$variant" -seed "$seed" ${TICKS:+-ticks "$TICKS"} -logFile "$log"
         say "  exit $? ($variant s$seed)"
         grep -q "stopped: brain failure" "$log" || break

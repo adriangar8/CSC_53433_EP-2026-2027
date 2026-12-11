@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run_board.sh - the board pipeline in one command, one Unity -batchmode launch per run (macOS; the Unity editor must be closed).
+# run_board.sh - the board pipeline in one command, one Unity -batchmode launch per run (macOS, WSL; the Unity editor must be closed).
 #   Tools/Evolution/run_board.sh [--only STAGE] [--seeds A-B] [--ticks N] [--long-ticks N] [--want M --max-seeds N]
 #                                [--date YYYYMMDD] [--dry-run]
 # Stages, in this order (--only runs one of them):
@@ -50,7 +50,7 @@ case $SEEDS in [0-9]*-[0-9]*) ;; *) echo "--seeds wants A-B" >&2; exit 2 ;; esac
 SEED_A=${SEEDS%-*}; SEED_B=${SEEDS#*-}
 
 cd "$(dirname "$0")/../.."
-UNITY=${UNITY:-/Applications/Unity/Hub/Editor/6000.3.9f1/Unity.app/Contents/MacOS/Unity}
+. "$(dirname "$0")/unity_env.sh"
 DIR=Logs/EvoSim/board-${BOARD_DATE:-$(date +%Y%m%d)}
 MANIFEST=$DIR/manifest.csv
 PIPE="python3 -I Tools/Evolution/board_pipeline.py"
@@ -66,14 +66,14 @@ want_stage() { [ -z "$ONLY" ] || [ "$ONLY" = "$1" ]; }
 launch() {
     local stage=$1 variant=$2 seed=$3 ticks=$4 asset=$5
     local log=$DIR/$stage-$variant-s$seed-$ticks.log
-    local cmd=("$UNITY" -batchmode -nographics -projectPath . -executeMethod KingdomsBatch.RunCommandLine -asset "$asset"
+    local cmd=(-batchmode -nographics -projectPath . -executeMethod KingdomsBatch.RunCommandLine -asset "$asset"
                -variant "$variant" -seed "$seed" -ticks "$ticks" -logFile "$log")
-    if [ $DRY -eq 1 ]; then echo "${cmd[*]}"; return 0; fi
+    if [ $DRY -eq 1 ]; then echo "$UNITY ${cmd[*]}"; return 0; fi
     if $PIPE done "$MANIFEST" --stage "$stage" --variant "$variant" --seed "$seed" --ticks "$ticks"; then
         say "skip $stage $variant s$seed $ticks ticks (in the manifest)"; return 0
     fi
     say "run $stage $variant s$seed, $ticks ticks"
-    local t0=$SECONDS; "${cmd[@]}" < /dev/null; local code=$?
+    local t0=$SECONDS; unity "${cmd[@]}" < /dev/null; local code=$?
     $PIPE record "$MANIFEST" --stage "$stage" --log "$log" --launch-s $((SECONDS - t0)) --exit $code \
         --variant "$variant" --seed "$seed" --ticks "$ticks" | tee -a "$DIR/board.log"
 }
@@ -160,7 +160,7 @@ PY
             for v in $variants; do $PIPE done "$MANIFEST" --stage garden --variant "$v" --seed $gseeds || pending="$pending $v"; done
             if [ -z "$pending" ]; then say "all K06 variants are in the manifest"; else
                 say "board garden scene"
-                "$UNITY" -batchmode -nographics -projectPath . -executeMethod KingdomsGardenScene.RunCommandLine -out "$BOARD_SCENE" -logFile "$DIR/garden-scene.log" < /dev/null
+                unity -batchmode -nographics -projectPath . -executeMethod KingdomsGardenScene.RunCommandLine -out "$BOARD_SCENE" -logFile "$DIR/garden-scene.log" < /dev/null
                 if ! grep -q "KingdomsGardenScene validate: valid" "$DIR/garden-scene.log"; then
                     say "FAILED: the board garden scene did not build or validate, see $DIR/garden-scene.log"; exit 1
                 fi
@@ -168,7 +168,7 @@ PY
                     log=$DIR/garden-$v.log
                     say "run garden $v (seeds $gseeds)"
                     t0=$SECONDS
-                    "$UNITY" -batchmode -nographics -projectPath . -executeMethod KingdomsBatch.RunCommandLine -asset K06_BoardGarden -variant "$v" -logFile "$log" < /dev/null
+                    unity -batchmode -nographics -projectPath . -executeMethod KingdomsBatch.RunCommandLine -asset K06_BoardGarden -variant "$v" -logFile "$log" < /dev/null
                     code=$?
                     $PIPE record "$MANIFEST" --stage garden --log "$log" --launch-s $((SECONDS - t0)) --exit $code --variant "$v" --seed "$gseeds" --ticks 3000 | tee -a "$DIR/board.log"
                 done
@@ -221,7 +221,7 @@ run_variants() {
     done < "$list"
     if [ $pending -eq 0 ]; then say "all $stage variants are in the manifest"; return 0; fi
     say "tournament scene ($pending $stage variants to run)"
-    "$UNITY" -batchmode -nographics -projectPath . -executeMethod KingdomsTournamentScene.RunCommandLine -out "$TOURNAMENT_SCENE" -logFile "$DIR/tournament-scene.log" < /dev/null
+    unity -batchmode -nographics -projectPath . -executeMethod KingdomsTournamentScene.RunCommandLine -out "$TOURNAMENT_SCENE" -logFile "$DIR/tournament-scene.log" < /dev/null
     if ! grep -q "KingdomsTournamentScene validate: valid" "$DIR/tournament-scene.log"; then
         say "FAILED: the tournament scene did not build or validate, see $DIR/tournament-scene.log"; exit 1
     fi
@@ -230,7 +230,7 @@ run_variants() {
         log=$DIR/$stage-$v.log
         say "run $stage $v (seeds $seeds, $ticks ticks)"
         t0=$SECONDS
-        "$UNITY" -batchmode -nographics -projectPath . -executeMethod KingdomsBatch.RunCommandLine -asset "$asset" -variant "$v" -logFile "$log" < /dev/null
+        unity -batchmode -nographics -projectPath . -executeMethod KingdomsBatch.RunCommandLine -asset "$asset" -variant "$v" -logFile "$log" < /dev/null
         code=$?
         $PIPE record "$MANIFEST" --stage "$stage" --log "$log" --launch-s $((SECONDS - t0)) --exit $code --variant "$v" --seed "$seeds" --ticks "$ticks" >> "$DIR/board.log"
     done < "$list"
