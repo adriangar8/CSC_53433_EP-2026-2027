@@ -308,6 +308,17 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-11: `.gitattributes`: LF for shell scripts and `Tools/` Python (T-004)
+
+- Builds on: nothing (the repo had no `.gitattributes`, `core.autocrlf` unset).
+- What I added: `.gitattributes` with `*.sh text eol=lf` and `Tools/**/*.py text eol=lf`.
+- How it works: a Windows checkout with `core.autocrlf=true` would turn scripts into CRLF and break `#!/bin/bash` under WSL. Only these two patterns, no `* text=auto`: 81 tracked files (json, md, cs, csv, html, `prototype/promptevo/eventlog.py`) are CRLF in the index and a catch-all would flag them.
+- Files and commits: `.gitattributes`; branch `t/T-004-xos-gitattributes` (not pushed).
+- Results and evidence: `git ls-files --eol Tools | grep -E '\.(sh|py)$' | grep -c 'w/crlf'` gives 0; `git status` clean; a clone with `core.autocrlf=true` checks out 0 CRLF scripts and a clean status.
+- Status: done; not pushed, no PR yet (public repo: heads-up to Adrián first).
+- Grading item: none.
+- AI assistance: Claude Code wrote the file and this entry.
+
 ### 2026-12-02: Training T7: board evidence in the repo (`publish_evidence.py`, two plots, EVOLUTION.md "Board world (192 m)")
 
 - Builds on: T2c / T8 (`board_probe.py --groups`), T8 (`first_meal.py`), T6 / T6b (`tournament.py` plots), the board run folder `Logs/EvoSim/board-20261202/`.
