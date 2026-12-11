@@ -29,7 +29,8 @@
 # Output: Logs/EvoSim/board-<date>/ (the START date, --date YYYYMMDD reuses a folder): manifest.csv, board.log, one Unity log per
 # run, and the analysis texts. Run folders go to Logs/EvoSim/runs as usual. --dry-run prints the commands and runs nothing.
 set -uo pipefail
-case " $* " in *" --dry-run "*) ;; *) [ -n "${BOARD_CAFFEINATED:-}" ] || exec env BOARD_CAFFEINATED=1 caffeinate -dims "$0" "$@" ;; esac
+. "$(dirname "$0")/unity_env.sh"
+case " $* " in *" --dry-run "*) ;; *) [ -n "${BOARD_CAFFEINATED:-}" ] || exec env BOARD_CAFFEINATED=1 ${KEEPAWAKE[@]+"${KEEPAWAKE[@]}"} "$0" "$@" ;; esac
 
 ONLY=""; SEEDS=1-10; TICKS=3000; LONG=10000; WANT=0; MAXSEEDS=30; BOARD_DATE=""; DRY=0
 while [ $# -gt 0 ]; do
@@ -49,7 +50,6 @@ case $ONLY in ""|harvest|extend|trends|garden|analyse|tournament|contact) ;; *) 
 case $SEEDS in [0-9]*-[0-9]*) ;; *) echo "--seeds wants A-B" >&2; exit 2 ;; esac
 SEED_A=${SEEDS%-*}; SEED_B=${SEEDS#*-}
 
-. "$(dirname "$0")/unity_env.sh"
 cd "$(dirname "$0")/../.."
 DIR=Logs/EvoSim/board-${BOARD_DATE:-$(date +%Y%m%d)}
 MANIFEST=$DIR/manifest.csv
