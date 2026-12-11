@@ -308,6 +308,17 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-12: CHECKLIST.md refreshed from the repo (T-005)
+
+- Builds on: the 2026-12-01 checklist.
+- What I added: every grading row of `Docs/Kingdoms/CHECKLIST.md` that has work now has status, owner (commit author) and evidence from `git log` and the READMEs; the five `todo` rows have none. Rows of Adrián and Prakhar are `doing` (their owners decide `done`), with commit ids. Upstream course tools (`Tools/LearnedVegetation`, `Tools/AITerrain`) are named as such, not claimed. New row: MARL.
+- How it works: only the checklist changed; still `todo`: placement brush, gen-AI terrain, gen-AI asset (T-007), gait, changing the environment.
+- Files and commits: `Docs/Kingdoms/CHECKLIST.md`; branch `t/T-005-checklist-refresh` (not pushed; heads-up to Adrián and Prakhar before merging).
+- Results and evidence: every path in the Evidence column exists (checked with a shell loop).
+- Status: done, awaiting review.
+- Grading item: all rows.
+- AI assistance: Claude Code wrote the rows and this entry.
+
 ### 2026-12-11: `.gitattributes`: LF for shell scripts and `Tools/` Python (T-004)
 
 - Builds on: nothing (the repo had no `.gitattributes`, `core.autocrlf` unset).
