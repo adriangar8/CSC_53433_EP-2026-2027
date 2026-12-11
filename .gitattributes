@@ -1,0 +1,3 @@
+# Scripts run under bash/WSL: a CRLF checkout breaks the shebang.
+*.sh text eol=lf
+Tools/**/*.py text eol=lf
