@@ -22,8 +22,8 @@ while [ $# -gt 0 ]; do
         *) echo "unknown argument $1" >&2; exit 2 ;;
     esac
 done
-cd "$(dirname "$0")/../.."
 . "$(dirname "$0")/unity_env.sh"
+cd "$(dirname "$0")/../.."
 DIR=Logs/EvoSim/night-${NIGHT_DATE:-$(date +%Y%m%d)}; mkdir -p "$DIR"        # the start date, once
 say() { echo "$(date +%H:%M:%S) $*" | tee -a "$DIR/night.log"; }
 

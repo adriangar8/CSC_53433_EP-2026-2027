@@ -49,8 +49,8 @@ case $ONLY in ""|harvest|extend|trends|garden|analyse|tournament|contact) ;; *) 
 case $SEEDS in [0-9]*-[0-9]*) ;; *) echo "--seeds wants A-B" >&2; exit 2 ;; esac
 SEED_A=${SEEDS%-*}; SEED_B=${SEEDS#*-}
 
-cd "$(dirname "$0")/../.."
 . "$(dirname "$0")/unity_env.sh"
+cd "$(dirname "$0")/../.."
 DIR=Logs/EvoSim/board-${BOARD_DATE:-$(date +%Y%m%d)}
 MANIFEST=$DIR/manifest.csv
 PIPE="python3 -I Tools/Evolution/board_pipeline.py"
