@@ -29,6 +29,13 @@ uv pip install mlagents==1.1.0 "setuptools<70"
 
 `.venv/` and `results/` are git-ignored.
 
+**Windows with WSL: run the trainer on Windows.** With Unity on Windows and the trainer inside WSL (mirrored networking),
+Unity logged "Couldn't connect to trainer on port 5004" although the trainer was listening and plain sockets from Windows
+to WSL worked (2026-12-11, cause not proven). A trainer started from Windows connected at once. So on that setup, create
+the environment on Windows (the conda recipe above in Anaconda/Miniconda Prompt, or uv in PowerShell:
+`uv venv --python 3.10 $env:USERPROFILE\marl-venv`, then `uv pip install --python $env:USERPROFILE\marl-venv\Scripts\python.exe mlagents==1.1.0 "setuptools<70"`) and start `mlagents-learn` from a Windows shell. A WSL environment
+is still fine for Linux builds and headless runs. uv picks Python 3.10.22, which also works.
+
 ## Train in the Editor (quick check)
 
 1. Open `KingdomsMARL.unity`. Set the World's run speed to the fastest.
