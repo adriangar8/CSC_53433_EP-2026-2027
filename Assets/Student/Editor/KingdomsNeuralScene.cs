@@ -58,7 +58,7 @@ public static class KingdomsNeuralScene
             var lines = new List<string>();
             foreach (var (old, nn) in made)
             {
-                string id = old.RequestedId, display = old.DisplayName, goName = old.gameObject.name;
+                string id = old.RequestedId, display = old.DisplayName, goName = old.gameObject.name.ToLowerInvariant();   // run_info settings keys come from this name; the tools expect red / blue
                 nn.transform.SetSiblingIndex(old.transform.GetSiblingIndex());
                 Object.DestroyImmediate(old.gameObject);
                 nn.SetNames(id, display);                                             // species ids and names stay red / blue

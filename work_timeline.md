@@ -308,6 +308,17 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-12: Evolution scene rebuilt on the terrain board, takeoff smoke check (T-006)
+
+- Builds on: `KingdomsNeuralScene` (K05's builder) and `Kingdoms.unity` with TerrainGround.
+- What I added: `KingdomsNeural.unity` is rebuilt from the terrain scene, and the builder now lowercases the species object names (the terrain scene says `Red`/`Blue`, which broke the `run_info.json` keys that `board_takeoff.py` and `export_army.py` read).
+- How it works: batch `KingdomsNeuralScene.RunCommandLine`, then 6 seeds x 2 arms at 3000 ticks (`run_board.sh --only harvest`).
+- Files and commits: `Assets/Student/Editor/KingdomsNeuralScene.cs`, `Assets/Student/Scenes/KingdomsNeural.unity`; branch `t/T-006-evo-terrain`.
+- Results and evidence: takeoff on terrain, any army: full 2/6, no-mutation 2/6 (flat: 11/21 and 10/21), so the D-001 fallback rule is not triggered; 6-20 s per run. Table in `Logs/EvoSim/board-terrain-smoke/takeoff.txt`. Student EditMode tests 28/28.
+- Status: done, awaiting review. Apply Board fails on this scene (D-001); tell Adrián.
+- Grading item: genetic algorithm / evolution.
+- AI assistance: Claude Code ran the rebuild and the smoke runs and wrote this entry.
+
 ### 2026-12-12: CHECKLIST.md refreshed from the repo (T-005)
 
 - Builds on: the 2026-12-01 checklist.
