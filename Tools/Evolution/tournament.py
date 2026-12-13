@@ -34,7 +34,14 @@ ROOT = Path(__file__).resolve().parents[2]
 NAME = re.compile(r"^(?P<a>[a-z0-9]+)_v_(?P<b>[a-z0-9]+)_A(?P<side>red|blue)(?:_w(?P<w>\d+))?-(?P<tag>.+)$")
 SENSITIVITY = (250, 1000)
 SURVIVOR_TICKS_TO = 1000
-AGES = [("a1000", 1000), ("a3000", 3000), ("a10000", 10000)]
+
+
+def ages_of(runs):
+    """[(name, ticks)] of the armies of the full arm that were played against founders (a1000, a3000, a10000, a30000, ...), by age."""
+    names = {r["a"] for r in runs if r["arm"] == "r4_d100_c100" and r["b"] == "founders" and re.fullmatch(r"a\d+", r["a"])}
+    return sorted(((n, int(n[1:])) for n in names), key=lambda x: x[1])
+
+
 CURVE_TICKS = range(0, 1101, 10)
 
 
@@ -189,20 +196,20 @@ def learning_curve(runs, ctl, T):
     res = [result(r, T) for r in ctl]
     print(f"| 0 (founders v founders, control, {len(res)} matches) | - | {fmt(ci(res))} | - |")
     points = {}
-    for name, age in AGES:
+    for name, age in ages_of(runs):
         s = by_source([r for r in runs if r["arm"] == "r4_d100_c100" and (r["a"], r["b"]) == (name, "founders")], T)
         points[age] = s
         print(f"| {age} | {len(s)} | {fmt(ci(list(s.values())))} | {sign_test(list(s.values()))[0]} |")
     return points
 
 
-def solo(runs):
-    print("\nSolo comparison: survivors of a10000 alone (the other army has no soldier) against vs founders, paired by source and seed and side")
+def solo(runs, age="a10000"):
+    print(f"\nSolo comparison: survivors of {age} alone (the other army has no soldier) against vs founders, paired by source and seed and side")
     print("| arm | T | pairs | sources | survivors alone | survivors vs founders | difference alone - vs founders (mean over sources, t 95 %) |")
     print("|---|---|---|---|---|---|---|")
     for arm in sorted({r["arm"] for r in runs if r["b"] == "nobody"}):
-        alone = {(r["tag"], r["seed"], r["side"]): r for r in runs if r["arm"] == arm and (r["a"], r["b"]) == ("a10000", "nobody")}
-        vs = {(r["tag"], r["seed"], r["side"]): r for r in runs if r["arm"] == arm and (r["a"], r["b"]) == ("a10000", "founders")}
+        alone = {(r["tag"], r["seed"], r["side"]): r for r in runs if r["arm"] == arm and (r["a"], r["b"]) == (age, "nobody")}
+        vs = {(r["tag"], r["seed"], r["side"]): r for r in runs if r["arm"] == arm and (r["a"], r["b"]) == (age, "founders")}
         keys = sorted(set(alone) & set(vs))
         for T in (500,) + SENSITIVITY:
             d = defaultdict(list)
@@ -213,6 +220,7 @@ def solo(runs):
 
 
 def plots(runs, ctl, points, T):
+    AGES = ages_of(runs)
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -249,10 +257,11 @@ def plots(runs, ctl, points, T):
     plt.close(fig)
     print(f"\nplot: {f1.relative_to(ROOT)}")
 
-    rs = [r for r in runs if r["arm"] == "r4_d100_c100" and (r["a"], r["b"]) == ("a10000", "founders")]
+    top = AGES[-1][0] if AGES else "a10000"          # the oldest army: a10000 in the first board rerun
+    rs = [r for r in runs if r["arm"] == "r4_d100_c100" and (r["a"], r["b"]) == (top, "founders")]
     if rs:
         fig, ax = plt.subplots(figsize=(6.5, 4.5))
-        for who, color, label in (("A", "C3", "a10000"), ("B", "C0", "founders")):
+        for who, color, label in (("A", "C3", top), ("B", "C0", "founders")):
             per = defaultdict(list)
             for r in rs:
                 per[r["tag"]].append([alive(r[who], t) for t in CURVE_TICKS])
@@ -261,7 +270,7 @@ def plots(runs, ctl, points, T):
         ax.axvline(T, color="0.6", lw=1, ls="--")
         ax.set_xlabel("tick")
         ax.set_ylabel("survivors (of 40)")
-        ax.set_title("Tournament: survivors, a10000 vs founders (both assignments)")
+        ax.set_title(f"Tournament: survivors, {top} vs founders (both assignments)")
         ax.legend()
         fig.tight_layout()
         f2 = out / f"tournament-survival-{stamp}.png"
@@ -294,7 +303,8 @@ def main():
         pairing_table(runs, arm, a.T, False)
     points = learning_curve(runs, ctl, a.T) if "r4_d100_c100" in arms else {}
     control(ctl)
-    solo(runs)
+    for age in sorted({r["a"] for r in runs if r["b"] == "nobody"}, key=lambda n: int(n[1:])):
+        solo(runs, age)
     for T in SENSITIVITY:
         for arm in arms:
             pairing_table(runs, arm, T, True)

@@ -23,6 +23,13 @@ WIDTHS = ("10", "25")
 PAIRS = [("a10000", "founders"), ("a3000", "founders"), ("a10000", "a3000")]
 
 
+def pairs_of(runs, arm=None):
+    """PAIRS first (those that were run), then the other pairings of the runs (a30000 v founders, a100000 v a10000, ...) by age."""
+    seen = {(r["a"], r["b"]) for r in runs if arm is None or r["arm"] == arm}
+    age = lambda n: int(n[1:]) if n[1:].isdigit() else 0
+    return [p for p in PAIRS if p in seen] + sorted(seen - set(PAIRS), key=lambda p: (age(p[0]), p[1] != "founders", p[1]))
+
+
 def kills(run, who, t):
     """Kills by A (who = "A") or by B up to tick t: deaths of the other army with cause killed."""
     other = "B" if who == "A" else "A"
@@ -48,7 +55,7 @@ def kill_share(rs, t):
 
 
 def contact_table(runs, arm, w, T):
-    pairs = [p for p in PAIRS if any(r["arm"] == arm and (r["a"], r["b"]) == p for r in runs)]
+    pairs = pairs_of(runs, arm)
     if not pairs:
         return
     print(f"\n{arm}, start within {w} m of the border, primary T = {T}")
@@ -77,7 +84,7 @@ def far_comparison(runs, far, arm, w, T):
     key = lambda r: (r["tag"], r["a"], r["b"], r["side"], r["seed"])
     far_by = {key(r): r for r in far if r["arm"] == arm}
     rows = []
-    for a, b in PAIRS:
+    for a, b in pairs_of(runs, arm):
         diffs = defaultdict(lambda: defaultdict(list))                     # source -> measure -> differences
         n = 0
         for r in runs:

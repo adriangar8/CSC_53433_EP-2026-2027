@@ -19,6 +19,9 @@ and every variant that needs it, which is printed). Writes K07_Tournament.asset 
 Variant names: <A>_v_<B>_A<red|blue>-<tag>, A being the army on that side (a10000, a3000, a1000, founders; B may also be nobody: the other
 army has initialPopulation 0). Per source of r4_d100_c100: a1000, a3000, a10000 vs founders; a10000 vs a3000, a10000 vs a1000, a3000 vs a1000;
 a10000 vs nobody; each with both assignments. A source of r4_d100_c100_nomut: a10000 vs founders and a10000 vs a3000, both assignments.
+--long-ticks L (default 10000) --armies DIR (default Logs/EvoSim/armies): the sources were extended to L ticks and their armies are in DIR.
+For L > 10000 the pairings are those above plus: r4_d100_c100: every age above 10000 (a30000, ..., a<L>) v founders, a<L> v a10000, a<L> v a3000,
+a<L> v nobody; _nomut: a<L> v founders, a<L> v a10000. Contact (T6b): a<L> v founders and a<L> v a10000 for both arms in addition.
 
 T6b: python3 Tools/Evolution/make_tournament_scenario.py --contact [--list FILE] RUN_FOLDER ... writes K08_Contact.asset (the same armies, the
 scenario sets ContactStart/width to 10 or 25 per variant: both armies start within that many meters of the border on their own side; per
@@ -64,9 +67,20 @@ def asset_text(asset, title, variants, seeds, ticks):
 
 
 ARMY_DIR = "Logs/EvoSim/armies"
+LONG = 10000
 FULL_PAIRS = [("a1000", "founders"), ("a3000", "founders"), ("a10000", "founders"), ("a10000", "a3000"), ("a10000", "a1000"), ("a3000", "a1000"),
               ("a10000", "nobody")]
 NOMUT_PAIRS = [("a10000", "founders"), ("a10000", "a3000")]
+AGES = (30000, 100000, 300000, 1000000)        # the exported ages above 10000 (run_board.sh age_list), then a<L> itself
+
+
+def long_pairs(pairs, extra_long, between=True):
+    """pairs (the L = 10000 pairings) plus, when LONG > 10000, the pairings of a<LONG> and the ages between: [(age v founders)..., extra_long]."""
+    if LONG <= 10000:
+        return pairs
+    top = f"a{LONG}"
+    ages = [f"a{x}" for x in AGES if x < LONG and between] + [top]
+    return pairs + [p for p in [(x, "founders") for x in ages] + [(top, b) for b in extra_long] if p not in pairs]
 
 
 def board(runs, list_file):
@@ -77,7 +91,8 @@ def board(runs, list_file):
         if tag in tags:
             sys.exit(f"two source runs with the tag {tag}: {tags[tag]} and {r}")
         tags[tag] = r
-        for a, b in NOMUT_PAIRS if tag.split("-")[0].endswith("_nomut") else FULL_PAIRS:
+        nomut = tag.split("-")[0].endswith("_nomut")
+        for a, b in long_pairs(NOMUT_PAIRS, ["a10000"], False) if nomut else long_pairs(FULL_PAIRS, ["a10000", "a3000", "nobody"]):
             files = {x: f"{ARMY_DIR}/{tag}-{x}.json" if x != "founders" and x != "nobody" else "" for x in (a, b)}
             missing = [x for x in (a, b) if files[x] and not (ROOT / files[x]).exists()]
             if missing:
@@ -112,7 +127,8 @@ def contact(runs, list_file):
     for r in sorted(Path(r).resolve() for r in runs):
         tag = "-".join(r.name.split("-")[1:-2])
         tags[tag] = r
-        for a, b in CONTACT_NOMUT_PAIRS if tag.split("-")[0].endswith("_nomut") else CONTACT_PAIRS:
+        nomut = tag.split("-")[0].endswith("_nomut")
+        for a, b in long_pairs(CONTACT_NOMUT_PAIRS, ["a10000"], False) if nomut else long_pairs(CONTACT_PAIRS, ["a10000"], False):
             files = {x: f"{ARMY_DIR}/{tag}-{x}.json" if x != "founders" else "" for x in (a, b)}
             missing = [x for x in (a, b) if files[x] and not (ROOT / files[x]).exists()]
             if missing:
@@ -141,8 +157,11 @@ def arg(name, default):
 
 
 def main():
+    global ARMY_DIR, LONG
+    ARMY_DIR, LONG = arg("--armies", ARMY_DIR).rstrip("/"), int(arg("--long-ticks", LONG))
     if "--board" in sys.argv or "--contact" in sys.argv:
-        rest = [x for i, x in enumerate(sys.argv[1:], 1) if x not in ("--board", "--contact", "--list") and sys.argv[i - 1] != "--list"]
+        valued = ("--list", "--armies", "--long-ticks")
+        rest = [x for i, x in enumerate(sys.argv[1:], 1) if x not in ("--board", "--contact") + valued and sys.argv[i - 1] not in valued]
         return (board if "--board" in sys.argv else contact)(rest, arg("--list", None))
     late, early = arg("--late", "Logs/EvoSim/armies/late-s10.json"), arg("--early", "Logs/EvoSim/armies/early-s10.json")
     have = lambda f: (ROOT / f).exists()

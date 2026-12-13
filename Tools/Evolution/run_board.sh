@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # run_board.sh - the board pipeline in one command, one Unity -batchmode launch per run (macOS, WSL; the Unity editor must be closed).
 #   Tools/Evolution/run_board.sh [--only STAGE] [--seeds A-B] [--ticks N] [--long-ticks N] [--want M --max-seeds N]
-#                                [--date YYYYMMDD] [--dry-run]
+#                                [--date YYYYMMDD] [--extend-deadline "YYYY-MM-DD HH:MM"] [--dry-run]
 # Stages, in this order (--only runs one of them):
 #   harvest  K05_BoardNeural r4_d100_c100 and r4_d100_c100_nomut, seeds A-B (default 1-10), --ticks (default 3000)
 #   extend   every harvest run in which an army takes off (board_takeoff.py rule: pop >= 1.5 x floor to the end for >= 1000 ticks,
@@ -25,6 +25,12 @@
 #            on the manifest > $DIR/tournament-analysis.txt (plots in Logs/EvoSim/plots)
 # Takeoff-aware: with --want M, after the harvest of seeds A-B more seeds (B+1, B+2 ...) are added, both arms each, until every
 # arm has M harvest runs with a takeoff or --max-seeds N seeds (counted from A, default 30) have been run.
+# --long-ticks L (default 10000): the extend horizon. The armies are named by their true tick: a1000, a3000, a10000, a30000, a100000, ...
+#   up to a<L> (the run's end; r4_d100_c100 all of them, _nomut a3000, a10000 and a<L>), in $DIR/armies (per folder). With L = 10000 the
+#   names and pairings are those of the first board rerun (T-008); with L > 10000 the tournament adds every age v founders, a<L> v a10000,
+#   a<L> v a3000, a<L> v nobody (see make_tournament_scenario.py).
+# --extend-deadline: an extend launch that would start after that time is skipped and listed in board.log (its seed is left out).
+#   The extends of the two arms alternate seed by seed, so a deadline cuts both arms alike.
 # Resumable: a run whose (stage, variant, seed, ticks) is in the manifest with failures 0 is skipped; failed launches are retried.
 # Output: Logs/EvoSim/board-<date>/ (the START date, --date YYYYMMDD reuses a folder): manifest.csv, board.log, one Unity log per
 # run, and the analysis texts. Run folders go to Logs/EvoSim/runs as usual. --dry-run prints the commands and runs nothing.
@@ -32,7 +38,7 @@ set -uo pipefail
 . "$(dirname "$0")/unity_env.sh"
 case " $* " in *" --dry-run "*) ;; *) [ -n "${BOARD_CAFFEINATED:-}" ] || exec env BOARD_CAFFEINATED=1 ${KEEPAWAKE[@]+"${KEEPAWAKE[@]}"} "$0" "$@" ;; esac
 
-ONLY=""; SEEDS=1-10; TICKS=3000; LONG=10000; WANT=0; MAXSEEDS=30; BOARD_DATE=""; DRY=0
+ONLY=""; SEEDS=1-10; TICKS=3000; LONG=10000; WANT=0; MAXSEEDS=30; BOARD_DATE=""; DRY=0; DEADLINE=""
 while [ $# -gt 0 ]; do
     case $1 in
         --only) ONLY=$2; shift 2 ;;
@@ -42,11 +48,13 @@ while [ $# -gt 0 ]; do
         --want) WANT=$2; shift 2 ;;
         --max-seeds) MAXSEEDS=$2; shift 2 ;;
         --date) BOARD_DATE=$2; shift 2 ;;
+        --extend-deadline) DEADLINE=$2; shift 2 ;;
         --dry-run) DRY=1; shift ;;
         *) echo "unknown argument $1" >&2; exit 2 ;;
     esac
 done
 case $ONLY in ""|harvest|extend|trends|garden|analyse|tournament|contact) ;; *) echo "unknown stage $ONLY" >&2; exit 2 ;; esac
+case $LONG in [0-9]*) ;; *) echo "--long-ticks wants a number" >&2; exit 2 ;; esac
 case $SEEDS in [0-9]*-[0-9]*) ;; *) echo "--seeds wants A-B" >&2; exit 2 ;; esac
 SEED_A=${SEEDS%-*}; SEED_B=${SEEDS#*-}
 
@@ -57,7 +65,7 @@ PIPE="python3 -I Tools/Evolution/board_pipeline.py"
 ARMS="r4_d100_c100 r4_d100_c100_nomut"; FULL=r4_d100_c100; NOMUT=r4_d100_c100_nomut
 BOARD_SCENE=Assets/Student/Scenes/KingdomsBoardGarden.unity
 TOURNAMENT_SCENE=Assets/Student/Scenes/KingdomsTournament.unity
-ARMIES=Logs/EvoSim/armies; MIN_SOLDIERS=20; EXPORT="python3 -I Tools/Evolution/export_army.py"
+ARMIES=$DIR/armies; MIN_SOLDIERS=20; EXPORT="python3 -I Tools/Evolution/export_army.py"
 [ $DRY -eq 1 ] || mkdir -p "$DIR"
 say() { if [ $DRY -eq 1 ]; then echo "$*"; else echo "$(date +%H:%M:%S) $*" | tee -a "$DIR/board.log"; fi; }
 want_stage() { [ -z "$ONLY" ] || [ "$ONLY" = "$1" ]; }
@@ -107,11 +115,15 @@ if want_stage extend; then
     if [ $DRY -eq 1 ]; then
         for v in $ARMS; do say "[for each seed of $v with a takeoff in the $TICKS-tick harvest runs:]"; launch extend "$v" "<seed>" "$LONG" K05_BoardNeural; done
     else
-        for v in $ARMS; do
-            $PIPE takeoffs "$MANIFEST" --variant "$v" --ticks "$TICKS" | while read -r seed _; do
-                launch extend "$v" "$seed" "$LONG" K05_BoardNeural
-            done
-        done
+        deadline_s=""; [ -z "$DEADLINE" ] || deadline_s=$(date -d "$DEADLINE" +%s)
+        # both arms' takeoff seeds in seed order, so a deadline cuts both arms alike
+        for v in $ARMS; do $PIPE takeoffs "$MANIFEST" --variant "$v" --ticks "$TICKS" | while read -r seed _; do echo "$seed $v"; done; done | sort -n -s -k1,1 > "$DIR/extend-queue.txt"
+        while read -r seed v; do
+            if [ -n "$deadline_s" ] && [ "$(date +%s)" -gt "$deadline_s" ] && ! $PIPE done "$MANIFEST" --stage extend --variant "$v" --seed "$seed" --ticks "$LONG"; then
+                say "DEADLINE $DEADLINE passed: extend $v s$seed not started (left out)"; continue
+            fi
+            launch extend "$v" "$seed" "$LONG" K05_BoardNeural
+        done < "$DIR/extend-queue.txt"
     fi
 fi
 
@@ -192,19 +204,27 @@ if want_stage analyse; then
     fi
 fi
 # ---------------------------------------------------------------- tournament and contact (T6, T6b)
-# export_armies SOURCE...: the winner army of every source at the run's end (a10000) and, with that species, at 3000 (a3000) and, for
-# r4_d100_c100, 1000 (a1000). Idempotent: the files are rewritten (the same bytes).
+# age_list full|nomut: the army ages (ticks) exported below the run's end, then a$LONG is the end itself. full: 1000 3000 10000 30000 100000
+# 300000 1000000, nomut: 3000 10000, each only if < LONG. (LONG = 10000: full 1000 3000, nomut 3000, as in the first board rerun.)
+age_list() {
+    local c t out=""; case $1 in full) c="1000 3000 10000 30000 100000 300000 1000000" ;; *) c="3000 10000" ;; esac
+    for t in $c; do [ "$t" -lt "$LONG" ] && out="$out $t"; done
+    echo $out
+}
+
+# export_armies SOURCE...: the winner army of every source at the run's end (a$LONG) and, with that species, at the other ages of
+# age_list. Idempotent: the files are rewritten (the same bytes).
 export_armies() {
     mkdir -p "$ARMIES"; : > "$DIR/tournament-armies.txt"
-    local f b n tag sp ticks t
+    local f b n tag sp ages t
     for f in "$@"; do
         b=$(basename "$f"); n=${b#*-}; tag=${n%-*-*}
         rm -f "$ARMIES/$tag"-a*.json
-        $EXPORT "$f" --species winner --tick end --min-soldiers $MIN_SOLDIERS --out "$ARMIES/$tag-a10000.json" >> "$DIR/tournament-armies.txt" 2>&1 \
-            || { echo "$tag: no a10000 army, source skipped" >> "$DIR/tournament-armies.txt"; continue; }
-        sp=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["species"])' "$ARMIES/$tag-a10000.json")
-        ticks=3000; case $tag in *_nomut-*) ;; *) ticks="1000 3000" ;; esac
-        for t in $ticks; do
+        $EXPORT "$f" --species winner --tick end --min-soldiers $MIN_SOLDIERS --out "$ARMIES/$tag-a$LONG.json" >> "$DIR/tournament-armies.txt" 2>&1 \
+            || { echo "$tag: no a$LONG army, source skipped" >> "$DIR/tournament-armies.txt"; continue; }
+        sp=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["species"])' "$ARMIES/$tag-a$LONG.json")
+        case $tag in *_nomut-*) ages=$(age_list nomut) ;; *) ages=$(age_list full) ;; esac
+        for t in $ages; do
             $EXPORT "$f" --species "$sp" --tick "$t" --min-soldiers $MIN_SOLDIERS --out "$ARMIES/$tag-a$t.json" >> "$DIR/tournament-armies.txt" 2>&1 \
                 || echo "$tag: no a$t army" >> "$DIR/tournament-armies.txt"
         done
@@ -243,9 +263,9 @@ if want_stage tournament; then
     if [ $DRY -eq 1 ]; then
         say "$PIPE folders $MANIFEST --stage extend --variant $FULL --ticks $LONG --takeoff --report /dev/null   (and $NOMUT): the sources"
         say "[per source <arm>-s<seed> in $ARMIES/<arm>-s<seed>-aN.json:]"
-        say "$EXPORT <source> --species winner --tick end --min-soldiers $MIN_SOLDIERS --out $ARMIES/<tag>-a10000.json   (its species = winner)"
-        say "$EXPORT <source> --species <winner> --tick 3000 --min-soldiers $MIN_SOLDIERS --out $ARMIES/<tag>-a3000.json   (and --tick 1000, a1000, for $FULL)"
-        say "python3 -I Tools/Evolution/make_tournament_scenario.py --board --list $DIR/tournament-variants.txt \$(the sources)"
+        say "$EXPORT <source> --species winner --tick end --min-soldiers $MIN_SOLDIERS --out $ARMIES/<tag>-a$LONG.json   (its species = winner)"
+        say "$EXPORT <source> --species <winner> --tick <t> --min-soldiers $MIN_SOLDIERS --out $ARMIES/<tag>-a<t>.json   (t in: $FULL: $(age_list full), $NOMUT: $(age_list nomut))"
+        say "python3 -I Tools/Evolution/make_tournament_scenario.py --board --long-ticks $LONG --armies $ARMIES --list $DIR/tournament-variants.txt \$(the sources)"
         say "$UNITY -batchmode -nographics -projectPath . -executeMethod KingdomsTournamentScene.RunCommandLine -out $TOURNAMENT_SCENE -logFile $DIR/tournament-scene.log"
         say "$UNITY -batchmode -nographics -projectPath . -executeMethod KingdomsBatch.RunCommandLine -asset K07_Tournament -variant <variant> -logFile $DIR/tournament-<variant>.log   (once per line of tournament-variants.txt, all its seeds; also K07_TournamentControl, seeds 1-30)"
         say "python3 -I Tools/Evolution/tournament.py $MANIFEST > $DIR/tournament-analysis.txt"
@@ -253,7 +273,7 @@ if want_stage tournament; then
         src=$(sources)
         if [ -z "$src" ]; then say "no extended run with a takeoff in the manifest: no tournament"; else
             export_armies $src
-            python3 -I Tools/Evolution/make_tournament_scenario.py --board --list "$DIR/tournament-variants.txt" $src | tee -a "$DIR/board.log"
+            python3 -I Tools/Evolution/make_tournament_scenario.py --board --long-ticks "$LONG" --armies "$ARMIES" --list "$DIR/tournament-variants.txt" $src | tee -a "$DIR/board.log"
             run_variants "$DIR/tournament-variants.txt" tournament
             python3 -I Tools/Evolution/tournament.py "$MANIFEST" > "$DIR/tournament-analysis.txt" 2>&1; say "  tournament.py: exit $?, $DIR/tournament-analysis.txt"
         fi
@@ -264,7 +284,7 @@ if want_stage contact; then
     say "== contact: the T6 armies with both armies starting within 10 and 25 m of the border (K08, ContactStart/width)"
     if [ $DRY -eq 1 ]; then
         say "[the sources as in the tournament stage; if an army file of $ARMIES is missing: the same export_army.py commands as there]"
-        say "python3 -I Tools/Evolution/make_tournament_scenario.py --contact --list $DIR/contact-variants.txt \$(the sources)"
+        say "python3 -I Tools/Evolution/make_tournament_scenario.py --contact --long-ticks $LONG --armies $ARMIES --list $DIR/contact-variants.txt \$(the sources)"
         say "$UNITY -batchmode -nographics -projectPath . -executeMethod KingdomsTournamentScene.RunCommandLine -out $TOURNAMENT_SCENE -logFile $DIR/tournament-scene.log"
         say "$UNITY -batchmode -nographics -projectPath . -executeMethod KingdomsBatch.RunCommandLine -asset K08_Contact -variant <variant> -logFile $DIR/contact-<variant>.log   (once per line of contact-variants.txt, all its seeds; also K08_ContactControl, seeds 1-30)"
         say "python3 -I Tools/Evolution/tournament.py $MANIFEST --stage contact > $DIR/contact-analysis.txt"
@@ -275,10 +295,10 @@ if want_stage contact; then
             missing=0
             for f in $src; do
                 b=$(basename "$f"); n=${b#*-}; tag=${n%-*-*}
-                [ -f "$ARMIES/$tag-a10000.json" ] && [ -f "$ARMIES/$tag-a3000.json" ] || missing=1
+                [ -f "$ARMIES/$tag-a$LONG.json" ] && [ -f "$ARMIES/$tag-a3000.json" ] || missing=1
             done
             if [ $missing -eq 1 ]; then say "army files missing: exporting them as the tournament stage does"; export_armies $src; fi
-            python3 -I Tools/Evolution/make_tournament_scenario.py --contact --list "$DIR/contact-variants.txt" $src | tee -a "$DIR/board.log"
+            python3 -I Tools/Evolution/make_tournament_scenario.py --contact --long-ticks "$LONG" --armies "$ARMIES" --list "$DIR/contact-variants.txt" $src | tee -a "$DIR/board.log"
             run_variants "$DIR/contact-variants.txt" contact
             python3 -I Tools/Evolution/tournament.py "$MANIFEST" --stage contact > "$DIR/contact-analysis.txt" 2>&1; say "  contact analysis: exit $?, $DIR/contact-analysis.txt"
             python3 -I Tools/Evolution/first_meal.py "$MANIFEST" --out "$DIR/first-meal.txt" --plot > /dev/null 2>&1; say "  first_meal.py: exit $?, $DIR/first-meal.txt"
