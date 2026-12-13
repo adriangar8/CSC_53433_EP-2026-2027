@@ -54,12 +54,12 @@ MonoBehaviour:
   - path: Environment/Grass/Edible/energy
     value: 50
   variants:
-  - name: a10000_v_founders_Ared_w10-r4_d100_c100-s10
+  - name: a10000_v_founders_Ared_w10-r4_d100_c100-s1
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a10000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: blue/Brain/ArmyGenomeGene/armyFile
@@ -70,7 +70,7 @@ MonoBehaviour:
       value: 10
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ablue_w10-r4_d100_c100-s10
+  - name: a10000_v_founders_Ablue_w10-r4_d100_c100-s1
     brain: 
     tier: T2
     set:
@@ -79,19 +79,19 @@ MonoBehaviour:
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: founder
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a10000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: ContactStart/width
       value: 10
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ared_w25-r4_d100_c100-s10
+  - name: a10000_v_founders_Ared_w25-r4_d100_c100-s1
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a10000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: blue/Brain/ArmyGenomeGene/armyFile
@@ -102,7 +102,7 @@ MonoBehaviour:
       value: 25
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ablue_w25-r4_d100_c100-s10
+  - name: a10000_v_founders_Ablue_w25-r4_d100_c100-s1
     brain: 
     tier: T2
     set:
@@ -111,19 +111,19 @@ MonoBehaviour:
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: founder
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a10000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: ContactStart/width
       value: 25
     remove:
     - Phases/Breed
-  - name: a3000_v_founders_Ared_w10-r4_d100_c100-s10
+  - name: a3000_v_founders_Ared_w10-r4_d100_c100-s1
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a3000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a3000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a3000
     - path: blue/Brain/ArmyGenomeGene/armyFile
@@ -134,7 +134,7 @@ MonoBehaviour:
       value: 10
     remove:
     - Phases/Breed
-  - name: a3000_v_founders_Ablue_w10-r4_d100_c100-s10
+  - name: a3000_v_founders_Ablue_w10-r4_d100_c100-s1
     brain: 
     tier: T2
     set:
@@ -143,19 +143,19 @@ MonoBehaviour:
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: founder
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a3000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a3000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a3000
     - path: ContactStart/width
       value: 10
     remove:
     - Phases/Breed
-  - name: a3000_v_founders_Ared_w25-r4_d100_c100-s10
+  - name: a3000_v_founders_Ared_w25-r4_d100_c100-s1
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a3000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a3000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a3000
     - path: blue/Brain/ArmyGenomeGene/armyFile
@@ -166,7 +166,7 @@ MonoBehaviour:
       value: 25
     remove:
     - Phases/Breed
-  - name: a3000_v_founders_Ablue_w25-r4_d100_c100-s10
+  - name: a3000_v_founders_Ablue_w25-r4_d100_c100-s1
     brain: 
     tier: T2
     set:
@@ -175,71 +175,263 @@ MonoBehaviour:
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: founder
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a3000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a3000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a3000
     - path: ContactStart/width
       value: 25
     remove:
     - Phases/Breed
-  - name: a10000_v_a3000_Ared_w10-r4_d100_c100-s10
+  - name: a10000_v_a3000_Ared_w10-r4_d100_c100-s1
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a10000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a3000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a3000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a3000
     - path: ContactStart/width
       value: 10
     remove:
     - Phases/Breed
-  - name: a10000_v_a3000_Ablue_w10-r4_d100_c100-s10
+  - name: a10000_v_a3000_Ablue_w10-r4_d100_c100-s1
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a3000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a3000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a3000
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a10000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: ContactStart/width
       value: 10
     remove:
     - Phases/Breed
-  - name: a10000_v_a3000_Ared_w25-r4_d100_c100-s10
+  - name: a10000_v_a3000_Ared_w25-r4_d100_c100-s1
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a10000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a3000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a3000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a3000
     - path: ContactStart/width
       value: 25
     remove:
     - Phases/Breed
-  - name: a10000_v_a3000_Ablue_w25-r4_d100_c100-s10
+  - name: a10000_v_a3000_Ablue_w25-r4_d100_c100-s1
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a3000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a3000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a3000
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s10-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100-s1-a10000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: ContactStart/width
+      value: 25
+    remove:
+    - Phases/Breed
+  - name: a10000_v_founders_Ared_w10-r4_d100_c100-s2
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a10000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: ContactStart/width
+      value: 10
+    remove:
+    - Phases/Breed
+  - name: a10000_v_founders_Ablue_w10-r4_d100_c100-s2
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a10000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: ContactStart/width
+      value: 10
+    remove:
+    - Phases/Breed
+  - name: a10000_v_founders_Ared_w25-r4_d100_c100-s2
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a10000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: ContactStart/width
+      value: 25
+    remove:
+    - Phases/Breed
+  - name: a10000_v_founders_Ablue_w25-r4_d100_c100-s2
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a10000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: ContactStart/width
+      value: 25
+    remove:
+    - Phases/Breed
+  - name: a3000_v_founders_Ared_w10-r4_d100_c100-s2
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a3000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: ContactStart/width
+      value: 10
+    remove:
+    - Phases/Breed
+  - name: a3000_v_founders_Ablue_w10-r4_d100_c100-s2
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a3000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: ContactStart/width
+      value: 10
+    remove:
+    - Phases/Breed
+  - name: a3000_v_founders_Ared_w25-r4_d100_c100-s2
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a3000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: ContactStart/width
+      value: 25
+    remove:
+    - Phases/Breed
+  - name: a3000_v_founders_Ablue_w25-r4_d100_c100-s2
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a3000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: ContactStart/width
+      value: 25
+    remove:
+    - Phases/Breed
+  - name: a10000_v_a3000_Ared_w10-r4_d100_c100-s2
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a10000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a3000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: ContactStart/width
+      value: 10
+    remove:
+    - Phases/Breed
+  - name: a10000_v_a3000_Ablue_w10-r4_d100_c100-s2
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a3000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a10000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: ContactStart/width
+      value: 10
+    remove:
+    - Phases/Breed
+  - name: a10000_v_a3000_Ared_w25-r4_d100_c100-s2
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a10000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a3000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: ContactStart/width
+      value: 25
+    remove:
+    - Phases/Breed
+  - name: a10000_v_a3000_Ablue_w25-r4_d100_c100-s2
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a3000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s2-a10000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: ContactStart/width
@@ -438,6 +630,198 @@ MonoBehaviour:
       value: 25
     remove:
     - Phases/Breed
+  - name: a10000_v_founders_Ared_w10-r4_d100_c100-s5
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a10000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: ContactStart/width
+      value: 10
+    remove:
+    - Phases/Breed
+  - name: a10000_v_founders_Ablue_w10-r4_d100_c100-s5
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a10000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: ContactStart/width
+      value: 10
+    remove:
+    - Phases/Breed
+  - name: a10000_v_founders_Ared_w25-r4_d100_c100-s5
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a10000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: ContactStart/width
+      value: 25
+    remove:
+    - Phases/Breed
+  - name: a10000_v_founders_Ablue_w25-r4_d100_c100-s5
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a10000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: ContactStart/width
+      value: 25
+    remove:
+    - Phases/Breed
+  - name: a3000_v_founders_Ared_w10-r4_d100_c100-s5
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a3000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: ContactStart/width
+      value: 10
+    remove:
+    - Phases/Breed
+  - name: a3000_v_founders_Ablue_w10-r4_d100_c100-s5
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a3000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: ContactStart/width
+      value: 10
+    remove:
+    - Phases/Breed
+  - name: a3000_v_founders_Ared_w25-r4_d100_c100-s5
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a3000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: ContactStart/width
+      value: 25
+    remove:
+    - Phases/Breed
+  - name: a3000_v_founders_Ablue_w25-r4_d100_c100-s5
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a3000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: ContactStart/width
+      value: 25
+    remove:
+    - Phases/Breed
+  - name: a10000_v_a3000_Ared_w10-r4_d100_c100-s5
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a10000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a3000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: ContactStart/width
+      value: 10
+    remove:
+    - Phases/Breed
+  - name: a10000_v_a3000_Ablue_w10-r4_d100_c100-s5
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a3000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a10000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: ContactStart/width
+      value: 10
+    remove:
+    - Phases/Breed
+  - name: a10000_v_a3000_Ared_w25-r4_d100_c100-s5
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a10000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a3000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: ContactStart/width
+      value: 25
+    remove:
+    - Phases/Breed
+  - name: a10000_v_a3000_Ablue_w25-r4_d100_c100-s5
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a3000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a3000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100-s5-a10000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: ContactStart/width
+      value: 25
+    remove:
+    - Phases/Breed
   - name: a10000_v_founders_Ared_w10-r4_d100_c100-s6
     brain: 
     tier: T2
@@ -630,12 +1014,12 @@ MonoBehaviour:
       value: 25
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ared_w10-r4_d100_c100-s8
+  - name: a10000_v_founders_Ared_w10-r4_d100_c100_nomut-s10
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s10-a10000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: blue/Brain/ArmyGenomeGene/armyFile
@@ -646,7 +1030,7 @@ MonoBehaviour:
       value: 10
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ablue_w10-r4_d100_c100-s8
+  - name: a10000_v_founders_Ablue_w10-r4_d100_c100_nomut-s10
     brain: 
     tier: T2
     set:
@@ -655,19 +1039,19 @@ MonoBehaviour:
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: founder
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s10-a10000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: ContactStart/width
       value: 10
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ared_w25-r4_d100_c100-s8
+  - name: a10000_v_founders_Ared_w25-r4_d100_c100_nomut-s10
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s10-a10000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: blue/Brain/ArmyGenomeGene/armyFile
@@ -678,7 +1062,7 @@ MonoBehaviour:
       value: 25
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ablue_w25-r4_d100_c100-s8
+  - name: a10000_v_founders_Ablue_w25-r4_d100_c100_nomut-s10
     brain: 
     tier: T2
     set:
@@ -687,147 +1071,19 @@ MonoBehaviour:
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: founder
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s10-a10000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: ContactStart/width
       value: 25
     remove:
     - Phases/Breed
-  - name: a3000_v_founders_Ared_w10-r4_d100_c100-s8
+  - name: a10000_v_founders_Ared_w10-r4_d100_c100_nomut-s2
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a3000.json
-    - path: red/Brain/ArmyGenomeGene/originLabel
-      value: a3000
-    - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: 
-    - path: blue/Brain/ArmyGenomeGene/originLabel
-      value: founder
-    - path: ContactStart/width
-      value: 10
-    remove:
-    - Phases/Breed
-  - name: a3000_v_founders_Ablue_w10-r4_d100_c100-s8
-    brain: 
-    tier: T2
-    set:
-    - path: red/Brain/ArmyGenomeGene/armyFile
-      value: 
-    - path: red/Brain/ArmyGenomeGene/originLabel
-      value: founder
-    - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a3000.json
-    - path: blue/Brain/ArmyGenomeGene/originLabel
-      value: a3000
-    - path: ContactStart/width
-      value: 10
-    remove:
-    - Phases/Breed
-  - name: a3000_v_founders_Ared_w25-r4_d100_c100-s8
-    brain: 
-    tier: T2
-    set:
-    - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a3000.json
-    - path: red/Brain/ArmyGenomeGene/originLabel
-      value: a3000
-    - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: 
-    - path: blue/Brain/ArmyGenomeGene/originLabel
-      value: founder
-    - path: ContactStart/width
-      value: 25
-    remove:
-    - Phases/Breed
-  - name: a3000_v_founders_Ablue_w25-r4_d100_c100-s8
-    brain: 
-    tier: T2
-    set:
-    - path: red/Brain/ArmyGenomeGene/armyFile
-      value: 
-    - path: red/Brain/ArmyGenomeGene/originLabel
-      value: founder
-    - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a3000.json
-    - path: blue/Brain/ArmyGenomeGene/originLabel
-      value: a3000
-    - path: ContactStart/width
-      value: 25
-    remove:
-    - Phases/Breed
-  - name: a10000_v_a3000_Ared_w10-r4_d100_c100-s8
-    brain: 
-    tier: T2
-    set:
-    - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a10000.json
-    - path: red/Brain/ArmyGenomeGene/originLabel
-      value: a10000
-    - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a3000.json
-    - path: blue/Brain/ArmyGenomeGene/originLabel
-      value: a3000
-    - path: ContactStart/width
-      value: 10
-    remove:
-    - Phases/Breed
-  - name: a10000_v_a3000_Ablue_w10-r4_d100_c100-s8
-    brain: 
-    tier: T2
-    set:
-    - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a3000.json
-    - path: red/Brain/ArmyGenomeGene/originLabel
-      value: a3000
-    - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a10000.json
-    - path: blue/Brain/ArmyGenomeGene/originLabel
-      value: a10000
-    - path: ContactStart/width
-      value: 10
-    remove:
-    - Phases/Breed
-  - name: a10000_v_a3000_Ared_w25-r4_d100_c100-s8
-    brain: 
-    tier: T2
-    set:
-    - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a10000.json
-    - path: red/Brain/ArmyGenomeGene/originLabel
-      value: a10000
-    - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a3000.json
-    - path: blue/Brain/ArmyGenomeGene/originLabel
-      value: a3000
-    - path: ContactStart/width
-      value: 25
-    remove:
-    - Phases/Breed
-  - name: a10000_v_a3000_Ablue_w25-r4_d100_c100-s8
-    brain: 
-    tier: T2
-    set:
-    - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a3000.json
-    - path: red/Brain/ArmyGenomeGene/originLabel
-      value: a3000
-    - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100-s8-a10000.json
-    - path: blue/Brain/ArmyGenomeGene/originLabel
-      value: a10000
-    - path: ContactStart/width
-      value: 25
-    remove:
-    - Phases/Breed
-  - name: a10000_v_founders_Ared_w10-r4_d100_c100_nomut-s3
-    brain: 
-    tier: T2
-    set:
-    - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s3-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s2-a10000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: blue/Brain/ArmyGenomeGene/armyFile
@@ -838,7 +1094,7 @@ MonoBehaviour:
       value: 10
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ablue_w10-r4_d100_c100_nomut-s3
+  - name: a10000_v_founders_Ablue_w10-r4_d100_c100_nomut-s2
     brain: 
     tier: T2
     set:
@@ -847,19 +1103,19 @@ MonoBehaviour:
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: founder
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s3-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s2-a10000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: ContactStart/width
       value: 10
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ared_w25-r4_d100_c100_nomut-s3
+  - name: a10000_v_founders_Ared_w25-r4_d100_c100_nomut-s2
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s3-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s2-a10000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: blue/Brain/ArmyGenomeGene/armyFile
@@ -870,7 +1126,7 @@ MonoBehaviour:
       value: 25
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ablue_w25-r4_d100_c100_nomut-s3
+  - name: a10000_v_founders_Ablue_w25-r4_d100_c100_nomut-s2
     brain: 
     tier: T2
     set:
@@ -879,19 +1135,19 @@ MonoBehaviour:
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: founder
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s3-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s2-a10000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: ContactStart/width
       value: 25
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ared_w10-r4_d100_c100_nomut-s4
+  - name: a10000_v_founders_Ared_w10-r4_d100_c100_nomut-s5
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s4-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s5-a10000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: blue/Brain/ArmyGenomeGene/armyFile
@@ -902,7 +1158,7 @@ MonoBehaviour:
       value: 10
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ablue_w10-r4_d100_c100_nomut-s4
+  - name: a10000_v_founders_Ablue_w10-r4_d100_c100_nomut-s5
     brain: 
     tier: T2
     set:
@@ -911,19 +1167,19 @@ MonoBehaviour:
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: founder
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s4-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s5-a10000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: ContactStart/width
       value: 10
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ared_w25-r4_d100_c100_nomut-s4
+  - name: a10000_v_founders_Ared_w25-r4_d100_c100_nomut-s5
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s4-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s5-a10000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: blue/Brain/ArmyGenomeGene/armyFile
@@ -934,7 +1190,7 @@ MonoBehaviour:
       value: 25
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ablue_w25-r4_d100_c100_nomut-s4
+  - name: a10000_v_founders_Ablue_w25-r4_d100_c100_nomut-s5
     brain: 
     tier: T2
     set:
@@ -943,19 +1199,19 @@ MonoBehaviour:
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: founder
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s4-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s5-a10000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: ContactStart/width
       value: 25
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ared_w10-r4_d100_c100_nomut-s9
+  - name: a10000_v_founders_Ared_w10-r4_d100_c100_nomut-s6
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s9-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s6-a10000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: blue/Brain/ArmyGenomeGene/armyFile
@@ -966,7 +1222,7 @@ MonoBehaviour:
       value: 10
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ablue_w10-r4_d100_c100_nomut-s9
+  - name: a10000_v_founders_Ablue_w10-r4_d100_c100_nomut-s6
     brain: 
     tier: T2
     set:
@@ -975,19 +1231,19 @@ MonoBehaviour:
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: founder
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s9-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s6-a10000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: ContactStart/width
       value: 10
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ared_w25-r4_d100_c100_nomut-s9
+  - name: a10000_v_founders_Ared_w25-r4_d100_c100_nomut-s6
     brain: 
     tier: T2
     set:
     - path: red/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s9-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s6-a10000.json
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: blue/Brain/ArmyGenomeGene/armyFile
@@ -998,7 +1254,7 @@ MonoBehaviour:
       value: 25
     remove:
     - Phases/Breed
-  - name: a10000_v_founders_Ablue_w25-r4_d100_c100_nomut-s9
+  - name: a10000_v_founders_Ablue_w25-r4_d100_c100_nomut-s6
     brain: 
     tier: T2
     set:
@@ -1007,7 +1263,71 @@ MonoBehaviour:
     - path: red/Brain/ArmyGenomeGene/originLabel
       value: founder
     - path: blue/Brain/ArmyGenomeGene/armyFile
-      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s9-a10000.json
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s6-a10000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: ContactStart/width
+      value: 25
+    remove:
+    - Phases/Breed
+  - name: a10000_v_founders_Ared_w10-r4_d100_c100_nomut-s7
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s7-a10000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: ContactStart/width
+      value: 10
+    remove:
+    - Phases/Breed
+  - name: a10000_v_founders_Ablue_w10-r4_d100_c100_nomut-s7
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s7-a10000.json
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: ContactStart/width
+      value: 10
+    remove:
+    - Phases/Breed
+  - name: a10000_v_founders_Ared_w25-r4_d100_c100_nomut-s7
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s7-a10000.json
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: a10000
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: blue/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: ContactStart/width
+      value: 25
+    remove:
+    - Phases/Breed
+  - name: a10000_v_founders_Ablue_w25-r4_d100_c100_nomut-s7
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/ArmyGenomeGene/armyFile
+      value: 
+    - path: red/Brain/ArmyGenomeGene/originLabel
+      value: founder
+    - path: blue/Brain/ArmyGenomeGene/armyFile
+      value: Logs/EvoSim/armies/r4_d100_c100_nomut-s7-a10000.json
     - path: blue/Brain/ArmyGenomeGene/originLabel
       value: a10000
     - path: ContactStart/width

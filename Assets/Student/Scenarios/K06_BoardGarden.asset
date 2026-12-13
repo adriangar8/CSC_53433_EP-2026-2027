@@ -54,72 +54,103 @@ MonoBehaviour:
   - path: Environment/Grass/Edible/energy
     value: 50
   variants:
-  - name: src-r4_d100_c100-s10-20261213-024658
+  - name: src-r4_d100_c100-s1-20261213-185524
     brain: 
     tier: T2
     set:
     - path: red/Brain/GardenNeuralGenomeGene/sourceRun
-      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s10-20261213-024658
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s1-20261213-185524
     - path: blue/Brain/GardenNeuralGenomeGene/sourceRun
-      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s10-20261213-024658
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s1-20261213-185524
     remove: []
-  - name: src-r4_d100_c100-s4-20261213-024207
+  - name: src-r4_d100_c100-s2-20261213-185718
     brain: 
     tier: T2
     set:
     - path: red/Brain/GardenNeuralGenomeGene/sourceRun
-      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s4-20261213-024207
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s2-20261213-185718
     - path: blue/Brain/GardenNeuralGenomeGene/sourceRun
-      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s4-20261213-024207
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s2-20261213-185718
     remove: []
-  - name: src-r4_d100_c100-s6-20261213-024327
+  - name: src-r4_d100_c100-s4-20261213-185841
     brain: 
     tier: T2
     set:
     - path: red/Brain/GardenNeuralGenomeGene/sourceRun
-      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s6-20261213-024327
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s4-20261213-185841
     - path: blue/Brain/GardenNeuralGenomeGene/sourceRun
-      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s6-20261213-024327
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s4-20261213-185841
     remove: []
-  - name: src-r4_d100_c100-s8-20261213-024439
+  - name: src-r4_d100_c100-s5-20261213-185958
     brain: 
     tier: T2
     set:
     - path: red/Brain/GardenNeuralGenomeGene/sourceRun
-      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s8-20261213-024439
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s5-20261213-185958
     - path: blue/Brain/GardenNeuralGenomeGene/sourceRun
-      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s8-20261213-024439
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s5-20261213-185958
     remove: []
-  - name: nomut-src-r4_d100_c100_nomut-s3-20261213-024821
+  - name: src-r4_d100_c100-s6-20261213-190121
     brain: 
     tier: T2
     set:
     - path: red/Brain/GardenNeuralGenomeGene/sourceRun
-      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s3-20261213-024821
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s6-20261213-190121
     - path: blue/Brain/GardenNeuralGenomeGene/sourceRun
-      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s3-20261213-024821
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100-s6-20261213-190121
+    remove: []
+  - name: nomut-src-r4_d100_c100_nomut-s10-20261213-190759
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/GardenNeuralGenomeGene/sourceRun
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s10-20261213-190759
+    - path: blue/Brain/GardenNeuralGenomeGene/sourceRun
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s10-20261213-190759
     - path: World/noMutation
       value: true
     remove: []
-  - name: nomut-src-r4_d100_c100_nomut-s4-20261213-024912
+  - name: nomut-src-r4_d100_c100_nomut-s2-20261213-190310
     brain: 
     tier: T2
     set:
     - path: red/Brain/GardenNeuralGenomeGene/sourceRun
-      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s4-20261213-024912
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s2-20261213-190310
     - path: blue/Brain/GardenNeuralGenomeGene/sourceRun
-      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s4-20261213-024912
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s2-20261213-190310
     - path: World/noMutation
       value: true
     remove: []
-  - name: nomut-src-r4_d100_c100_nomut-s9-20261213-025017
+  - name: nomut-src-r4_d100_c100_nomut-s5-20261213-190438
     brain: 
     tier: T2
     set:
     - path: red/Brain/GardenNeuralGenomeGene/sourceRun
-      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s9-20261213-025017
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s5-20261213-190438
     - path: blue/Brain/GardenNeuralGenomeGene/sourceRun
-      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s9-20261213-025017
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s5-20261213-190438
+    - path: World/noMutation
+      value: true
+    remove: []
+  - name: nomut-src-r4_d100_c100_nomut-s6-20261213-190544
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/GardenNeuralGenomeGene/sourceRun
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s6-20261213-190544
+    - path: blue/Brain/GardenNeuralGenomeGene/sourceRun
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s6-20261213-190544
+    - path: World/noMutation
+      value: true
+    remove: []
+  - name: nomut-src-r4_d100_c100_nomut-s7-20261213-190654
+    brain: 
+    tier: T2
+    set:
+    - path: red/Brain/GardenNeuralGenomeGene/sourceRun
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s7-20261213-190654
+    - path: blue/Brain/GardenNeuralGenomeGene/sourceRun
+      value: Logs/EvoSim/runs/K05_BoardNeural-r4_d100_c100_nomut-s7-20261213-190654
     - path: World/noMutation
       value: true
     remove: []
