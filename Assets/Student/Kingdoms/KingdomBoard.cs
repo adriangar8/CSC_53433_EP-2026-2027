@@ -81,6 +81,24 @@ public class KingdomBoard : WorldService
     float gardenBorderGap = 4f;
     [SerializeField, Min(0f), Tooltip("Smallest distance between two garden centres, and between a garden and a castle centre, in meters.")]
     float gardenSpacing = 11f;
+    [SerializeField, Tooltip("Off = no gardens round the capitals (the capital's share of the gardens is left out; the other gardens do not move).")]
+    bool gardensAtCapital = true;
+
+    [Header("Placement on a terrain")]
+    [SerializeField, Tooltip("On: castles and gardens only where the terrain is walkable and flat enough (Max Slope below). " +
+                             "Off: the original placement, the same as on the flat board, whatever the terrain (the terrain shaper levels the ground under them).")]
+    bool followTerrain = true;
+    [SerializeField, Range(0f, 90f), Tooltip("A castle's square must be flatter than this on average, in degrees (90 = no limit). Flat ground is not affected.")]
+    float castleMaxSlope = 10f;
+    [SerializeField, Range(0f, 90f), Tooltip("A garden's square must be flatter than this on average, in degrees (90 = no limit). Flat ground is not affected.")]
+    float gardenMaxSlope = 8f;
+
+    [Header("Saved layout")]
+    [SerializeField, Tooltip("Use the castles and gardens saved by the terrain shaper (chosen on the land before it was levelled), " +
+                             "instead of placing them again. Untick to place them from the settings above.")]
+    bool useSavedLayout;
+    [SerializeField, HideInInspector] List<RectInt> savedCastles = new List<RectInt>();   // lower kingdom; the upper one is its half-turn image
+    [SerializeField, HideInInspector] List<RectInt> savedGardens = new List<RectInt>();
 
     [Header("Newcomers")]
     [SerializeField, Tooltip("Founders and floor immigrants appear in their own territory (off = anywhere, as in Lab 1).")]
@@ -161,6 +179,32 @@ public class KingdomBoard : WorldService
 
     /// <summary>Edit mode: the ground changed (a terrain was sculpted): read it again and draw the layout again.</summary>
     public void Relayout() => Invalidate();
+
+    /// <summary>True when the castles and gardens come from a saved layout (see <see cref="SaveLayout"/>).</summary>
+    public bool HasSavedLayout => useSavedLayout && savedCastles.Count > 0;
+
+    /// <summary>
+    /// Saves the current castles and gardens, so that they stay where they are whatever the ground becomes (the terrain
+    /// shaper chooses them on the natural land, then levels them: placing them again on the levelled land could choose
+    /// other spots). Play mode then uses exactly these squares.
+    /// </summary>
+    public void SaveLayout()
+    {
+        EnsureLayout();
+        savedCastles = new List<RectInt>(lowerCastles);
+        savedGardens = new List<RectInt>(lowerGardens);
+        useSavedLayout = true;
+        Invalidate();
+    }
+
+    /// <summary>Forgets the saved layout: the castles and gardens are placed again from the settings and the ground.</summary>
+    public void ForgetLayout()
+    {
+        useSavedLayout = false;
+        savedCastles.Clear();
+        savedGardens.Clear();
+        Invalidate();
+    }
 
     void Invalidate()
     {
@@ -317,8 +361,16 @@ public class KingdomBoard : WorldService
         BuildBorder(rng);
 
         // 2. Castles, then 3. gardens, for the lower kingdom; the upper one is the half-turn image.
-        var sites = PlaceCastles(rng, out var cellArea);
-        PlaceGardens(rng, sites, cellArea);
+        if (HasSavedLayout)
+        {
+            lowerCastles.AddRange(savedCastles);
+            lowerGardens.AddRange(savedGardens);
+        }
+        else
+        {
+            var sites = PlaceCastles(rng, out var cellArea);
+            PlaceGardens(rng, sites, cellArea);
+        }
         foreach (var r in lowerCastles) upperCastles.Add(Mirror(r));
         foreach (var r in lowerGardens) upperGardens.Add(Mirror(r));
     }
@@ -371,21 +423,27 @@ public class KingdomBoard : WorldService
             {
                 var p = new Vector3(x, 0f, z);
                 float s = SignedDepth(p);
-                if (s <= 0f || (TheGround != null && !TheGround.IsWalkable(p))) continue;
+                if (s <= 0f || (followTerrain && TheGround != null && !TheGround.IsWalkable(p))) continue;
                 samples.Add(new Vector2(x, z));
                 depth.Add(s);
             }
         var allowed = new List<int>();                                       // where a castle centre may stand
         for (int i = 0; i < samples.Count; i++)
-            if (depth[i] >= castleBorderGap && InsideMargin(samples[i])) allowed.Add(i);
+            if (depth[i] >= castleBorderGap && InsideMargin(samples[i]) && MeanSlope(samples[i], castleSize) <= castleMaxSlope) allowed.Add(i);
 
         var sites = new List<Vector2>();
         cellArea = new float[0];
         if (allowed.Count == 0) return sites;
 
-        // The capital: the allowed point farthest from the border.
-        int capital = allowed[0];
-        foreach (int i in allowed) if (depth[i] > depth[capital]) capital = i;
+        // The capital: the allowed point farthest from the border, where its larger square is flat enough too (if any is).
+        int capital = -1;
+        foreach (int i in allowed)
+            if ((capital < 0 || depth[i] > depth[capital]) && MeanSlope(samples[i], capitalSize) <= castleMaxSlope) capital = i;
+        if (capital < 0)
+        {
+            capital = allowed[0];
+            foreach (int i in allowed) if (depth[i] > depth[capital]) capital = i;
+        }
         sites.Add(samples[capital]);
 
         // Farthest-point start for the others (a little noise breaks ties), then Lloyd with the danger weight.
@@ -416,7 +474,7 @@ public class KingdomBoard : WorldService
             {
                 if (mass[k] <= 0f) continue;
                 var c = sum[k] / mass[k];
-                if (SignedDepth(new Vector3(c.x, 0f, c.y)) < castleBorderGap || !InsideMargin(c))
+                if (SignedDepth(new Vector3(c.x, 0f, c.y)) < castleBorderGap || !InsideMargin(c) || MeanSlope(c, castleSize) > castleMaxSlope)
                 {
                     int nearest = allowed[0];                                  // pulled back to the nearest allowed point
                     foreach (int i in allowed) if ((samples[i] - c).sqrMagnitude < (samples[nearest] - c).sqrMagnitude) nearest = i;
@@ -482,11 +540,35 @@ public class KingdomBoard : WorldService
                 if (rect.xMin < bounds.xMin + 2f || rect.xMax > bounds.xMax - 2f || rect.yMin < bounds.yMin + 2f || rect.yMax > bounds.yMax - 2f) continue;
                 if (SignedDepth(new Vector3(c.x, 0f, c.y)) < gardenBorderGap + side) continue;
                 if (NearestDistance(c, centres) < gardenSpacing || NearestDistance(c, sites) < gardenSpacing) continue;
+                if (MeanSlope(c, side) > gardenMaxSlope) continue;                 // fields are on flat land
                 centres.Add(c);
-                lowerGardens.Add(rect);
+                // Without gardens at the capital (site 0), its gardens are still drawn (same random numbers, same spacing),
+                // only not kept: every other garden stays exactly where the original placement puts it.
+                if (k != 0 || gardensAtCapital) lowerGardens.Add(rect);
                 placed++;
             }
         }
+    }
+
+    /// <summary>
+    /// Mean steepness of the ground over a square (degrees): 9 samples, at the centre, the corners and the edge middles.
+    /// 0 on flat ground; on a terrain, read from the terrain itself.
+    /// </summary>
+    float MeanSlope(Vector2 centre, float side)
+    {
+        if (!followTerrain) return 0f;
+        var terrain = TheGround is TerrainGround ground ? ground.Terrain : null;
+        if (terrain == null || terrain.terrainData == null) return 0f;
+        var data = terrain.terrainData;
+        var o = terrain.transform.position;
+        float sum = 0f;
+        for (int i = -1; i <= 1; i++)
+            for (int j = -1; j <= 1; j++)
+            {
+                float x = centre.x + i * side * 0.5f, z = centre.y + j * side * 0.5f;
+                sum += data.GetSteepness(Mathf.Clamp01((x - o.x) / data.size.x), Mathf.Clamp01((z - o.z) / data.size.z));
+            }
+        return sum / 9f;
     }
 
     bool InsideMargin(Vector2 p) =>

@@ -75,8 +75,8 @@ public class FabricIK : MonoBehaviour
             // Just a placeholder. Change with the correct transform!
             bones[i] = transform.parent;
 
-            // bones[i] = ...
-            // startingBoneRotation[i] = ...
+            bones[i] = current; 
+            startingBoneRotation[i] = current.rotation; 
 
             // END TODO ###################
 
@@ -98,7 +98,7 @@ public class FabricIK : MonoBehaviour
             {
                 // START TODO ###################
 
-                // bonesLength[i] = ...
+                bonesLength[i] = (bones[i + 1].position - current.position).magnitude;
                 // completeLength += ...
 
                 // END TODO ###################
