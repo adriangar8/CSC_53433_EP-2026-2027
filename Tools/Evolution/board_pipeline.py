@@ -38,13 +38,21 @@ def ok_rows(path, stage=None, variant=None, ticks=None):
             and (variant is None or r["variant"] == variant) and (ticks is None or r["ticks"] == str(ticks))]
 
 
+def posix_path(folder):
+    """Unity on Windows logs C:\\dir\\run; under WSL the tools need /mnt/c/dir/run."""
+    m = re.match(r"^([A-Za-z]):[\\/](.*)$", folder)
+    if m and sys.platform == "linux":
+        return "/mnt/" + m.group(1).lower() + "/" + m.group(2).replace("\\", "/")
+    return folder
+
+
 def record(a):
     new = []
     log = Path(a.log)
     lines = [m for m in (LINE.search(l) for l in log.read_text(errors="replace").splitlines()) if m] if log.exists() else []
     for m in lines:
         variant, seed, ticks, sha, secs, folder = m.groups()
-        folder = folder.strip()
+        folder = posix_path(folder.strip())
         failures = "no-summary"
         try:
             import json
