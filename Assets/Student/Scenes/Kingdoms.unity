@@ -119,6 +119,85 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &30525197
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 30525198}
+  - component: {fileID: 30525200}
+  - component: {fileID: 30525199}
+  m_Layer: 0
+  m_Name: Brush text
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &30525198
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 30525197}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1936180539}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 10}
+  m_SizeDelta: {x: 760, y: 90}
+  m_Pivot: {x: 0.5, y: 0}
+--- !u!114 &30525199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 30525197}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 16
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 40
+    m_Alignment: 7
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 0
+    m_LineSpacing: 1
+  m_Text: 'Road built: 81 m, raised 0.00 m (banks +0.50 m). Z undoes it.'
+--- !u!222 &30525200
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 30525197}
+  m_CullTransparentMesh: 1
 --- !u!1 &38601185
 GameObject:
   m_ObjectHideFlags: 0
@@ -2644,6 +2723,89 @@ Transform:
   - {fileID: 478591736}
   m_Father: {fileID: 634888646}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &700146623
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 700146624}
+  - component: {fileID: 700146625}
+  m_Layer: 0
+  m_Name: Brush ray camera
+  m_TagString: SecondCamera
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &700146624
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700146623}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1648346534}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!20 &700146625
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 700146623}
+  m_Enabled: 0
+  serializedVersion: 2
+  m_ClearFlags: 1
+  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.3
+  far clip plane: 1000
+  field of view: 60
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
 --- !u!1 &726645175
 GameObject:
   m_ObjectHideFlags: 0
@@ -3929,6 +4091,8 @@ GameObject:
   - component: {fileID: 1567605832}
   - component: {fileID: 1567605831}
   - component: {fileID: 1567605833}
+  - component: {fileID: 1567605835}
+  - component: {fileID: 1567605834}
   m_Layer: 0
   m_Name: Terrain
   m_TagString: Untagged
@@ -4023,10 +4187,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3de732ef5945fc3f8b73d4692e447b9b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Student::KingdomTerrainShaper
-  seed: 23
-  baseHeight: 12
-  hillHeight: 10
+  seed: 0
+  baseHeight: 6
+  hillHeight: 7.5
   hillScale: 55
+  ridges: 0.5
+  valleyHeight: 0
+  valleyShape: 1.5
   rimWidth: 0
   rimHeight: 10
   capitalMargin: 7
@@ -4034,7 +4201,20 @@ MonoBehaviour:
   gardenMargin: 1.5
   blend: 8
   gardenBlend: 4
-  settlePasses: 6
+  warp: 3
+  erosionIterations: 75
+  erodibility: 0.0215
+  areaExponent: 0.5
+  roughness: 0.002
+  diffusion: 0.05
+  talusAngle: 45
+  strataThickness: 1.5
+  hardShare: 0.35
+  hardErodibility: 0.2
+  hardTalus: 70
+  strataTilt: 1.5
+  deposition: 0.5
+  sedimentCapacity: 1.5
   grass: {fileID: 8574412962073106934, guid: b9e90d25a117d19beb13e00846534464, type: 2}
   grassDark: {fileID: 8574412962073106934, guid: f7d289c33517cd0228ea708b438c5619,
     type: 2}
@@ -4044,8 +4224,63 @@ MonoBehaviour:
   soil: {fileID: 8574412962073106934, guid: c537503f97e1507959320926eddd6ec5, type: 2}
   rockSlope: 18
   borderBand: 3
-  dirtPatches: 0.35
-  stoneHeight: 0.72
+  dirtPatches: 0.12
+  stoneSlope: 6.8
+  gardenGrass: 4
+  gardenSand: 1.4
+  fieldBend: 0.5
+  fieldTurn: 4
+  fieldGrow: 0.6
+  roadCentre: {fileID: 8574412962073106934, guid: 0aaf8898419ac32939ee4f33cdd662ad,
+    type: 2}
+  roadBorder: {fileID: 0}
+  water: {fileID: 8574412962073106934, guid: a40b1f6c24a53695d93b2cbcbca9b161, type: 2}
+  streamArea: 300
+  streamWidth: 0.8
+  pondDepth: 0.35
+  bankWidth: 1.2
+  rockEdge: 1
+  rockEdgeShare: 0.8
+--- !u!114 &1567605834
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1567605829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71fafa9af3195807aa18d08187afa61b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KingdomRoadBrush
+  centre: {fileID: 8574412962073106934, guid: 0aaf8898419ac32939ee4f33cdd662ad, type: 2}
+  border: {fileID: 8574412962073106934, guid: 716f6526ac9410ffb846a2e4f37c3b77, type: 2}
+  pavingShare: 0.6
+  raise: 0
+  bankHeight: 0.5
+  rampLength: 5
+  smoothing: 12
+  crown: 0.04
+  steadiness: 6
+  undoKey: 122
+--- !u!114 &1567605835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1567605829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45c191fc9f711445c92853253b850502, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomTerrain
+  debug: {fileID: 30525199}
+  brush_radius: 3
+  object_prefab: {fileID: 0}
+  min_scale: 0.8
+  max_scale: 1.2
+  cam: {fileID: 0}
 --- !u!1 &1621529639
 GameObject:
   m_ObjectHideFlags: 0
@@ -4111,6 +4346,141 @@ MonoBehaviour:
   ringOuter: 32
   gardenBorderGap: 4
   gardenSpacing: 12
+  gardensAtCapital: 0
+  followTerrain: 0
+  castleMaxSlope: 10
+  gardenMaxSlope: 8
+  useSavedLayout: 1
+  savedCastles:
+  - x: 2
+    y: 2
+    width: 14
+    height: 14
+  - x: 17
+    y: 144
+    width: 6
+    height: 6
+  - x: 144
+    y: 19
+    width: 6
+    height: 6
+  - x: 93
+    y: 50
+    width: 6
+    height: 6
+  - x: 52
+    y: 96
+    width: 6
+    height: 6
+  savedGardens:
+  - x: 4
+    y: 154
+    width: 6
+    height: 6
+  - x: 16
+    y: 128
+    width: 6
+    height: 6
+  - x: 26
+    y: 118
+    width: 6
+    height: 6
+  - x: 14
+    y: 116
+    width: 6
+    height: 6
+  - x: 38
+    y: 120
+    width: 6
+    height: 6
+  - x: 128
+    y: 32
+    width: 6
+    height: 6
+  - x: 116
+    y: 20
+    width: 6
+    height: 6
+  - x: 134
+    y: 4
+    width: 6
+    height: 6
+  - x: 120
+    y: 8
+    width: 6
+    height: 6
+  - x: 160
+    y: 4
+    width: 6
+    height: 6
+  - x: 80
+    y: 60
+    width: 6
+    height: 6
+  - x: 92
+    y: 22
+    width: 6
+    height: 6
+  - x: 104
+    y: 66
+    width: 6
+    height: 6
+  - x: 74
+    y: 46
+    width: 6
+    height: 6
+  - x: 108
+    y: 42
+    width: 6
+    height: 6
+  - x: 88
+    y: 34
+    width: 6
+    height: 6
+  - x: 80
+    y: 78
+    width: 6
+    height: 6
+  - x: 66
+    y: 56
+    width: 6
+    height: 6
+  - x: 120
+    y: 48
+    width: 6
+    height: 6
+  - x: 42
+    y: 108
+    width: 6
+    height: 6
+  - x: 54
+    y: 64
+    width: 6
+    height: 6
+  - x: 38
+    y: 96
+    width: 6
+    height: 6
+  - x: 36
+    y: 70
+    width: 6
+    height: 6
+  - x: 26
+    y: 106
+    width: 6
+    height: 6
+  - x: 54
+    y: 82
+    width: 6
+    height: 6
+  - x: 66
+    y: 90
+    width: 6
+    height: 6
+  - x: 22
+    y: 88
+    width: 6
+    height: 6
   spawnAtHome: 1
   spawnMinDepth: 0.2
 --- !u!1001 &1634350618
@@ -4279,7 +4649,8 @@ Transform:
   m_LocalPosition: {x: 24, y: 43.199997, z: -4.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 700146624}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1648346535
@@ -4776,6 +5147,90 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aef6a7de0b2cc4942ad7b7e84506d3f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: EvoSim.Runtime::EvoSim.MigrationPhase
+--- !u!1 &1936180538
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1936180539}
+  - component: {fileID: 1936180541}
+  - component: {fileID: 1936180540}
+  m_Layer: 0
+  m_Name: Brush canvas
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1936180539
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1936180538}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 30525198}
+  m_Father: {fileID: 2029886137}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 0}
+--- !u!114 &1936180540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1936180538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
+  m_UiScaleMode: 0
+  m_ReferencePixelsPerUnit: 100
+  m_ScaleFactor: 1
+  m_ReferenceResolution: {x: 800, y: 600}
+  m_ScreenMatchMode: 0
+  m_MatchWidthOrHeight: 0
+  m_PhysicalUnit: 3
+  m_FallbackScreenDPI: 96
+  m_DefaultSpriteDPI: 96
+  m_DynamicPixelsPerUnit: 1
+  m_PresetInfoIsWorld: 0
+--- !u!223 &1936180541
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1936180538}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 0
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
 --- !u!1 &1939056556
 GameObject:
   m_ObjectHideFlags: 0
@@ -5001,6 +5456,39 @@ MonoBehaviour:
     vision: 20
   noun: 
   layerName: 
+--- !u!1 &2029886136
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2029886137}
+  m_Layer: 0
+  m_Name: Brush rig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2029886137
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2029886136}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1936180539}
+  - {fileID: 2121041487}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2084827984
 GameObject:
   m_ObjectHideFlags: 0
@@ -5203,6 +5691,57 @@ Transform:
   - {fileID: 1239342826}
   m_Father: {fileID: 243128933}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2121041486
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2121041487}
+  - component: {fileID: 2121041488}
+  m_Layer: 0
+  m_Name: Cursor Highlight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2121041487
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2121041486}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -10, y: -10, z: -10}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2029886137}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!119 &2121041488
+Projector:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2121041486}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_NearClipPlane: 0.1
+  m_FarClipPlane: 300
+  m_FieldOfView: 60
+  m_AspectRatio: 1
+  m_Orthographic: 1
+  m_OrthographicSize: 0.00000001
+  m_Material: {fileID: 2100000, guid: f5ea8e3ac2fc54ceaa5c34f207ad28e0, type: 2}
+  m_IgnoreLayers:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -5211,3 +5750,4 @@ SceneRoots:
   - {fileID: 383845754}
   - {fileID: 1819779174}
   - {fileID: 1018909495}
+  - {fileID: 2029886137}
