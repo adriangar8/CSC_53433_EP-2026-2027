@@ -308,6 +308,17 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-13: Final board evidence rerun on the terrain (T-008)
+
+- Builds on: the terrain `KingdomsNeural.unity` of T-006 and `Tools/Evolution/run_board.sh`.
+- What I added: the full board pipeline rerun on the terrain board (10 seeds per arm, 3000 ticks, takeoff runs extended to 10 000), new plots in `Docs/Kingdoms/img/board-*.png`, and the "Board world (192 m)" section of `Docs/Kingdoms/EVOLUTION.md` rewritten from the new numbers (claims in section 7 reworded). `board_pipeline.py` now records run folders as `/mnt/c/...` paths under WSL.
+- How it works: `Tools/Evolution/run_board.sh`, then `python3 -I Tools/Evolution/publish_evidence.py`; the plots need matplotlib in a Python 3.12.
+- Files and commits: `Docs/Kingdoms/EVOLUTION.md`, `Docs/Kingdoms/CHECKLIST.md`, `Docs/Kingdoms/img/board-*.png`, `Tools/Evolution/board_pipeline.py`; the board scenario assets and scenes the pipeline regenerates (`K06_BoardGarden`, `K07_Tournament`, `K08_Contact`, `KingdomsBoardGarden`, `KingdomsTournament`). Branches `t/board-pipeline-wsl-paths`, `t/T-008-final-evidence`.
+- Results and evidence: takeoff on terrain, any army: full 4/10, no-mutation 3/10 (flat: 11/21 and 10/21), so 4 full and 3 no-mutation sources. Death rate of evolved against founders 0.55 (0.47-0.64) pooled, run level 0.56 (0.42-0.73), 4 of 4 sources below 1; drifted control 0.97. Tournament at T = 500: a10000 scores 1.00 against founders (4 of 4 sources). Contact: the late army still wins at T = 500, the founders are ahead at T = 150, kill share about 0.5. With so few sources the sign tests cannot go below p = 0.125.
+- Status: done.
+- Grading item: genetic algorithm / evolution.
+- AI assistance: Claude Code ran the pipeline, fixed the path issue and wrote the section from the output files.
+
 ### 2026-12-12: Evolution scene rebuilt on the terrain board, takeoff smoke check (T-006)
 
 - Builds on: `KingdomsNeuralScene` (K05's builder) and `Kingdoms.unity` with TerrainGround.
