@@ -137,7 +137,7 @@ The same armies, but both start within 10 m (w10) or 25 m (w25) of the border (`
 | w10 | 0.94 (0.79–1.09), 4 / 0, p = 0.125 | 13.1 / 23.4 | 0.53 (0.49–0.57) | 0.03 (−0.05–0.10), 0 / 4 |
 | w25 | 0.97 (0.90–1.05), 4 / 0, p = 0.125 | 21.1 / 26.3 | 0.51 (0.44–0.58) | 0.20 (−0.34–0.74), 1 / 3 |
 
-The kill share is about 0.5: the evolved army does not kill more. At T = 500 the late army still wins. At T = 150 the founders are ahead (survivors 23.4 against 13.1 at w10; 26.3 against 21.1 at w25). The side-effect controls are not clean at w25 (red scores 0.38 (0.21–0.56) for founders v founders), so w25 scores should be read with that in mind. No mutation (3 sources): a10000 v founders 0.63 (−0.64–1.90) at w10 and 0.67 (−0.77–2.10) at w25. ![Contact, survivors](img/board-contact-survival.png) ![Contact, kills](img/board-contact-kills.png)
+The kill share is about 0.5: the evolved army does not kill more. At T = 500 the late army still wins. At T = 150 the founders are ahead (survivors 23.4 against 13.1 at w10; 26.3 against 21.1 at w25). The side-effect control at w25 hints at a red-side penalty (founders v founders: red scores 0.38 (0.21–0.56), the interval includes 0.5), so read w25 scores with that in mind. No mutation (3 sources): a10000 v founders 0.63 (−0.64–1.90) at w10 and 0.67 (−0.77–2.10) at w25. ![Contact, survivors](img/board-contact-survival.png) ![Contact, kills](img/board-contact-kills.png)
 
 ### 5. Where the evolved soldiers stand in the garden
 
@@ -153,9 +153,9 @@ The kill share is about 0.5: the evolved army does not kill more. At T = 500 the
 | near-enemy events per sample (exposure) | −0.054 [−0.105, −0.003] | 0 of 4 | 0.125 |
 | hungry-outside samples per sample (exposure) | −0.198 [−0.246, −0.149] | 0 of 4 | 0.125 |
 
-The last two rows say how much of each situation a group meets, not how it behaves. The evolved soldiers spend more time in the gardens (share +0.16), get into them more often (P(enter) +0.17) and meet fewer hungry-outside situations and fewer near enemies. Unlike the flat board, they also leave a garden more often once in one (P(stay) −0.14), and they move more than the founders (+1.0 m per sample): the founders' stay in a garden is stickier. The file gives only the differences, not the reason. No mutation (3 sources): garden share +0.210 [−0.071, +0.490], P(enter) +0.143 [−0.229, +0.515], P(stay) −0.010 [−0.707, +0.688]: all three intervals include 0.
+The last two rows say how much of each situation a group meets, not how it behaves. The evolved soldiers spend more time in the gardens (share +0.16), get into them more often (P(enter) +0.17) and meet fewer hungry-outside situations and fewer near enemies. They also leave a garden more often once in one (P(stay) −0.14; negative on the flat board too, but only significant here), and they move more than the founders (+1.0 m per sample). The file gives only the differences, not the reason. No mutation (3 sources): garden share +0.210 [−0.071, +0.490], P(enter) +0.143 [−0.229, +0.515], P(stay) −0.010 [−0.707, +0.688]: all three intervals include 0.
 
-One source differs from the rest in kind. In no-mutation source s3 the evolved soldiers hardly move (displacement about 0 inside and 0.1 outside, against 0.8–3.3 m for the founders), almost never enter a garden from outside (P(enter) 0.001–0.004) and never leave one (P(stay) 0.99–1.00); they stand where they are born. This is the no-mutation source with the weakest death-rate ratio (0.78 (0.58–1.05)).
+One source differs from the rest in kind. In no-mutation source s3 the evolved soldiers hardly move (displacement about 0 inside and 0.1 outside, against 0.8–3.3 m for the founders), almost never enter a garden from outside (P(enter) 0.001–0.004) and never leave one (P(stay) 0.99–1.00); they barely move at all. This is the no-mutation source with the weakest death-rate ratio (0.78 (0.58–1.05)).
 
 ![Probe groups](img/board-probe-groups.png)
 
@@ -169,7 +169,7 @@ One source differs from the rest in kind. In no-mutation source s3 the evolved s
 
 Kills are equal on both sides (kill share about 0.5 in section 4), so kills do not explain the extra loss of the evolved army at 10 m.
 
-So the extra early loss of the evolved army in contact is soldiers that never ate, and it shows at 10 m, not at 25 m. ![First meal](img/board-first-meal.png)
+So the extra early loss of the evolved army in contact seems to be soldiers that never ate, and it shows at 10 m, not at 25 m. The w10 differences between the armies include 0 (no meal +0.156 (−0.025–0.337), alive −0.181 (−0.365–0.002), 4 of 4 sources, p = 0.125); the clearest figure is the rise of a10000 against its own far start (+0.117 (0.088–0.147)), which we did not test between the armies. ![First meal](img/board-first-meal.png)
 
 ### 7. What we claim and what we don't
 
@@ -184,17 +184,17 @@ We do not claim:
 - Better fighting. The kill share is about 0.5.
 - Approach to gardens from afar. Hungry closing is not different from zero.
 - Retreat from enemies. They meet fewer enemies, probably because they are in the gardens more often.
-- Any difference between the full and the no-mutation arm. The no-mutation arm has 3 sources and its intervals include no effect in the tournament and the probe.
+- Any difference between the full and the no-mutation arm. The no-mutation arm has 3 sources and its intervals include no effect in the tournament and in the three probe rows listed in section 5 (its near-enemy exposure row, not listed, is −0.060 [−0.114, −0.006]).
 - Any result without takeoff. Runs without a takeoff are not in the sources.
 - Anything about JEV from this section. These are neural runs.
-- That the flat-board numbers (2026-12-02) hold on the terrain: the death-rate ratio is similar (0.55 against 0.50), but the sources are fewer (4 against 11), P(stay) changed sign, and the first-meal result changed.
+- That the flat-board numbers (2026-12-02) hold on the terrain: the death-rate ratio is similar (0.55 against 0.50), but the sources are fewer (4 against 11), P(stay) is now significantly negative (it was not on the flat board), and the first-meal result changed.
 
 Caveats:
 
 - The sources are conditional on takeoff (4 of 10 and 3 of 10 runs).
 - With 4 sources the smallest possible sign-test p is 0.125; with 3 it is 0.25. The significance comes from the run-level intervals, not from the sign tests.
 - The pooled intervals are optimistic: soldiers in one run are not independent. Use the run-level and per-source numbers.
-- The founders v founders control is not centred on 0.5 in the contact tournament at w25 (red 0.38).
+- The founders v founders control at w25 has a point estimate of 0.38 for red (0.21–0.56), a possible red-side penalty.
 - One machine, one pipeline run (2026-12-13, Windows with WSL). Neural runs replay exactly from the same seed.
 
 ### 8. Reproduction

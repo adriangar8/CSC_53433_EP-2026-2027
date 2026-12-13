@@ -315,7 +315,7 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 - How it works: `Tools/Evolution/run_board.sh`, then `python3 -I Tools/Evolution/publish_evidence.py`; the plots need matplotlib in a Python 3.12.
 - Files and commits: `Docs/Kingdoms/EVOLUTION.md`, `Docs/Kingdoms/CHECKLIST.md`, `Docs/Kingdoms/img/board-*.png`, `Tools/Evolution/board_pipeline.py`; the board scenario assets and scenes the pipeline regenerates (`K06_BoardGarden`, `K07_Tournament`, `K08_Contact`, `KingdomsBoardGarden`, `KingdomsTournament`). Branches `t/board-pipeline-wsl-paths`, `t/T-008-final-evidence`.
 - Results and evidence: takeoff on terrain, any army: full 4/10, no-mutation 3/10 (flat: 11/21 and 10/21), so 4 full and 3 no-mutation sources. Death rate of evolved against founders 0.55 (0.47-0.64) pooled, run level 0.56 (0.42-0.73), 4 of 4 sources below 1; drifted control 0.97. Tournament at T = 500: a10000 scores 1.00 against founders (4 of 4 sources). Contact: the late army still wins at T = 500, the founders are ahead at T = 150, kill share about 0.5. With so few sources the sign tests cannot go below p = 0.125.
-- Status: done.
+- Status: done; the claim wording in EVOLUTION.md section 7 still waits for my approval.
 - Grading item: genetic algorithm / evolution.
 - AI assistance: Claude Code ran the pipeline, fixed the path issue and wrote the section from the output files.
 
