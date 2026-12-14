@@ -55,6 +55,7 @@ while [ $# -gt 0 ]; do
 done
 case $ONLY in ""|harvest|extend|trends|garden|analyse|tournament|contact) ;; *) echo "unknown stage $ONLY" >&2; exit 2 ;; esac
 case $LONG in [0-9]*) ;; *) echo "--long-ticks wants a number" >&2; exit 2 ;; esac
+case $DEADLINE in ""|[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\ [0-9][0-9]:[0-9][0-9]) ;; *) echo "--extend-deadline wants \"YYYY-MM-DD HH:MM\", got \"$DEADLINE\"" >&2; exit 2 ;; esac
 case $SEEDS in [0-9]*-[0-9]*) ;; *) echo "--seeds wants A-B" >&2; exit 2 ;; esac
 SEED_A=${SEEDS%-*}; SEED_B=${SEEDS#*-}
 
