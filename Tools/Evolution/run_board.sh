@@ -56,7 +56,7 @@ done
 case $ONLY in ""|harvest|extend|trends|garden|analyse|tournament|contact) ;; *) echo "unknown stage $ONLY" >&2; exit 2 ;; esac
 case $LONG in ""|*[!0-9]*) echo "--long-ticks wants a positive whole number of at most 9 digits, got \"$LONG\"" >&2; exit 2 ;; esac
 LONG=${LONG#"${LONG%%[!0]*}"}   # strip leading zeros as text (010000 -> 10000: the army names a<LONG> take the plain number); no arithmetic, so no overflow
-case ${#LONG} in 0|1[0-9]|[2-9][0-9]) echo "--long-ticks wants a positive whole number of at most 9 digits" >&2; exit 2 ;; esac
+case ${#LONG} in [1-9]) ;; *) echo "--long-ticks wants a positive whole number of at most 9 digits" >&2; exit 2 ;; esac
 case $DEADLINE in ""|[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\ [0-9][0-9]:[0-9][0-9]) ;; *) echo "--extend-deadline wants \"YYYY-MM-DD HH:MM\", got \"$DEADLINE\"" >&2; exit 2 ;; esac
 case $SEEDS in [0-9]*-[0-9]*) ;; *) echo "--seeds wants A-B" >&2; exit 2 ;; esac
 SEED_A=${SEEDS%-*}; SEED_B=${SEEDS#*-}
@@ -125,8 +125,15 @@ if want_stage extend; then
         fi
         # both arms' takeoff seeds in seed order, so a deadline cuts both arms alike
         for v in $ARMS; do $PIPE takeoffs "$MANIFEST" --variant "$v" --ticks "$TICKS" | while read -r seed _; do echo "$seed $v"; done; done | sort -n -s -k1,1 > "$DIR/extend-queue.txt"
+        # the deadline is judged once per seed, when its first arm is reached: both arms of a seed are launched, or both left out,
+        # even when the deadline passes during the first arm's launch
+        prev_seed=""; late=0
         while read -r seed v; do
-            if [ -n "$deadline_s" ] && [ "$(date +%s)" -gt "$deadline_s" ] && ! $PIPE done "$MANIFEST" --stage extend --variant "$v" --seed "$seed" --ticks "$LONG"; then
+            if [ "$seed" != "$prev_seed" ]; then
+                prev_seed=$seed; late=0
+                [ -n "$deadline_s" ] && [ "$(date +%s)" -gt "$deadline_s" ] && late=1
+            fi
+            if [ $late -eq 1 ] && ! $PIPE done "$MANIFEST" --stage extend --variant "$v" --seed "$seed" --ticks "$LONG"; then
                 say "DEADLINE $DEADLINE passed: extend $v s$seed not started (left out)"; continue
             fi
             launch extend "$v" "$seed" "$LONG" K05_BoardNeural
