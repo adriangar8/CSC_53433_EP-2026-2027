@@ -73,10 +73,16 @@ namespace EvoSim
         float gatherRate = 0.8f;
 
         [Header("Terrain")]
-        [SerializeField, Tooltip("Put each foot on the terrain under it (leg IK) and lower the hips for the lower foot.")]
+        [SerializeField, Tooltip("Walk on the terrain as people do: shorter steps on slopes, each foot on the ground under it (leg IK), heels raised and hips lowered only when a foot is still out of reach.")]
         bool footIK = true;
-        [SerializeField, Range(0f, 20f), Tooltip("Upper body leaning into slopes (forward uphill, back downhill), in degrees at most.")]
-        float slopeLean = 8f;
+        [SerializeField, Range(0f, 20f), Tooltip("Upper body leaning into slopes, in degrees at most: forward uphill (about half the slope), a little back downhill.")]
+        float slopeLean = 12f;
+        [SerializeField, Range(0f, 0.8f), Tooltip("Across a steep slope the feet come closer by up to this share of the stance, so the uphill knee bends less.")]
+        float crossSlopeStance = 0.5f;
+        [SerializeField, Range(0f, 0.1f), Tooltip("The lowest point of each boot stays at least this high above the terrain, in meters.")]
+        float footClearance = 0.02f;
+        [SerializeField, Min(0f), Tooltip("Within this distance of a camera (game or Scene view), in meters, the boots, knees, hands and weapon are kept above the terrain; farther, only the ankles are placed. The default covers the whole map: every knight is checked (about 0.05 ms each). Lower it only if Play mode gets slow.")]
+        float detailDistance = 1000f;
 
         [Header("Death")]
         [SerializeField, Min(0f), Tooltip("Seconds the body stays after the Death clip, before it sinks into the ground.")]
@@ -208,11 +214,14 @@ namespace EvoSim
             else if (speed >= idleBelow)
                 target = Walk;
 
+            // Shorter steps on a slope (the feet's stride): the clip plays faster by as much, so the feet do not slide.
+            float stride = footIK && feet != null ? feet.Stride : 1f;
+
             if (clips[Walk].IsValid())
-                clips[Walk].SetSpeed(Mathf.Clamp(speed / walkSpeed, 0.5f, 2.5f));
+                clips[Walk].SetSpeed(Mathf.Clamp(speed / (walkSpeed * stride), 0.5f, 4f));
 
             if (clips[Run].IsValid())
-                clips[Run].SetSpeed(Mathf.Clamp(speed / runSpeed, 0.6f, 2.5f));
+                clips[Run].SetSpeed(Mathf.Clamp(speed / (runSpeed * stride), 0.6f, 4f));
 
             float step = blend > 0f ? Time.deltaTime / blend : 1f;
 
@@ -271,15 +280,33 @@ namespace EvoSim
 
                 float slope = Mathf.Atan2(up - down, 1.2f) * Mathf.Rad2Deg;
 
-                lean = Mathf.Lerp(lean, Mathf.Clamp(0.4f * slope, -slopeLean, slopeLean), 1f - Mathf.Exp(-8f * dt));
+                // Forward into a hill (about half its slope), only a little back going down, as people walk.
+                float want = slope > 0f ? Mathf.Min(0.5f * slope, slopeLean) : Mathf.Max(0.2f * slope, -0.5f * slopeLean);
+
+                lean = Mathf.Lerp(lean, want, 1f - Mathf.Exp(-8f * dt));
 
                 abdomen.rotation = Quaternion.AngleAxis(lean, right) * abdomen.rotation;
             }
 
             if (footIK && ground != null && feet != null)
-                feet.Solve(transform, ground, drop, dt);
+                feet.Solve(transform, ground, drop, crossSlopeStance, footClearance, NearCamera(shown, detailDistance), dt);
             else if (feet != null)
                 feet.Release();
+        }
+
+        // Whether a point is within reach of the game camera or, in the editor, of a Scene view camera.
+        static bool NearCamera(Vector3 p, float reach)
+        {
+            float r2 = reach * reach;
+            var main = Camera.main;
+            if (main != null && (main.transform.position - p).sqrMagnitude < r2)
+                return true;
+#if UNITY_EDITOR
+            foreach (UnityEditor.SceneView view in UnityEditor.SceneView.sceneViews)
+                if (view != null && view.camera != null && (view.camera.transform.position - p).sqrMagnitude < r2)
+                    return true;
+#endif
+            return false;
         }
 
         void FindBones()
