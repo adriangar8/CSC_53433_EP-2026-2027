@@ -206,7 +206,7 @@ We do not claim:
 - That the curve is flat after 100 000 ticks, or between 30 000 and 100 000 (no such match).
 - Any result without takeoff. Runs without a takeoff are not in the sources.
 - Anything about JEV from this section. These are neural runs.
-- That the flat-board numbers (2026-12-02) hold on the terrain in every respect: the death-rate ratio is similar (0.47 against 0.50), the sources are fewer (10 against 11), P(stay) is 0 instead of positive, and the first meal now shows an early loss of the evolved army at w10.
+- That the flat-board numbers (2026-12-02) hold on the terrain in every respect: the death-rate ratio is similar (0.47 against 0.50), the sources are fewer (10 against 11), and the first meal now shows an early loss of the evolved army at w10.
 
 Caveats:
 
