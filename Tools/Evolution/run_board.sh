@@ -54,9 +54,9 @@ while [ $# -gt 0 ]; do
     esac
 done
 case $ONLY in ""|harvest|extend|trends|garden|analyse|tournament|contact) ;; *) echo "unknown stage $ONLY" >&2; exit 2 ;; esac
-case $LONG in ""|*[!0-9]*) echo "--long-ticks wants a positive whole number, got \"$LONG\"" >&2; exit 2 ;; esac
-[ $((10#$LONG)) -gt 0 ] || { echo "--long-ticks wants a positive whole number, got \"$LONG\"" >&2; exit 2; }
-LONG=$((10#$LONG))   # 010000 -> 10000: the army names a<LONG> take the plain number
+case $LONG in ""|*[!0-9]*) echo "--long-ticks wants a positive whole number of at most 9 digits, got \"$LONG\"" >&2; exit 2 ;; esac
+LONG=${LONG#"${LONG%%[!0]*}"}   # strip leading zeros as text (010000 -> 10000: the army names a<LONG> take the plain number); no arithmetic, so no overflow
+case ${#LONG} in 0|1[0-9]|[2-9][0-9]) echo "--long-ticks wants a positive whole number of at most 9 digits" >&2; exit 2 ;; esac
 case $DEADLINE in ""|[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\ [0-9][0-9]:[0-9][0-9]) ;; *) echo "--extend-deadline wants \"YYYY-MM-DD HH:MM\", got \"$DEADLINE\"" >&2; exit 2 ;; esac
 case $SEEDS in [0-9]*-[0-9]*) ;; *) echo "--seeds wants A-B" >&2; exit 2 ;; esac
 SEED_A=${SEEDS%-*}; SEED_B=${SEEDS#*-}
