@@ -161,7 +161,7 @@ public class KingdomRoadBrush : TerrainBrush
         Soften(lo - Vector2.one * reach, hi + Vector2.one * reach);
         terrain.save();
         if (terrain.debug != null)
-            terrain.debug.text = $"Road built: {along[along.Count - 1]:0} m, raised {raise:0.00} m (banks +{bankHeight:0.00} m). Z undoes it.";
+            terrain.debug.text = "";                                            // no text left over the map once the road is done
     }
 
     // The road's centreline from the mouse's path (evenly spaced, smoothed), with the land under it and its base:
@@ -353,7 +353,7 @@ public class KingdomRoadBrush : TerrainBrush
         if (savedAlphas.GetLength(2) == data.alphamapLayers) data.SetAlphamaps(0, 0, savedAlphas);
         land = null;
         savedAlphas = null;
-        if (terrain.debug != null) terrain.debug.text = "Road: last road undone.";
+        if (terrain.debug != null) terrain.debug.text = "";
     }
 
     // A uniform cubic B-spline on the knots, sampled about every Spacing metres. A B-spline does not pass through its

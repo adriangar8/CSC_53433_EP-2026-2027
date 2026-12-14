@@ -1,0 +1,234 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44327cbe61eb6484e909568307c14d5b, type: 3}
+  m_Name: AnimalCatalog
+  m_EditorClassIdentifier: Student::AnimalCatalog
+  seed: 7
+  herdSpread: 5
+  herdSpacing: 20
+  loneSpacing: 8
+  predatorSpacing: 40
+  castleDistance: 20
+  outskirtWidth: 22
+  outskirtMaxWidth: 34
+  steepMargin: 4
+  maxSlope: 20
+  maxFleeSlope: 8
+  soldierAlert: 6
+  soldierCalm: 9
+  soldierGap: 3
+  edge: 6
+  species:
+  - name: Cow
+    model: QuaterniusUltimateAnimals/Cow.fbx
+    relativeHeight: 0.85
+    byWingspan: 0
+    modelTurn: 0
+    inlandHerds: 0
+    prey: []
+    herdsPerKingdom: 1
+    loners: 2
+    herdMin: 3
+    herdMax: 4
+    maxAlive: 14
+    traits:
+      lifespan: 600
+      maxHealth: 100
+      maturity: 60
+      hungerRate: 0.008
+      walkSpeed: 0.9
+      runSpeed: 3
+      sight: 18
+      size: 1
+      abilities: 0
+      actions: 23
+      mutationRate: 0.2
+      mutationStrength: 0.1
+  - name: Horse
+    model: QuaterniusUltimateAnimals/Horse.fbx
+    relativeHeight: 1.15
+    byWingspan: 0
+    modelTurn: 0
+    inlandHerds: 0
+    prey: []
+    herdsPerKingdom: 1
+    loners: 2
+    herdMin: 3
+    herdMax: 4
+    maxAlive: 14
+    traits:
+      lifespan: 600
+      maxHealth: 100
+      maturity: 60
+      hungerRate: 0.008
+      walkSpeed: 1.6
+      runSpeed: 6
+      sight: 18
+      size: 1
+      abilities: 1
+      actions: 23
+      mutationRate: 0.2
+      mutationStrength: 0.1
+  - name: Donkey
+    model: QuaterniusUltimateAnimals/Donkey.fbx
+    relativeHeight: 0.85
+    byWingspan: 0
+    modelTurn: 0
+    inlandHerds: 0
+    prey: []
+    herdsPerKingdom: 1
+    loners: 2
+    herdMin: 3
+    herdMax: 4
+    maxAlive: 14
+    traits:
+      lifespan: 600
+      maxHealth: 100
+      maturity: 60
+      hungerRate: 0.008
+      walkSpeed: 1.1
+      runSpeed: 3.5
+      sight: 18
+      size: 1
+      abilities: 0
+      actions: 23
+      mutationRate: 0.2
+      mutationStrength: 0.1
+  - name: Deer
+    model: QuaterniusUltimateAnimals/Deer.fbx
+    relativeHeight: 0.85
+    byWingspan: 0
+    modelTurn: 0
+    inlandHerds: 1
+    prey: []
+    herdsPerKingdom: 1
+    loners: 2
+    herdMin: 3
+    herdMax: 4
+    maxAlive: 14
+    traits:
+      lifespan: 600
+      maxHealth: 100
+      maturity: 60
+      hungerRate: 0.008
+      walkSpeed: 1.4
+      runSpeed: 5
+      sight: 18
+      size: 1
+      abilities: 1
+      actions: 23
+      mutationRate: 0.2
+      mutationStrength: 0.1
+  - name: Stag
+    model: QuaterniusUltimateAnimals/Stag.fbx
+    relativeHeight: 1.15
+    byWingspan: 0
+    modelTurn: 0
+    inlandHerds: 0
+    prey: []
+    herdsPerKingdom: 1
+    loners: 2
+    herdMin: 3
+    herdMax: 4
+    maxAlive: 14
+    traits:
+      lifespan: 600
+      maxHealth: 100
+      maturity: 60
+      hungerRate: 0.008
+      walkSpeed: 1.3
+      runSpeed: 5
+      sight: 18
+      size: 1
+      abilities: 1
+      actions: 23
+      mutationRate: 0.2
+      mutationStrength: 0.1
+  - name: Wolf
+    model: QuaterniusUltimateAnimals/Wolf.fbx
+    relativeHeight: 0.55
+    byWingspan: 0
+    modelTurn: 0
+    inlandHerds: 0
+    prey:
+    - Deer
+    - Stag
+    - Cow
+    - Donkey
+    herdsPerKingdom: 1
+    loners: 2
+    herdMin: 3
+    herdMax: 4
+    maxAlive: 14
+    traits:
+      lifespan: 600
+      maxHealth: 100
+      maturity: 60
+      hungerRate: 0.008
+      walkSpeed: 1.8
+      runSpeed: 6.5
+      sight: 18
+      size: 1
+      abilities: 1
+      actions: 29
+      mutationRate: 0.2
+      mutationStrength: 0.1
+  - name: Fox
+    model: QuaterniusUltimateAnimals/Fox.fbx
+    relativeHeight: 0.35
+    byWingspan: 0
+    modelTurn: 0
+    inlandHerds: 0
+    prey: []
+    herdsPerKingdom: 1
+    loners: 2
+    herdMin: 3
+    herdMax: 4
+    maxAlive: 14
+    traits:
+      lifespan: 600
+      maxHealth: 100
+      maturity: 60
+      hungerRate: 0.008
+      walkSpeed: 1.3
+      runSpeed: 4.5
+      sight: 18
+      size: 1
+      abilities: 1
+      actions: 23
+      mutationRate: 0.2
+      mutationStrength: 0.1
+  - name: Eagle
+    model: QuaterniusAnimalPack2/Eagle.fbx
+    relativeHeight: 1.2
+    byWingspan: 1
+    modelTurn: 180
+    inlandHerds: 0
+    prey: []
+    herdsPerKingdom: 0
+    loners: 15
+    herdMin: 3
+    herdMax: 4
+    maxAlive: 30
+    traits:
+      lifespan: 3600
+      maxHealth: 100
+      maturity: 60
+      hungerRate: 0.008
+      walkSpeed: 4
+      runSpeed: 7
+      sight: 30
+      size: 1
+      abilities: 2
+      actions: 23
+      mutationRate: 0.2
+      mutationStrength: 0.1

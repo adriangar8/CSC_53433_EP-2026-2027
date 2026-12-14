@@ -80,6 +80,9 @@ Tools/EvoSimServers/servers.local.env
 # Python
 __pycache__/
 
+# AI Terrain job folders (model input/output, big; the result lives in the terrain asset)
+/AITerrain/
+
 # MARL training and local screenshots
 Tools/MARL/.venv/
 Tools/MARL/results/

@@ -57,9 +57,26 @@ MonoBehaviour:
   walk: {fileID: 924515358712686081, guid: 75eb4c3abcf835899bfb0d40f6d5e047, type: 3}
   run: {fileID: 7626545373317100532, guid: 75eb4c3abcf835899bfb0d40f6d5e047, type: 3}
   attack: {fileID: -5691987171044860581, guid: 75eb4c3abcf835899bfb0d40f6d5e047, type: 3}
-  walkFrom: 0.05
-  runFrom: 1.5
+  death: {fileID: 8840625850001536255, guid: 75eb4c3abcf835899bfb0d40f6d5e047, type: 3}
   blend: 0.15
+  smoothWalk: 1
+  catchUp: 0.4
+  maxSpeed: 8
+  acceleration: 12
+  snapDistance: 6
+  turnSpeed: 540
+  idleBelow: 0.2
+  walkClipSpeed: 2.6
+  runClipSpeed: 6
+  gather: 1
+  gatherBend: 30
+  gatherRate: 0.8
+  footIK: 1
+  slopeLean: 12
+  crossSlopeStance: 0.5
+  footClearance: 0.02
+  detailDistance: 1000
+  corpseSeconds: 3
 --- !u!1 &5492454324416427317
 GameObject:
   m_ObjectHideFlags: 0
@@ -280,7 +297,7 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 75eb4c3abcf835899bfb0d40f6d5e047,
         type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 75eb4c3abcf835899bfb0d40f6d5e047,
         type: 3}
@@ -290,7 +307,7 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 75eb4c3abcf835899bfb0d40f6d5e047,
         type: 3}
       propertyPath: m_LocalRotation.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 75eb4c3abcf835899bfb0d40f6d5e047,
         type: 3}

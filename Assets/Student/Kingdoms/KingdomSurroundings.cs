@@ -14,9 +14,11 @@ using UnityEngine;
 /// h = edge(p) + peakHeight · s(d / band) · (baseRise + (1 − baseRise) · relief(p)), where edge(p) is the board's height at
 /// the closest point of its edge and s the smoothstep. So the mountains start exactly at the board's edge height, stay low
 /// close to it (the board stays in view) and reach peakHeight only at the outer edge. Under the board the mountains are
-/// cut away (terrain holes), except a one-cell rim kept just under the board's edge so no gap shows.</para>
-/// <para>Low-poly look: a coarse heightmap (resolution 129 for about 290 m: 2.3 m facets) and our flat-colour layers:
-/// grass and dark-grass meadows, stone on steep slopes and near the tops, rock on the steepest.</para>
+/// cut away (terrain holes), except a one-cell rim that follows the board's surface 5 cm under it, so no gap shows and
+/// the normals at the seam match the board's.</para>
+/// <para>Look: a heightmap about as fine as the board's (resolution 1025 for about 290 m: 0.29 m cells, the board has
+/// 0.375 m), so the two meshes meet on nearly the same vertices and no crease shows at the seam; and our flat-colour
+/// layers: grass and dark-grass meadows, stone on steep slopes and near the tops, rock on the steepest.</para>
 /// <para>The buttons (Editor/KingdomSurroundingsEditor.cs): Preview without AI (a noise relief, to check size and heights),
 /// Write AI job, and Import AI result after running the model on a GPU machine.</para>
 /// </remarks>
@@ -32,8 +34,8 @@ public class KingdomSurroundings : MonoBehaviour
     public float peakHeight = 15f;
     [Range(0f, 1f), Tooltip("Share of the peak height reached everywhere at the outer edge (the rest comes from the relief).")]
     public float baseRise = 0.3f;
-    [Tooltip("Heightmap resolution of the mountains (coarse = bigger facets, more low-poly).")]
-    public int resolution = 129;
+    [Tooltip("Heightmap resolution of the mountains (2^n + 1). Keep it close to the board's cell size (1025 = 0.29 m) so the seam does not show.")]
+    public int resolution = 1025;
 
     [Header("Terrain Diffusion (the model)")]
     [Range(4, 16), Tooltip("Sketch cells per side sent to the model (each stands for 7.7 km of real land).")]
@@ -57,7 +59,7 @@ public class KingdomSurroundings : MonoBehaviour
     [Range(0f, 1f), Tooltip("Stone above this share of the peak height (light tops).")]
     public float stoneHigh = 0.75f;
     [Min(0f), Tooltip("Over this distance from the board, in meters, the mountains' paint fades from the board's own paint at its edge.")]
-    public float blendWidth = 6f;
+    public float blendWidth = 8f;
 
     public const float Lowland = 100f;                                         // the board, for the model, in meters
 
@@ -124,8 +126,8 @@ public class KingdomSurroundings : MonoBehaviour
                     float slope = (edge - mapData.GetInterpolatedHeight(inside.x / board.x, inside.y / board.y)) / 2f;
                     carry = slope * d * (1f - Smooth(d / Mathf.Max(0.1f, blendWidth)));
                 }
-                float metres = under
-                    ? edge - 0.3f                                                   // the rim, just under the board
+                float metres = under                                                // the rim: the board's own surface, just under it
+                    ? mapData.GetInterpolatedHeight(p.x / board.x, p.y / board.y) - 0.05f
                     : edge + carry + peakHeight * Smooth(d / band) * (baseRise + (1f - baseRise) * relief[z, x]);   // on the edge: = board
                 h[z, x] = Mathf.Clamp01(metres / height);
             }
@@ -179,8 +181,8 @@ public class KingdomSurroundings : MonoBehaviour
     /// <summary>
     /// Paint weights for the mountains (alphamap res × res × the layers of <see cref="Layers"/>): grass and dark-grass
     /// meadows, stone on steep slopes and near the tops, rock on the steepest; within blendWidth of the board they fade from
-    /// the board's own paint at the closest point of its edge (blurred over about 4 m, water and paving read as grass), so
-    /// no line shows where the two terrains meet.
+    /// the board's own paint mirrored across its edge (softened over 1.5 m, water and paving read as grass), so no line
+    /// shows where the two terrains meet.
     /// </summary>
     public float[,,] Paint(TerrainData data, TerrainLayer[] layers)
     {
@@ -192,7 +194,7 @@ public class KingdomSurroundings : MonoBehaviour
         var mapData = map.terrainData;
         int boardRes = mapData.alphamapResolution;
         var boardLayers = mapData.terrainLayers;
-        // The board's paint, blurred over about 4 m (so small things at its edge do not smear outwards as stripes), with
+        // The board's paint, softened over 1.5 m, with
         // water, paving and cobbles counted as grass (they stop at the board's edge).
         var boardPaint = mapData.GetAlphamaps(0, 0, boardRes, boardRes);
         int boardGrass = System.Array.IndexOf(boardLayers, grass);
@@ -207,7 +209,7 @@ public class KingdomSurroundings : MonoBehaviour
                     boardPaint[z, x, k] = 0f;
                 }
         }
-        boardPaint = Blur(boardPaint, Mathf.Max(1, Mathf.RoundToInt(4f / (board.x / boardRes))));
+        boardPaint = Blur(boardPaint, Mathf.Max(1, Mathf.RoundToInt(1.5f / (board.x / boardRes))));
         var own = new float[count];
         for (int z = 0; z < res; z++)
             for (int x = 0; x < res; x++)
@@ -227,15 +229,22 @@ public class KingdomSurroundings : MonoBehaviour
                 own[igd] += green * meadow;
                 own[ist] += stoneShare * (1f - rockShare);
                 own[irk] += rockShare;
-                // The board's paint at the closest point of its edge, fading into ours.
+                // The board's paint mirrored across its edge (its patches carry on outwards, no stripes), fading into ours.
                 float t = blendWidth > 0f ? Smooth(Outside(p) / blendWidth) : 1f;
-                int bx = Mathf.Clamp(Mathf.FloorToInt(q.x / board.x * boardRes), 0, boardRes - 1);
-                int bz = Mathf.Clamp(Mathf.FloorToInt(q.y / board.y * boardRes), 0, boardRes - 1);
+                var m = new Vector2(Mathf.Clamp(2f * q.x - p.x, 0f, board.x), Mathf.Clamp(2f * q.y - p.y, 0f, board.y));
+                float fx = Mathf.Clamp(m.x / board.x * boardRes - 0.5f, 0f, boardRes - 1.001f);
+                float fz = Mathf.Clamp(m.y / board.y * boardRes - 0.5f, 0f, boardRes - 1.001f);
+                int bx = (int)fx, bz = (int)fz;
+                float ax = fx - bx, az = fz - bz;
+                int bx1 = Mathf.Min(bx + 1, boardRes - 1), bz1 = Mathf.Min(bz + 1, boardRes - 1);
                 for (int k = 0; k < count; k++) maps[z, x, k] = t * own[k];
                 for (int k = 0; k < boardLayers.Length; k++)
                 {
                     int to = System.Array.IndexOf(layers, boardLayers[k]);
-                    if (to >= 0) maps[z, x, to] += (1f - t) * boardPaint[bz, bx, k];
+                    if (to < 0) continue;
+                    float b = Mathf.Lerp(Mathf.Lerp(boardPaint[bz, bx, k], boardPaint[bz, bx1, k], ax),
+                                         Mathf.Lerp(boardPaint[bz1, bx, k], boardPaint[bz1, bx1, k], ax), az);
+                    maps[z, x, to] += (1f - t) * b;
                 }
             }
         return maps;
