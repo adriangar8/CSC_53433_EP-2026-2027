@@ -13,7 +13,8 @@ public class KingdomSurroundingsEditor : Editor
 {
     const string DataPath = "Assets/Student/Terrain/KingdomsMountainsData.asset";
 
-    static string JobDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Temp", "AITerrain", "surroundings"));
+    // Outside Temp/ (Unity empties it when it restarts) and outside Assets/ (not imported); ignored by git.
+    static string JobDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "AITerrain", "surroundings"));
 
     [Serializable] class Job { public int cells; public float strength; public int seed; }
     [Serializable] class Result { public int width; public int height; public float min; public float max; public float seconds; }
@@ -39,7 +40,7 @@ public class KingdomSurroundingsEditor : Editor
             "After 1: copy the folder to the GPU machine, run\n" +
             "python terrain_diffusion_bridge.py --job <folder> --repo <terrain-diffusion>\n" +
             "copy the folder back (it now has result.raw and result.json), then press 2.\n" +
-            "Edit mode only; Ctrl+Z undoes a build.", MessageType.Info);
+            "Edit mode only; Ctrl+Z undoes a build. Save the scene (Ctrl+S) afterwards.", MessageType.Info);
         if (status.Length > 0) EditorGUILayout.HelpBox(status, MessageType.None);
     }
 
@@ -186,6 +187,7 @@ public class KingdomSurroundingsEditor : Editor
         td.terrainLayers = layers;
         td.SetAlphamaps(0, 0, s.Paint(td, layers));
         EditorUtility.SetDirty(td);
+        AssetDatabase.SaveAssetIfDirty(td);                                     // the heights and paint go to disk now
         EditorUtility.SetDirty(terrain);
         UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(s.gameObject.scene);
         return $"mountains built from the {source}: {s.Total:0.0} m square, a {s.Band:0.0} m band, up to {s.peakHeight:0} m above the board's edge.";
