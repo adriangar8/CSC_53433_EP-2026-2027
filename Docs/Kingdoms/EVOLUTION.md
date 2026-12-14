@@ -215,6 +215,7 @@ Caveats:
 - In the no-mutation arm 2 of 10 sources have a higher death rate for the evolved soldiers than for the founders (s14, s15) and the a1000, a3000 and a10000 rows have 8, 6 and 8 sources because armies with fewer than 20 soldiers are not played.
 - The score ceiling (1.00 at T = 500 from 10 000 ticks) hides differences between old armies; survivors and head-to-head matches are the sensitive measures.
 - One machine, one pipeline run (2026-12-15, Windows with WSL). Neural runs replay exactly from the same seed.
+- The armies were trained on the board as it was at `729cb9c`: without the 882 trees added on 2026-12-14 (they block 6.5 % of the cells) and with random garden regrowth, not the timed crop cycles. On the final scene (trees and crop cycles) the 100 000-tick armies still beat the founders in 10 of 10 sources at T = 500 (survivors 20.3 / 3.1 of 40; founders v founders 0.53), in a check of 2026-12-15 in a separate checkout of the merge (`Logs/EvoSim/audit-T4b/`, not committed). Training was not repeated on the final scene: with the crop cycles as first committed (regrowth every 75–100 ticks) no army took off in 21 seeds per arm. The garden (section 2) and contact (section 4) results were not rechecked there.
 
 ### 8. Reproduction
 
@@ -226,6 +227,8 @@ python3 -I Tools/Evolution/publish_evidence.py
 ```
 
 The long run of 2026-12-15 used `Tools/Evolution/run_board.sh --want 10 --max-seeds 40 --long-ticks 100000 --extend-deadline "2026-12-15 06:00" --date 20261215` (about 13.5 h on the Windows laptop: the harvest, 20 extends of about 25 min, then garden, tournament and contact; `Logs/EvoSim` is 82 GB afterwards, with phase A and the pilot). Armies are named by their true tick (`a1000` ... `a100000`) and each run folder keeps its own `armies/`.
+
+The numbers of this section come from commit `07ea365`, tagged `t009-evidence`. Later commits add trees to the shared terrain data (`KingdomsTerrainData.asset`), which changes the walkable cells, so the runs replay exactly only from that tag: `git worktree add <dir> t009-evidence`.
 
 The plots need matplotlib in the `python3` that runs (Python 3.12 or newer; `board_takeoff.py` uses a nested f-string). Without it the stages still run and the analysis texts say "matplotlib is not importable"; install it and rerun `run_board.sh --only analyse`, `--only tournament` and `--only contact` with `--date <folder date>` (finished runs are skipped).
 
