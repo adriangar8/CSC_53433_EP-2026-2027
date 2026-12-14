@@ -39510,17 +39510,17 @@ MonoBehaviour:
   gardenRegrowP: 0.06
   cycles:
   - crop: Carrot
-    everyTicks: 75
-    growTicks: 25
+    everyTicks: 20
+    growTicks: 7
   - crop: Pumpkin
-    everyTicks: 90
-    growTicks: 40
+    everyTicks: 20
+    growTicks: 7
   - crop: Apple
-    everyTicks: 100
-    growTicks: 50
+    everyTicks: 20
+    growTicks: 7
   - crop: BushBerries
-    everyTicks: 80
-    growTicks: 30
+    everyTicks: 20
+    growTicks: 7
 --- !u!1 &1040671847
 GameObject:
   m_ObjectHideFlags: 0

@@ -69,6 +69,8 @@ public static class KingdomsNeuralScene
             if (pairs != null) Object.DestroyImmediate(pairs.gameObject);
             world.DefaultBrain = NeuralTemplates.BrainOf(world);
             AddBoardProbe(world);
+            string crops = MatchCropCycles(scene);
+            if (crops != null) lines.Add(crops);
             EditorSceneManager.SaveScene(scene, outScene);
             return outScene + " built from " + sourceScene + "; " + string.Join("; ", lines);
         }
@@ -76,6 +78,28 @@ public static class KingdomsNeuralScene
         {
             EditorSceneManager.CloseScene(scene, true);
         }
+    }
+
+    /// <summary>Crop cycles of the evolution scenes: every 20 ticks, grown in 7. An eaten cell waits on average 20 / 2 + 7 = 17
+    /// ticks, the same as the random regrowth (1 / gardenRegrowP = 1 / 0.06). Slower cycles starve the armies: with 75-100 / 25-50
+    /// no army took off in 21 seeds per arm (2026-12-15).</summary>
+    public const int CropEveryTicks = 20, CropGrowTicks = 7;
+
+    /// <summary>Gives every crop cycle of the scene's gardens <see cref="CropEveryTicks"/> / <see cref="CropGrowTicks"/>, whatever the
+    /// source scene set; gardens with random regrowth (no cycles) stay so. Null when the scene has no timed gardens.</summary>
+    static string MatchCropCycles(Scene scene)
+    {
+        int n = 0;
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var g in root.GetComponentsInChildren<KingdomGardens>(true))
+            {
+                if (!g.Timed) continue;
+                var cycles = g.Cycles.ToArray();
+                for (int i = 0; i < cycles.Length; i++) { cycles[i].everyTicks = CropEveryTicks; cycles[i].growTicks = CropGrowTicks; }
+                g.Cycles = cycles;
+                n += cycles.Length;
+            }
+        return n == 0 ? null : $"crops: {n} cycles set to every {CropEveryTicks} / grow {CropGrowTicks} ticks";
     }
 
     /// <summary>Adds the read-only <see cref="BoardProbe"/> as a child of Phases, just before the record phase (positions of the finished tick).</summary>
