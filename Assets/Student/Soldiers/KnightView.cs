@@ -5,14 +5,21 @@ using UnityEngine.Playables;
 namespace EvoSim
 {
     /// <summary>
-    /// The ActionView's action ball, the knight's tunic darker when hungry, and the knight's animations: idle, walk or
-    /// run from the meters moved last tick, and the attack clip each time the soldier strikes.
+    /// The knight soldier's look: the ActionView's action ball, the tunic darker when hungry, and the knight's motion: it
+    /// walks smoothly to where the simulation puts it (instead of jumping tick by tick), faces the way it walks, picks
+    /// idle, walk or run from that speed, strikes, bends over the garden while it eats, keeps its feet on the terrain (leg
+    /// IK) and leaves a body playing the Death clip when it dies.
     /// </summary>
     /// <remarks>
-    /// Put it on the root of the soldier's Body prefab, in place of the Action View. Leave its Body field empty: that one
-    /// would tint every material of the knight. Set Tunic instead, which darkens one material only. It plays the clips
-    /// through a PlayableGraph on the knight's Animator, so no Animator Controller is needed. It only reads the animal
-    /// (SPACE-12).
+    /// <para>Put it on the root of the soldier's Body prefab, in place of the Action View. Leave its Body field empty: that
+    /// one would tint every material of the knight. Set Tunic instead, which darkens one material only. It plays the clips
+    /// through a PlayableGraph on the knight's Animator, so no Animator Controller is needed.</para>
+    /// <para>It only reads the animal (SPACE-12): where the knight is shown, how it turns and how its legs bend never feed
+    /// back into the run, so runs and training are the same with or without it. The World places the view each frame
+    /// (between the animal's previous and current tick positions); this view then moves it on from where it showed it
+    /// last frame, towards that point, at a walking pace.</para>
+    /// <para>The foot IK is the lecture's "procedural adaptation to unseen grounds": key-framed gaits made on flat ground,
+    /// then each foot moved onto the terrain under it (see <see cref="KnightFeet"/>).</para>
     /// </remarks>
     public class KnightView : ActionView
     {
@@ -32,17 +39,52 @@ namespace EvoSim
         [SerializeField] AnimationClip run;
         [SerializeField, Tooltip("Played once each time the soldier strikes.")]
         AnimationClip attack;
-
-        [Header("Speeds, in meters per tick")]
-        [SerializeField, Tooltip("Below this the knight stands idle.")]
-        float walkFrom = 0.05f;
-        [SerializeField, Tooltip("From this on the knight runs (reference: walk 1, run 2 m per tick).")]
-        float runFrom = 1.5f;
+        [SerializeField, Tooltip("Played by the body the knight leaves when it dies.")]
+        AnimationClip death;
         [SerializeField, Tooltip("Seconds to blend from one clip to the next.")]
         float blend = 0.15f;
 
+        [Header("Walking")]
+        [SerializeField, Tooltip("Walk to the simulated position at a walking pace instead of jumping with each tick.")]
+        bool smoothWalk = true;
+        [SerializeField, Min(0.05f), Tooltip("Seconds the knight takes to catch up with the simulated position.")]
+        float catchUp = 0.4f;
+        [SerializeField, Min(0.5f), Tooltip("Top speed of the shown knight, in meters per second.")]
+        float maxSpeed = 8f;
+        [SerializeField, Min(0.5f), Tooltip("Speed changes at most this fast, in meters per second squared.")]
+        float acceleration = 12f;
+        [SerializeField, Min(1f), Tooltip("Further than this from the simulated position, in meters, the knight jumps to it.")]
+        float snapDistance = 6f;
+        [SerializeField, Min(0f), Tooltip("Turning speed, in degrees per second.")]
+        float turnSpeed = 540f;
+        [SerializeField, Min(0f), Tooltip("Below this speed, in meters per second, the knight stands idle.")]
+        float idleBelow = 0.2f;
+        [SerializeField, Min(0.1f), Tooltip("Ground speed of the walk clip at playback 1, in meters per second, for a model of scale 1 (measured: 2.6).")]
+        float walkClipSpeed = 2.6f;
+        [SerializeField, Min(0.1f), Tooltip("Ground speed of the run clip at playback 1, for a model of scale 1 (measured: about 6).")]
+        float runClipSpeed = 6f;
+
+        [Header("Eating")]
+        [SerializeField, Tooltip("Bend over the garden, gathering, while the soldier eats.")]
+        bool gather = true;
+        [SerializeField, Range(0f, 60f), Tooltip("How far the back bends, in degrees.")]
+        float gatherBend = 35f;
+        [SerializeField, Min(0.1f), Tooltip("Gathering movements per second.")]
+        float gatherRate = 0.8f;
+
+        [Header("Terrain")]
+        [SerializeField, Tooltip("Put each foot on the terrain under it (leg IK) and lower the hips for the lower foot.")]
+        bool footIK = true;
+        [SerializeField, Range(0f, 20f), Tooltip("Upper body leaning into slopes (forward uphill, back downhill), in degrees at most.")]
+        float slopeLean = 8f;
+
+        [Header("Death")]
+        [SerializeField, Min(0f), Tooltip("Seconds the body stays after the Death clip, before it sinks into the ground.")]
+        float corpseSeconds = 3f;
+
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
+        readonly AnimationClipPlayable[] clips = new AnimationClipPlayable[4];
         readonly float[] weights = new float[4];
         float attackLeft;
         bool wasStriking;
@@ -52,6 +94,14 @@ namespace EvoSim
         float shownK = -1f;
         static readonly int ColorProperty = Shader.PropertyToID("_Color");
 
+        Vector3 shown;                       // where the knight stands now
+        float yaw, speed;                    // its facing (degrees) and speed (meters per second)
+        float eatWeight, gatherPhase, lean;
+        Animal last;                         // the animal shown last frame (for the body it leaves)
+        KnightFeet feet;
+        Transform abdomen, torso, upperArmL, upperArmR;
+        bool bonesFound;
+
         const int Idle = 0, Walk = 1, Run = 2, Attack = 3;
 
         public override void OnShow(Animal a)
@@ -60,38 +110,109 @@ namespace EvoSim
 
             ShowEnergy(a);
 
-            if (animator == null)
-                return;
+            last = a;
 
-            if (!graph.IsValid())
-                Build();
+            var ground = a.Species.World != null ? a.Species.World.Ground : null;
 
             if (a.Id != shownId)
             {
                 shownId = a.Id;
                 attackLeft = 0f;
                 wasStriking = false;
+                shown = transform.position;
+                yaw = transform.eulerAngles.y;
+                speed = 0f;
+                eatWeight = 0f;
+                lean = 0f;
+                feet?.Reset();
             }
 
+            Move(ground);
+
+            if (animator == null)
+                return;
+
+            if (!graph.IsValid())
+                Build();
+
+            Animate(a);
+
+            Pose(a, ground);
+        }
+
+        // Walks the shown knight towards where the World placed the view this frame, and turns it the way it walks.
+        void Move(Ground ground)
+        {
+            float dt = Time.deltaTime;
+
+            var target = transform.position;
+
+            var to = target - shown;
+
+            to.y = 0f;
+
+            float dist = to.magnitude;
+
+            if (!smoothWalk || dist > snapDistance)
+            {
+                speed = !smoothWalk && dt > 0f ? Mathf.Min(maxSpeed, dist / dt) : 0f;
+
+                shown = target;
+            }
+            else
+            {
+                float want = dist < 0.02f ? 0f : Mathf.Min(maxSpeed, dist / catchUp);
+
+                speed = Mathf.MoveTowards(speed, want, acceleration * dt);
+
+                if (dist > 1e-5f)
+                    shown += to / dist * Mathf.Min(dist, speed * dt);
+
+                shown.y = ground != null ? ground.Height(shown) : target.y;
+            }
+
+            if (speed >= idleBelow && dist > 0.05f)
+                yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, turnSpeed * dt);
+
+            transform.SetPositionAndRotation(shown, Quaternion.Euler(0f, yaw, 0f));
+        }
+
+        // Clip weights from the shown speed (idle, walk, run) or a strike, and the walk and run played at the pace walked.
+        void Animate(Animal a)
+        {
             bool striking = a.StruckThisTick;
 
             if (striking && !wasStriking && attack != null)
             {
                 attackLeft = attack.length;
-                mixer.GetInput(Attack).SetTime(0);
+
+                clips[Attack].SetTime(0);
             }
 
             wasStriking = striking;
+
             attackLeft -= Time.deltaTime;
+
+            float scale = Mathf.Max(1e-3f, animator.transform.lossyScale.y);
+
+            float walkSpeed = walkClipSpeed * scale;
+
+            float runSpeed = runClipSpeed * scale;
 
             int target = Idle;
 
             if (attackLeft > 0f)
                 target = Attack;
-            else if (a.MetersMoved >= runFrom)
+            else if (speed >= 0.5f * (walkSpeed + runSpeed))
                 target = Run;
-            else if (a.MetersMoved >= walkFrom)
+            else if (speed >= idleBelow)
                 target = Walk;
+
+            if (clips[Walk].IsValid())
+                clips[Walk].SetSpeed(Mathf.Clamp(speed / walkSpeed, 0.5f, 2.5f));
+
+            if (clips[Run].IsValid())
+                clips[Run].SetSpeed(Mathf.Clamp(speed / runSpeed, 0.6f, 2.5f));
 
             float step = blend > 0f ? Time.deltaTime / blend : 1f;
 
@@ -101,6 +222,102 @@ namespace EvoSim
 
                 mixer.SetInputWeight(i, weights[i]);
             }
+        }
+
+        // After the clips: gathering while eating, leaning into slopes, then the feet on the terrain.
+        void Pose(Animal a, Ground ground)
+        {
+            if (!bonesFound)
+                FindBones();
+
+            float dt = Time.deltaTime;
+
+            var right = transform.right;
+
+            bool eating = gather && a.CurrentAction is EatAction && speed < idleBelow && attackLeft <= 0f;
+
+            eatWeight = Mathf.MoveTowards(eatWeight, eating ? 1f : 0f, 2.5f * dt);
+
+            float drop = 0f;
+
+            if (eatWeight > 0f && abdomen != null && torso != null)
+            {
+                gatherPhase += dt * gatherRate * 2f * Mathf.PI;
+
+                float s = Mathf.Sin(gatherPhase);
+
+                float bend = eatWeight * gatherBend * (1f + 0.25f * s);
+
+                abdomen.rotation = Quaternion.AngleAxis(0.5f * bend, right) * abdomen.rotation;
+
+                torso.rotation = Quaternion.AngleAxis(0.5f * bend, right) * torso.rotation;
+
+                // The hanging arms swing a little forward and back in turn (a negative angle about the right axis is forward),
+                // the hands near the ground in front with the back bent.
+                if (upperArmL != null)
+                    upperArmL.rotation = Quaternion.AngleAxis(-eatWeight * (15f + 20f * s), right) * upperArmL.rotation;
+
+                if (upperArmR != null)
+                    upperArmR.rotation = Quaternion.AngleAxis(-eatWeight * (15f - 20f * s), right) * upperArmR.rotation;
+
+                drop = eatWeight * 0.12f * animator.transform.lossyScale.y / 0.5f;   // knees bend a little (the IK keeps the feet down)
+            }
+
+            if (ground != null && slopeLean > 0f && abdomen != null)
+            {
+                var forward = transform.forward;
+
+                float up = ground.Height(shown + 0.6f * forward), down = ground.Height(shown - 0.6f * forward);
+
+                float slope = Mathf.Atan2(up - down, 1.2f) * Mathf.Rad2Deg;
+
+                lean = Mathf.Lerp(lean, Mathf.Clamp(0.4f * slope, -slopeLean, slopeLean), 1f - Mathf.Exp(-8f * dt));
+
+                abdomen.rotation = Quaternion.AngleAxis(lean, right) * abdomen.rotation;
+            }
+
+            if (footIK && ground != null && feet != null)
+                feet.Solve(transform, ground, drop, dt);
+            else if (feet != null)
+                feet.Release();
+        }
+
+        void FindBones()
+        {
+            bonesFound = true;
+
+            var model = animator.transform;
+
+            abdomen = KnightFeet.Bone(model, "Abdomen");
+
+            torso = KnightFeet.Bone(model, "Torso");
+
+            upperArmL = KnightFeet.Bone(model, "UpperArm.L");
+
+            upperArmR = KnightFeet.Bone(model, "UpperArm.R");
+
+            feet = KnightFeet.Find(model);
+        }
+
+        // The animal is gone and its view goes back to the pool: leave its body, playing the Death clip.
+        void OnDisable()
+        {
+            var a = last;
+
+            last = null;
+
+            if (!Application.isPlaying || a == null || !a.IsGone || death == null || animator == null)
+                return;
+
+            if (gameObject.activeSelf)                       // destroyed with the run, not given back to the pool
+                return;
+
+#if UNITY_EDITOR
+            if (!UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode)
+                return;
+#endif
+
+            KnightCorpse.Spawn(animator, death, corpseSeconds, tunic, tunicMaterial, transform.parent);
         }
 
         void ShowEnergy(Animal a)
@@ -146,16 +363,16 @@ namespace EvoSim
 
             mixer = AnimationMixerPlayable.Create(graph, 4);
 
-            AnimationClip[] clips = { idle, walk, run, attack };
+            AnimationClip[] list = { idle, walk, run, attack };
 
-            for (int i = 0; i < clips.Length; i++)
+            for (int i = 0; i < list.Length; i++)
             {
-                if (clips[i] == null)
+                if (list[i] == null)
                     continue;
 
-                var clip = AnimationClipPlayable.Create(graph, clips[i]);
+                clips[i] = AnimationClipPlayable.Create(graph, list[i]);
 
-                graph.Connect(clip, 0, mixer, i);
+                graph.Connect(clips[i], 0, mixer, i);
             }
 
             weights[Idle] = 1f;
