@@ -86,7 +86,7 @@ JEV showcase (needs the servers, `Tools/EvoSimServers/evosim-connect.sh`): `Tool
 
 ## Board world (192 m)
 
-**Final numbers, rerun 2026-12-13 on the terrain board (D-001: `KingdomsNeural.unity` rebuilt from the terrain `Kingdoms.unity`), after the feature freeze.** They replace the flat-board numbers of 2026-12-02, which were measured before the freeze. The numbers are read from the files in `Logs/EvoSim/board-20261213/` (not committed): `takeoff.txt`, `garden-analysis.txt`, `tournament-analysis.txt`, `contact-analysis.txt`, `probe-groups.txt`, `first-meal.txt`. Intervals are t 95 % over source runs unless said otherwise. **There are only 4 full and 3 no-mutation source runs, so the intervals are wide and the sign tests cannot go below p = 0.125 (4 of 4) or 0.25 (3 of 3).**
+**Final numbers, rerun 2026-12-14 (T-009 phase A) on the final terrain board (`729cb9c`, Adrián; D-001: `KingdomsNeural.unity` rebuilt from the terrain `Kingdoms.unity`).** They replace the numbers of the first terrain rerun (2026-12-13, 4 and 3 sources) and the flat-board numbers of 2026-12-02. The numbers are read from the files in `Logs/EvoSim/board-20261214/` (not committed): `takeoff.txt`, `garden-analysis.txt`, `tournament-analysis.txt`, `contact-analysis.txt`, `probe-groups.txt`, `first-meal.txt`. Intervals are t 95 % over source runs unless said otherwise. **There are 5 full and 5 no-mutation source runs, so the intervals are still wide and a sign test cannot go below p = 0.0625 (5 of 5).**
 
 ### 1. Setting and takeoff
 
@@ -94,10 +94,10 @@ Variant `r4_d100_c100` of `K05_BoardNeural.asset`, both armies: start 100, floor
 
 | arm | p(any army takes off) [95 % Wilson] | sources in the garden and tournament |
 |---|---|---|
-| full (mutation) | 4/10 = 0.40 [0.17, 0.69] | 4 (seeds 4, 6, 8, 10) |
-| no mutation | 3/10 = 0.30 [0.11, 0.60] | 3 (seeds 3, 4, 9) |
+| full (mutation) | 5/10 = 0.50 [0.24, 0.76] | 5 (seeds 1, 2, 4, 5, 6) |
+| no mutation | 5/10 = 0.50 [0.24, 0.76] | 5 (seeds 2, 5, 6, 7, 10) |
 
-On the terrain, takeoff is rarer than on the flat board (11/21 and 10/21 before the freeze). We make learning claims on takeoff runs only: the 4 full and 3 no-mutation sources. The source runs are rerun to 10 000 ticks.
+Takeoff is about as frequent as on the flat board (11/21 and 10/21). We make learning claims on takeoff runs only: the 5 full and 5 no-mutation sources. The source runs are rerun to 10 000 ticks.
 
 ### 2. Common garden
 
@@ -105,10 +105,10 @@ Three groups of soldiers (evolved, founder, drifted) go into a fresh garden worl
 
 | arm | evolved / founder, pooled | evolved / founder, run level | drifted / founder, pooled |
 |---|---|---|---|
-| full, 4 sources | 0.55 (0.47–0.64) | 0.56 (0.42–0.73), 4 of 4 sources below 1 | 0.97 (0.84–1.13) |
-| no mutation, 3 sources | 0.57 (0.47–0.68) | 0.56 (0.25–1.26), 3 of 3 sources below 1 | 1.02 (0.87–1.21) |
+| full, 5 sources | 0.48 (0.42–0.56) | 0.50 (0.34–0.75), 5 of 5 sources below 1 | 0.83 (0.72–0.95) |
+| no mutation, 5 sources | 0.39 (0.34–0.45) | 0.39 (0.31–0.50), 5 of 5 sources below 1 | 0.93 (0.81–1.06) |
 
-The run-level interval is the geometric mean of the per-source ratios with a t interval over sources. It is the wider one and the one to quote. In the full arm the evolved soldiers beat the founders in every source and the per-source interval is entirely below 1 in 4 of 4; in the no-mutation arm it is 2 of 3 and the run-level interval includes 1. In the no-mutation arm "drifted" is a second set of founders, not a mutation control. ![Kaplan–Meier, board gardens](img/board-garden-km.png)
+The run-level interval is the geometric mean of the per-source ratios with a t interval over sources. It is the wider one and the one to quote. In both arms the evolved soldiers beat the founders in every source, and the per-source interval is entirely below 1 in 5 of 5. In the full arm the drifted soldiers also die less than the founders at run level (0.83 (0.71–0.97), 5 of 5 sources below 1; entirely below 1 in 1 of 5); evolved against drifted is 0.61 (0.39–0.95). In the no-mutation arm "drifted" is a second set of founders, not a mutation control. ![Kaplan–Meier, board gardens](img/board-garden-km.png)
 
 ### 3. Tournament
 
@@ -116,86 +116,86 @@ Two armies of 40 soldiers fight on the board, no births, seeds 1–5, both assig
 
 | pairing, full arm | sources | score of A | sources above 0.5 / below, sign p | survivors A / B (of 40) | kills A / B per run |
 |---|---|---|---|---|---|
-| a10000 v founders | 4 | 1.00 (1.00–1.00) | 4 / 0, p = 0.125 | 16.8 / 4.4 | 0.93 / 0.65 |
-| a3000 v founders | 4 | 0.91 (0.75–1.08) | 4 / 0, p = 0.125 | 10.6 / 4.0 | 0.50 / 0.82 |
-| a1000 v founders | 3 | 0.98 (0.91–1.06) | 3 / 0, p = 0.250 | 10.1 / 4.1 | 1.23 / 0.87 |
-| a10000 v a3000 | 4 | 0.82 (0.32–1.33) | 3 / 1, p = 0.625 | 17.4 / 10.7 | 0.30 / 0.17 |
+| a10000 v founders | 5 | 1.00 (1.00–1.00) | 5 / 0, p = 0.062 | 19.7 / 2.8 | 0.50 / 0.52 |
+| a3000 v founders | 5 | 0.98 (0.95–1.01) | 5 / 0, p = 0.062 | 11.0 / 2.8 | 0.52 / 0.56 |
+| a1000 v founders | 4 | 0.82 (0.45–1.20) | 3 / 0, p = 0.250 | 6.7 / 3.1 | 0.50 / 0.68 |
+| a10000 v a3000 | 5 | 0.94 (0.87–1.01) | 5 / 0, p = 0.062 | 19.5 / 11.4 | 0.18 / 0.26 |
+| a10000 v a1000 | 4 | 1.00 (1.00–1.00) | 4 / 0, p = 0.125 | 19.9 / 7.2 | 0.42 / 0.12 |
 
-- No mutation: a10000 v founders 0.72 (−0.50–1.94), 2 / 1, p = 1.000; a10000 v a3000 0.50 (0.25–0.75), 1 / 1, p = 1.000. Not distinguishable from 0.5 with 3 sources.
-- Controls, founders v founders (30 matches): score of red 0.57 (0.39–0.74), no clear side effect.
+The a1000 rows have 4 sources: in source s4 the winner army had fewer than 20 soldiers at tick 1000.
+
+- No mutation: a10000 v founders 1.00 (1.00–1.00), 5 / 0, p = 0.062; a10000 v a3000 0.48 (0.31–0.65), 2 / 1, p = 1.000: the older no-mutation army is not better than the 3000-tick one.
+- Controls, founders v founders (30 matches): score of red 0.43 (0.26–0.61), no clear side effect.
 - Kills per run are small and of the same order on both sides. The late army wins by having more survivors, not by killing clearly more. The tournament measures foraging and survival, not fighting skill.
-- T = 250 is a sensitivity check and does not show the effect: a10000 v founders 0.59 (0.07–1.11), 2 / 2. The advantage shows from T = 500 on, when the founders have starved.
+- T = 250 is a sensitivity check: a10000 v founders 0.86 (0.67–1.05), 5 / 0; a3000 v founders 0.49 (0.03–0.95), 3 / 2; a1000 v founders 0.40 (0.19–0.61), 1 / 3. The advantage of the oldest army shows already at 250, the younger ones need the founders to starve first (T = 500).
 
 ![Tournament, score against army age](img/board-tournament-curve.png) ![Tournament, survivors](img/board-tournament-survival.png)
 
 ### 4. Contact tournament
 
-The same armies, but both start within 10 m (w10) or 25 m (w25) of the border (`contact-analysis.txt`). Full arm, 4 sources:
+The same armies, but both start within 10 m (w10) or 25 m (w25) of the border (`contact-analysis.txt`). Full arm, 5 sources:
 
-| start | a10000 v founders, score at T = 500 | survivors at T = 150, A / B | kill share of A to T = 500 | score at T = 150 |
+| start | a10000 v founders, score at T = 500 | survivors at T = 150, A / B | score at T = 150 | kill share of A to T = 500 |
 |---|---|---|---|---|
-| w10 | 0.94 (0.79–1.09), 4 / 0, p = 0.125 | 13.1 / 23.4 | 0.53 (0.49–0.57) | 0.03 (−0.05–0.10), 0 / 4 |
-| w25 | 0.97 (0.90–1.05), 4 / 0, p = 0.125 | 21.1 / 26.3 | 0.51 (0.44–0.58) | 0.20 (−0.34–0.74), 1 / 3 |
+| w10 | 1.00 (1.00–1.00), 5 / 0, p = 0.062 | 17.9 / 22.8 | 0.22 (−0.12–0.56), 1 / 4 | 0.46 (0.42–0.50) |
+| w25 | 1.00 (1.00–1.00), 5 / 0, p = 0.062 | 25.2 / 25.4 | 0.50 (0.12–0.88), 3 / 2 | 0.52 (0.49–0.55) |
 
-The kill share is about 0.5: the evolved army does not kill more. At T = 500 the late army still wins. At T = 150 the founders are ahead (survivors 23.4 against 13.1 at w10; 26.3 against 21.1 at w25). The side-effect control at w25 hints at a red-side penalty (founders v founders: red scores 0.38 (0.21–0.56), the interval includes 0.5), so read w25 scores with that in mind. No mutation (3 sources): a10000 v founders 0.63 (−0.64–1.90) at w10 and 0.67 (−0.77–2.10) at w25. ![Contact, survivors](img/board-contact-survival.png) ![Contact, kills](img/board-contact-kills.png)
+The kill share is about 0.5: the evolved army does not kill more. At T = 500 the late army wins in every source at both widths. At T = 150 the founders are ahead at w10 (22.8 survivors against 17.9; the score interval includes 0.5) and level at w25. Compared with the far start, the late army ends with 4.5 fewer survivors at w10 (−4.50 (−7.43 – −1.57)) and 2.6 more at w25 (+2.58 (−0.60–5.76), not different from zero). The side-effect controls show no red-side penalty (founders v founders, T = 500: red scores 0.53 (0.36–0.71) at w10 and 0.57 (0.40–0.73) at w25). No mutation (5 sources): a10000 v founders 0.88 (0.55–1.21) at w10 and 0.97 (0.89–1.05) at w25. ![Contact, survivors](img/board-contact-survival.png) ![Contact, kills](img/board-contact-kills.png)
 
 ### 5. Where the evolved soldiers stand in the garden
 
-`probe-groups.txt`, full arm, 4 sources (12 garden runs). Unit = source run: mean over its 3 garden seeds of evolved minus founder, then mean and t interval over sources.
+`probe-groups.txt`, full arm, 5 sources (15 garden runs). Unit = source run: mean over its 3 garden seeds of evolved minus founder, then mean and t interval over sources.
 
 | measure, evolved minus founder | difference [95 % interval] | sources positive | sign p |
 |---|---|---|---|
-| garden share | +0.163 [+0.053, +0.273] | 4 of 4 | 0.125 |
-| P(enter): in a garden now, given outside before | +0.168 [+0.102, +0.233] | 4 of 4 | 0.125 |
-| P(stay): in a garden now, given in one before | −0.136 [−0.205, −0.068] | 0 of 4 | 0.125 |
-| hungry closing outside, m per sample | −0.006 [−0.042, +0.030] (not significant) | 1 of 4 | 0.625 |
-| displacement in a garden, m per sample | +1.020 [+0.663, +1.378] | 4 of 4 | 0.125 |
-| near-enemy events per sample (exposure) | −0.054 [−0.105, −0.003] | 0 of 4 | 0.125 |
-| hungry-outside samples per sample (exposure) | −0.198 [−0.246, −0.149] | 0 of 4 | 0.125 |
+| garden share | +0.245 [+0.148, +0.342] | 5 of 5 | 0.0625 |
+| P(enter): in a garden now, given outside before | +0.179 [+0.106, +0.252] | 5 of 5 | 0.0625 |
+| P(stay): in a garden now, given in one before | −0.081 [−0.154, −0.007] | 1 of 5 | 0.375 |
+| hungry closing outside, m per sample | +0.080 [+0.028, +0.132] | 5 of 5 | 0.0625 |
+| displacement in a garden, m per sample | +1.292 [+0.644, +1.939] | 5 of 5 | 0.0625 |
+| displacement outside, m per sample | +0.682 [+0.401, +0.963] | 5 of 5 | 0.0625 |
+| near-enemy events per sample (exposure) | −0.045 [−0.077, −0.014] | 0 of 5 | 0.0625 |
+| hungry-outside samples per sample (exposure) | −0.224 [−0.249, −0.198] | 0 of 5 | 0.0625 |
 
-The last two rows say how much of each situation a group meets, not how it behaves. The evolved soldiers spend more time in the gardens (share +0.16), get into them more often (P(enter) +0.17) and meet fewer hungry-outside situations and fewer near enemies. They also leave a garden more often once in one (P(stay) −0.14; negative on the flat board too, but only significant here), and they move more than the founders (+1.0 m per sample). The file gives only the differences, not the reason. No mutation (3 sources): garden share +0.210 [−0.071, +0.490], P(enter) +0.143 [−0.229, +0.515], P(stay) −0.010 [−0.707, +0.688]: all three intervals include 0.
-
-One source differs from the rest in kind. In no-mutation source s3 the evolved soldiers hardly move (displacement about 0 inside and 0.1 outside, against 0.8–3.3 m for the founders), almost never enter a garden from outside (P(enter) 0.001–0.004) and never leave one (P(stay) 0.99–1.00); they barely move at all. This is the no-mutation source with the weakest death-rate ratio (0.78 (0.58–1.05)).
+The two exposure rows say how much of each situation a group meets, not how it behaves. The evolved soldiers spend more time in the gardens (share +0.25), get into them more often (P(enter) +0.18) and meet fewer hungry-outside situations and fewer near enemies. They leave a garden more often once in one (P(stay) −0.08, a weak result: the interval almost reaches 0 and only 1 source of 5 is positive), and they move more than the founders (+1.3 m per sample in a garden, +0.7 outside). Hungry soldiers close in on a garden a little more (+0.08 m per sample). The file gives only the differences, not the reason. No mutation (5 sources): garden share +0.210 [+0.121, +0.299], P(enter) +0.213 [+0.160, +0.265], P(stay) −0.235 [−0.364, −0.105], hungry closing +0.142 [−0.199, +0.483] (includes 0), near-enemy exposure −0.063 [−0.096, −0.030].
 
 ![Probe groups](img/board-probe-groups.png)
 
 ### 6. First meal
 
-`first-meal.txt`: of the 40 soldiers of each army in a10000 v founders (full arm, 4 sources), the share that died before tick 200 with no meal, died after a meal, or was alive at tick 200.
+`first-meal.txt`: of the 40 soldiers of each army in a10000 v founders (full arm, 5 sources), the share that died before tick 200 with no meal, died after a meal, or was alive at tick 200.
 
-- Far start: a10000 died with no meal 0.476 against 0.413 for the founders (difference +0.063 (−0.125–0.252), 3 of 4 sources positive). Not different from zero here, and the sign is opposite to the flat-board result of 2026-12-02.
-- At w10 a10000 dies with no meal more often than the founders: 0.594 against 0.438 (difference +0.156 (−0.025–0.337), 4 of 4 sources positive), and its share alive at tick 200 is 0.304 against 0.485 (−0.181 (−0.365–0.002)). Compared with the far start, the share of a10000 that dies with no meal rises by 0.117 (0.088–0.147, 4 of 4 sources), that of the founders by 0.024 (0.012–0.037).
-- At w25 the rise for a10000 is −0.029 (−0.087–0.029), not different from zero.
+- Far start: a10000 died with no meal 0.450 against 0.483 for the founders (difference −0.033 (−0.124–0.058), 2 of 5 sources positive). Not different from zero.
+- At w10 the difference is +0.049 (−0.109–0.207) and at w25 −0.067 (−0.211–0.076): in neither case different from zero. The share alive at tick 200 is 0.424 against 0.463 at w10 (−0.038 (−0.191–0.114)) and 0.606 against 0.544 at w25.
+- Compared with its own far start, a10000 at w10 has a smaller share alive at tick 200 (−0.121 (−0.207 – −0.035), 5 of 5 sources) and a larger share that ate (+0.072 (0.058–0.086)); the no-meal share rises by +0.049 (−0.039–0.137, not different from zero). The founders show the same rise in meals (+0.072).
 
-Kills are equal on both sides (kill share about 0.5 in section 4), so kills do not explain the extra loss of the evolved army at 10 m.
-
-So the extra early loss of the evolved army in contact seems to be soldiers that never ate, and it shows at 10 m, not at 25 m. The w10 differences between the armies include 0 (no meal +0.156 (−0.025–0.337), alive −0.181 (−0.365–0.002), 4 of 4 sources, p = 0.125); the clearest figure is the rise of a10000 against its own far start (+0.117 (0.088–0.147)), which we did not test between the armies. ![First meal](img/board-first-meal.png)
+Kills are equal on both sides (kill share about 0.5 in section 4). So in this rerun we do not find that the evolved army loses more soldiers that never ate; the early loss of a10000 at 10 m is only seen as a drop in the share alive against its far start. ![First meal](img/board-first-meal.png)
 
 ### 7. What we claim and what we don't
 
 We claim:
 
-- Selection on the soldiers' networks improves foraging and survival. Evolved soldiers die at about 0.55 of the founders' rate in a common garden (4 of 4 full sources, run level 0.56 (0.42–0.73)), and 3 of 3 no-mutation sources are also below 1 (run level 0.56 (0.25–1.26), the interval includes 1). They win the tournament at T = 500 against founders (4 of 4 sources, full arm; section 3).
+- Selection on the soldiers' networks improves foraging and survival. Evolved soldiers die at about half the founders' rate in a common garden (full arm: pooled 0.48, run level 0.50 (0.34–0.75), 5 of 5 sources; no mutation: run level 0.39 (0.31–0.50), 5 of 5). They win the tournament at T = 500 against founders (5 of 5 sources, full arm; section 3).
 - The late army wins wars by surviving: more survivors, kills of the same order (sections 3 and 4).
 - The evolved soldiers spend more time in gardens and enter them more often (section 5).
 
 We do not claim:
 
 - Better fighting. The kill share is about 0.5.
-- Approach to gardens from afar. Hungry closing is not different from zero.
+- That hungry evolved soldiers approach gardens from afar. Hungry closing is +0.08 m per sample in the full arm, but the no-mutation interval includes 0 and the measure is small.
 - Retreat from enemies. They meet fewer enemies, probably because they are in the gardens more often.
-- Any difference between the full and the no-mutation arm. The no-mutation arm has 3 sources and its intervals include no effect in the tournament and in the three probe rows listed in section 5 (its near-enemy exposure row, not listed, is −0.060 [−0.114, −0.006]).
+- Any difference between the full and the no-mutation arm. The run-level death-rate intervals overlap (0.50 (0.34–0.75) and 0.39 (0.31–0.50)), and the no-mutation arm wins the tournament as well.
 - Any result without takeoff. Runs without a takeoff are not in the sources.
 - Anything about JEV from this section. These are neural runs.
-- That the flat-board numbers (2026-12-02) hold on the terrain: the death-rate ratio is similar (0.55 against 0.50), but the sources are fewer (4 against 11), P(stay) is now significantly negative (it was not on the flat board), and the first-meal result changed.
+- That the flat-board numbers (2026-12-02) hold on the terrain in every respect: the death-rate ratio is similar (0.48 against 0.50), but the sources are fewer (5 against 11), P(stay) is now negative (weakly, not on the flat board), and the first-meal result changed.
 
 Caveats:
 
-- The sources are conditional on takeoff (4 of 10 and 3 of 10 runs).
-- With 4 sources the smallest possible sign-test p is 0.125; with 3 it is 0.25. The significance comes from the run-level intervals, not from the sign tests.
+- The sources are conditional on takeoff (5 of 10 runs in each arm).
+- With 5 sources the smallest possible sign-test p is 0.0625. The significance comes from the run-level intervals, not from the sign tests.
 - The pooled intervals are optimistic: soldiers in one run are not independent. Use the run-level and per-source numbers.
-- The founders v founders control at w25 has a point estimate of 0.38 for red (0.21–0.56), a possible red-side penalty.
-- One machine, one pipeline run (2026-12-13, Windows with WSL). Neural runs replay exactly from the same seed.
+- In the full arm the drifted soldiers also die less than the founders, so part of the evolved advantage is not specific to the evolved group.
+- One machine, one pipeline run (2026-12-14, Windows with WSL). Neural runs replay exactly from the same seed.
 
 ### 8. Reproduction
 
