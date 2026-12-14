@@ -225,7 +225,7 @@ Tools/Evolution/run_board.sh
 python3 -I Tools/Evolution/publish_evidence.py
 ```
 
-The long run of 2026-12-15 used `Tools/Evolution/run_board.sh --want 10 --max-seeds 40 --long-ticks 100000 --extend-deadline "2026-12-15 06:00" --date 20261215` (about 24 h on the Windows laptop for 20 extends of 33 min plus the later stages, and about 130 GB of disk). Armies are named by their true tick (`a1000` ... `a100000`) and each run folder keeps its own `armies/`.
+The long run of 2026-12-15 used `Tools/Evolution/run_board.sh --want 10 --max-seeds 40 --long-ticks 100000 --extend-deadline "2026-12-15 06:00" --date 20261215` (about 13.5 h on the Windows laptop: the harvest, 20 extends of about 25 min, then garden, tournament and contact; `Logs/EvoSim` is 82 GB afterwards, with phase A and the pilot). Armies are named by their true tick (`a1000` ... `a100000`) and each run folder keeps its own `armies/`.
 
 The plots need matplotlib in the `python3` that runs (Python 3.12 or newer; `board_takeoff.py` uses a nested f-string). Without it the stages still run and the analysis texts say "matplotlib is not importable"; install it and rerun `run_board.sh --only analyse`, `--only tournament` and `--only contact` with `--date <folder date>` (finished runs are skipped).
 
