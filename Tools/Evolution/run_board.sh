@@ -115,7 +115,11 @@ if want_stage extend; then
     if [ $DRY -eq 1 ]; then
         for v in $ARMS; do say "[for each seed of $v with a takeoff in the $TICKS-tick harvest runs:]"; launch extend "$v" "<seed>" "$LONG" K05_BoardNeural; done
     else
-        deadline_s=""; [ -z "$DEADLINE" ] || deadline_s=$(date -d "$DEADLINE" +%s)
+        deadline_s=""
+        if [ -n "$DEADLINE" ]; then   # GNU date (WSL, Linux), else BSD date (macOS)
+            deadline_s=$(date -d "$DEADLINE" +%s 2> /dev/null || date -j -f "%Y-%m-%d %H:%M" "$DEADLINE" +%s 2> /dev/null) \
+                || { say "--extend-deadline wants \"YYYY-MM-DD HH:MM\", got \"$DEADLINE\""; exit 2; }
+        fi
         # both arms' takeoff seeds in seed order, so a deadline cuts both arms alike
         for v in $ARMS; do $PIPE takeoffs "$MANIFEST" --variant "$v" --ticks "$TICKS" | while read -r seed _; do echo "$seed $v"; done; done | sort -n -s -k1,1 > "$DIR/extend-queue.txt"
         while read -r seed v; do
