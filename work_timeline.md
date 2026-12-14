@@ -308,10 +308,20 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-15: Long training on the final terrain, 100 000 ticks and 10 sources per arm (T-009 phase B)
+
+- Builds on: phase A below and its `--long-ticks` pipeline.
+- What I added: the pipeline run with `--want 10 --max-seeds 40 --long-ticks 100000` (harvest until 10 takeoff runs per arm, seeds 1-21; each takeoff run extended to 100 000 ticks, about 33 min and 6.6 GB each; a pilot chose the length), and the "Board world (192 m)" section of `Docs/Kingdoms/EVOLUTION.md` rewritten from the new numbers, with a learning curve to 100 000 ticks and section 7 reworded; new plots in `Docs/Kingdoms/img/board-*.png`.
+- Files and commits: `Docs/Kingdoms/EVOLUTION.md`, `Docs/Kingdoms/CHECKLIST.md`, `Docs/Kingdoms/img/board-*.png`, the regenerated board scenario assets and `KingdomsTournament.unity`. Branch `t/T-009-rerun-final-terrain`.
+- Results and evidence: 3192 manifest rows, 0 failures; 10 full and 10 no-mutation sources. Death rate of evolved against founders 0.47 (0.43-0.52) pooled, run level 0.50 (0.40-0.62), 10 of 10 sources below 1; drifted 0.92 (0.80-1.05). Tournament at T = 500, full arm: army of 10 000, 30 000 and 100 000 ticks score 1.00 against founders in 10 of 10 sources; survivors 16.8, 19.2 and 21.0 of 40; a100000 v a10000 0.81 (0.66-0.96), 8 / 1. No mutation: no gain from 10 000 to 100 000 ticks. Hungry closing and P(stay) of phase A do not hold with 10 sources.
+- Status: in review; claim wording in section 7 to be approved.
+- Grading item: genetic algorithm / evolution.
+- AI assistance: Claude Code ran the pipeline and wrote the section from the output files.
+
 ### 2026-12-14: Board evidence rerun on the final terrain (T-009 phase A)
 
 - Builds on: T-008's pipeline and Adrián's final terrain (`729cb9c`, merged locally).
-- What I added: the pipeline rerun on the final terrain (10 seeds per arm, takeoff runs extended to 10 000 ticks) and the "Board world (192 m)" section of `Docs/Kingdoms/EVOLUTION.md` rewritten from the new numbers (section 7 reworded where the numbers changed); new plots in `Docs/Kingdoms/img/board-*.png`. The pipeline now also takes `--long-ticks` (armies named by their true tick, per-folder army files) for the longer training run (phase B, in progress).
+- What I added: the pipeline rerun on the final terrain (10 seeds per arm, takeoff runs extended to 10 000 ticks) and the "Board world (192 m)" section of `Docs/Kingdoms/EVOLUTION.md` rewritten from the new numbers (section 7 reworded where the numbers changed); new plots in `Docs/Kingdoms/img/board-*.png`. The pipeline now also takes `--long-ticks` (armies named by their true tick, per-folder army files) for the longer training run (phase B, below).
 - Files and commits: `Docs/Kingdoms/EVOLUTION.md`, `Docs/Kingdoms/CHECKLIST.md`, `Docs/Kingdoms/img/board-*.png`, `Tools/Evolution/*` (`run_board.sh`, `make_tournament_scenario.py`, `tournament.py`, `contact.py`), the regenerated board scenario assets and scenes, `KingdomsNeural.unity`. Branch `t/T-009-rerun-final-terrain`.
 - Results and evidence: takeoff any army 5/10 in each arm (5 full and 5 no-mutation sources). Death rate of evolved against founders 0.48 (0.42-0.56) pooled, run level 0.50 (0.34-0.75), 5 of 5 sources below 1; no mutation 0.39 (0.31-0.50). Tournament at T = 500: a10000 scores 1.00 against founders (5 of 5 sources). Contact: the late army wins at T = 500; at T = 150 the founders are ahead at w10 only; kill share about 0.5.
 - Status: in review; claim wording in section 7 to be approved.
