@@ -38,3 +38,48 @@ Training takes a few seconds. Unity recompiles when you switch back to it.
   the patch away from towns and farms). Different land gives a different model: the model only knows what its data shows.
 - **Look at `preview_prediction.png`**: real tree cover, the tree's prediction, and the difference.
   What does the model get wrong, and which missing input could explain it?
+
+## The multi-tree model (`MultiTreeBrush`)
+
+Seven terrain features (elevation, slope, eastness, northness, curvature, relative elevation, distance to water)
+give tree density, the share of pine / other conifer / broadleaf, and tree height. A decision tree, a random forest
+and a small neural net are compared on the same held-out blocks; the best one is written as plain C#.
+
+```
+python fetch_species.py lake_louise SW      # species + height from SCANFI (slow server, several minutes)
+python make_dataset_multi.py lake_louise    # vegetation_dataset_multi.csv (not in git)
+python train_multi.py                       # VegetationModel.cs
+```
+
+`features_multi.py` and `VegetationFeatures.cs` must measure the features the same way.
+
+| Error on held-out land | density | pine | other conifer | height (m) |
+|---|---|---|---|---|
+| guess the average | 0.371 | 0.201 | 0.200 | 5.31 |
+| old tree (elevation, slope) | 0.160 | | | |
+| tree | 0.137 | 0.139 | 0.139 | 3.24 |
+| random forest | 0.136 | 0.138 | 0.138 | 3.21 |
+| neural net (used) | 0.130 | 0.128 | 0.129 | 3.16 |
+
+Limits: this valley has almost no broadleaf trees (0.2%), so the model hardly ever plants one. The marsh strip
+(willows, reeds) is a hand-written rule, and the water is `MockWater`. Species and height data: SCANFI V1.2,
+Natural Resources Canada, CC BY 4.0, https://doi.org/10.23687/18e6a919-53fd-41ce-b4e2-44a9707c52dc
+
+## European version (current `VegetationModel.cs`)
+
+Trained on 500,311 cells of 30 m from two areas: Walchensee, Bavaria (597-1829 m) and the Drome valley, France
+(301-2003 m). Genus from the ForestPaths European tree genus map (CC BY 4.0, https://doi.org/10.5281/zenodo.13341104),
+itself a model's prediction. Tree height is not learned (constant 12 m).
+
+```
+python make_dataset_forestpaths.py                          # needs rasterio and pyproj
+python train_multi.py vegetation_dataset_forestpaths.csv    # under a minute
+```
+
+| Error on held-out land | density | pine | other conifer | broadleaf |
+|---|---|---|---|---|
+| guess the average | 0.326 | 0.386 | 0.445 | 0.345 |
+| neural net (used) | 0.172 | 0.246 | 0.258 | 0.289 |
+
+In Unity: **Tools > Kingdoms > Plant Learned Trees** plants the Kingdoms terrain in Edit mode.
+The previous Lake Louise model is kept in `VegetationModel_lake_louise.cs.bak`.

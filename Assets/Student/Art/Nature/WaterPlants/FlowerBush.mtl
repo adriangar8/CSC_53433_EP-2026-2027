@@ -1,0 +1,7 @@
+newmtl FlowerBush_0
+Kd 1.0000 1.0000 1.0000
+map_Kd FlowerBush_0.png
+
+newmtl FlowerBush_1
+Kd 1.0000 1.0000 1.0000
+map_Kd FlowerBush_1.png

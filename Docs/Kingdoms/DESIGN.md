@@ -15,6 +15,19 @@ A fixed game board (code: `Assets/Student/Kingdoms/`, details in `work_timeline.
 - **Open: the river.** It is not on the board. Options: a river along the border with bridges; small impassable water inside the kingdoms; visual only.
 - Earlier idea, not built: a dirt battlefield between the kingdoms.
 
+## Wild animals
+
+Cows, horses, donkeys, deer, stags, wolves, foxes and eagles (code: `Assets/Student/Animals/`, details in `work_timeline.md`).
+
+- They are scenery with a life of their own, not EvoSim agents: they do not feed, harm or block the soldiers, so they do not change the evolution runs.
+- Ground animals live in a strip along the edge of the map, with one mainland deer herd per kingdom. They keep away from soldiers.
+- Each has its own traits, inherited with mutation. Grazers graze and flee; wolves hunt them; a hungry wolf leaves its pack to hunt alone.
+- Placed by Tools > Kingdoms > Animals; all settings are in `AnimalCatalog.asset`.
+
+## Sky
+
+Large translucent low-poly clouds drift above the birds and fade to faint when the camera is at their height or above, so the view from above still shows the land (code: `Assets/Student/Scenery/KingdomClouds.cs`, details in `work_timeline.md`). Scenery only: no colliders, no shadows. Added by Tools > Kingdoms > Add Clouds.
+
 ## Agents and evolution
 
 - JEV runs (LLM brain): a soldier's genes are English sentences, an LLM (JEV) reads them and picks actions; between generations an LLM mutator (gemma4:26b) rewrites the genes.
@@ -29,7 +42,7 @@ Configuration of the original scene (48 m world, before the board):
 
 ## Planned
 
-- Sub-economies (peasants, animals).
+- Sub-economies (peasants, livestock that the soldiers can use).
 - War and peace cycles.
 - "A civilization that grew from the river".
 - Our own architectural or mathematical patterns on buildings (procedural castles, fractal or spiral brushes).

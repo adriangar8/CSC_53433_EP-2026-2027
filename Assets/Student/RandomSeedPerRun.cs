@@ -22,7 +22,7 @@ using UnityEditor;
 public static class RandomSeedPerRun
 {
     /// <summary>The scenes this applies to.</summary>
-    static readonly string[] Scenes = { "Kingdoms" };
+    static readonly string[] Scenes = { "Kingdoms", "Kingdoms_copy" };
 
     const string PrefKey = "Student.RandomSeedPerRun";
 

@@ -16,6 +16,7 @@ Shared knowledge base for the team (Karl, Adrian, Prakhar) and our AI tools. Sho
 |---|---|
 | Kingdoms scene | `Assets/Student/Scenes/Kingdoms.unity` |
 | Team code on EvoSim | `Assets/Student/` (`Student.asmdef`) |
+| Wild animals (menu Tools > Kingdoms > Animals) | `Assets/Student/Animals/` |
 | Team Lab 2/3 brushes and tools | `Assets/StudentLabs/` (no assembly: it uses the lab's `Brush` and `CustomTerrain`) |
 | Teachers' Lab 2/3 tools | `Assets/02 - Scripts/` |
 | EvoSim docs | `Docs/Interface/` (start with `22-extending-recipes.md`) |

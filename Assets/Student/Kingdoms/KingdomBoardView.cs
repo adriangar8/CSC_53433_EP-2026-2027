@@ -38,6 +38,8 @@ public class KingdomBoardView : MonoBehaviour
     bool drawTerritories = true;
     [SerializeField, Tooltip("The placeholder castles: dark green floor and walls in the kingdom's colour (untick once buildings stand there).")]
     bool drawCastles = true;
+    [SerializeField, Tooltip("The placeholder walls of the two capitals (unticked by Build Capital Castles).")]
+    bool drawCapitals = true;
     [SerializeField, Tooltip("The placeholder gardens: light green plot and fence.")]
     bool drawGardens = true;
     [SerializeField, Tooltip("The border line.")]
@@ -154,6 +156,7 @@ public class KingdomBoardView : MonoBehaviour
             {
                 bool capital = owner != previous;                              // each kingdom's first castle is its capital
                 previous = owner;
+                if (capital && !drawCapitals) continue;
                 Walls(r, owner == board.LowerKingdom ? lowerColor : upperColor, capital ? wallHeight * 1.6f : wallHeight, wallThickness, ground);
             }
         if (drawGardens)

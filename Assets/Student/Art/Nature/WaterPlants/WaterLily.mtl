@@ -1,0 +1,17 @@
+newmtl WaterLily_0
+Kd 0.2997 0.6880 0.3144
+
+newmtl WaterLily_1
+Kd 0.6134 0.1674 0.6880
+
+newmtl WaterLily_2
+Kd 0.9389 0.3837 0.5699
+
+newmtl WaterLily_3
+Kd 0.9728 0.7310 0.8227
+
+newmtl WaterLily_4
+Kd 1.0000 0.6037 0.0000
+
+newmtl WaterLily_5
+Kd 1.0000 0.9195 0.2294

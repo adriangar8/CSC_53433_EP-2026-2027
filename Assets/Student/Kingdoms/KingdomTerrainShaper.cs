@@ -74,6 +74,8 @@ public class KingdomTerrainShaper : MonoBehaviour
     public float blend = 8f;
     [Min(0.5f), Tooltip("Width of the blend from a garden's level ground back to the hills, in meters.")]
     public float gardenBlend = 4f;
+    [Min(0f), Tooltip("Castles stand this many meters above the land around them (a raised plateau). Applied by Shape only.")]
+    public float castleRaise;
     [Min(0f), Tooltip("How far the terraces' outlines bulge and dent (castles and gardens), in meters: larger = less round.")]
     public float warp = 3f;
 
@@ -175,7 +177,7 @@ public class KingdomTerrainShaper : MonoBehaviour
         var board = Board;
         var data = Terrain.terrainData;
         if (board == null || data == null) return "no board or no terrain data";
-        float top = baseHeight + hillHeight + (rimWidth > 0f ? rimHeight * 1.55f : 0f);
+        float top = baseHeight + hillHeight + castleRaise + (rimWidth > 0f ? rimHeight * 1.55f : 0f);
         if (top > data.size.y)
             Debug.LogWarning($"KingdomTerrainShaper: the land can reach {top:F0} m but the terrain is {data.size.y:F0} m tall (Terrain Settings > Terrain Height): the peaks are cut.");
         if (baseHeight - hillHeight < 0f)
@@ -189,7 +191,7 @@ public class KingdomTerrainShaper : MonoBehaviour
             capitalReach = Mathf.Max(0.05f, Mathf.Abs(2f * t - 1f));
             break;
         }
-        return Settle(data, board, local => Land(local, size), "terrain shaped", true, true);
+        return Settle(data, board, local => Land(local, size), "terrain shaped", true, true, castleRaise);
     }
 
     /// <summary>
@@ -209,7 +211,7 @@ public class KingdomTerrainShaper : MonoBehaviour
         for (int z = 0; z < n; z++)
             for (int x = 0; x < n; x++)
                 land[z, x] = 0.5f * (now[z, x] + now[n - 1 - z, n - 1 - x]) * size.y;   // the half-turn image, in meters
-        return Settle(data, board, local => Sample(land, local, size), "squares levelled on the current land (made symmetric)", false, false);
+        return Settle(data, board, local => Sample(land, local, size), "squares levelled on the current land (made symmetric)", false, false, 0f);
     }
 
     /// <summary>
@@ -263,7 +265,7 @@ public class KingdomTerrainShaper : MonoBehaviour
     /// without it, the board's saved squares are kept. Then the land is written again, levelled under those squares.
     /// The saved layout is what Play mode uses, so the squares cannot move once the land is levelled.
     /// </summary>
-    string Settle(TerrainData data, KingdomBoard board, System.Func<Vector2, float> land, string what, bool choose, bool erode)
+    string Settle(TerrainData data, KingdomBoard board, System.Func<Vector2, float> land, string what, bool choose, bool erode, float raise)
     {
         if (erode && erosionIterations > 0)
         {
@@ -274,13 +276,13 @@ public class KingdomTerrainShaper : MonoBehaviour
         if (choose || !board.HasSavedLayout)
         {
             board.ForgetLayout();
-            Heights(data, none, none, land);                                      // the land itself
+            Heights(data, none, none, land, 0f);                                      // the land itself
             board.Relayout();
             board.SaveLayout();                                                   // the squares it suggests, kept from now on
         }
         var castles = Read(board.Castles);
         var gardens = Read(board.Gardens);
-        Heights(data, castles, gardens, land);
+        Heights(data, castles, gardens, land, raise);
         board.Relayout();
         return $"{what}: {castles.Count} castles and {gardens.Count} gardens on level ground" +
                (choose ? " (chosen on the land itself, layout saved in the board)" : " (the board's saved layout)");
@@ -288,7 +290,7 @@ public class KingdomTerrainShaper : MonoBehaviour
 
     static List<(RectInt rect, string owner)> Read(IEnumerable<(RectInt rect, string owner)> squares) => squares.ToList();
 
-    void Heights(TerrainData data, List<(RectInt rect, string owner)> castles, List<(RectInt rect, string owner)> gardens, System.Func<Vector2, float> land)
+    void Heights(TerrainData data, List<(RectInt rect, string owner)> castles, List<(RectInt rect, string owner)> gardens, System.Func<Vector2, float> land, float raise)
     {
         int n = data.heightmapResolution;
         var size = data.size;
@@ -303,7 +305,7 @@ public class KingdomTerrainShaper : MonoBehaviour
             var (r, owner) = castles[j];
             bool capital = owner != previous;                                   // each kingdom's first castle is its capital
             previous = owner;
-            level.Add((r, 100 + j, capital ? capitalMargin : castleMargin, blend, land(r.center - origin2)));
+            level.Add((r, 100 + j, capital ? capitalMargin : castleMargin, blend, land(r.center - origin2) + raise));
         }
         for (int i = 0; i < gardens.Count; i++)
             level.Add((gardens[i].rect, i, gardenMargin, gardenBlend, land(gardens[i].rect.center - origin2)));

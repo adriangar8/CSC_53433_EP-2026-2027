@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -47,13 +47,19 @@ public class CustomTerrain : MonoBehaviour {
             Debug.LogError("CustomTerrain: Terrain component not found!", this);
     }
 
-    void Start () {
-        terrain_collider = terrain.GetComponent<Collider>();
+    // Read the terrain's size and heights. Start does it in Play mode; editor tools call it in Edit mode.
+    public void LoadData() {
+        terrain = GetComponent<Terrain>();
         terrain_data = terrain.terrainData;
         terrain_size = terrain_data.size;
         heightmap_width = terrain_data.heightmapResolution;
         heightmap_height = terrain_data.heightmapResolution;
         heightmap_data = terrain_data.GetHeights(0, 0, heightmap_width, heightmap_height);
+    }
+
+    void Start () {
+        LoadData();
+        terrain_collider = terrain.GetComponent<Collider>();
         current_brush = null;
         highlight_go = GameObject.Find("Cursor Highlight");
         highlight_proj = highlight_go.GetComponent<Projector>();

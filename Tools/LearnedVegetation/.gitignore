@@ -1,0 +1,11 @@
+# regenerate with make_dataset_multi.py (22 MB)
+vegetation_dataset_multi.csv
+__pycache__/
+vegetation_dataset_forestpaths.csv
+forestpaths_cache/
+patch_walchensee.npz
+patch_drome.npz
+vegetation_dataset_plain.csv
+fabdem_cache/
+patch_fontainebleau.npz
+patch_bialowieza.npz
