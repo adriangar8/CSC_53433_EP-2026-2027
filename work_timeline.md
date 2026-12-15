@@ -308,6 +308,19 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-15: Gen-AI asset: guardian statues at the capitals, one sculpted with our brush (T-007)
+
+- Builds on: lecture 3 (`3_DeepCreation.pdf`, p. 33): meshy.ai as the image/text-to-3D tool; our sculpt brush (T-010) for the "plus our creativity" half.
+- What I added: a stone lion statue generated with Meshy (Meshy 6 Lite, Image to 3D from a reference image, prompt in `Assets/Student/Art/Guardian/README.md`; CC BY 4.0, credit Meshy), decimated to 30,000 triangles; a prefab; a variant sculpted with our brush (Smooth on the mane, 30 degree head twist, three Dent scars); `KingdomGuardians`, a view that stands one statue in front of each capital, on the terrain, facing the other capital, tinted red or blue, the upper kingdom's wearing the sculpted variant. It has no collider and no effect on the simulation.
+- How it works: the statue stands just outside the capital's square on the side of the other capital (from `KingdomBoard.Castles`), at the terrain's height, drawn in Edit and Play mode, not saved with the scene (HideAndDontSave). `Tools > Kingdoms > Build Guardian` and `Sculpt Guardian Variant` rebuild the prefab and the variant (the strokes are scripted through the brush's core, so they replay); `Add Guardians` puts the view on the open scene's `Run views`.
+- Files and commits: `Assets/Student/Art/Guardian/` (model, `Guardian_30k.obj`, `Guardian.prefab`, `Guardian_30k_sculpted.asset`, `README.md`), `Assets/Student/Kingdoms/KingdomGuardians.cs`, `Assets/Student/Editor/GuardianBuilder.cs`, `Assets/Student/Editor/KingdomGuardiansMenu.cs`; branch `t/T-007-genai-guardian`.
+- Results and evidence: checked on a scratch copy of `Kingdoms.unity` (the shared scene is untouched): both statues stand on the terrain at (18, 6, 18) and (174, 6, 174), facing each other, in Edit and Play mode (`Docs/Kingdoms/img/guardians.png`, `guardian-sculpt.png`); batch EditMode `Student.Tests` 48/48.
+- References: lecture 3 p. 33; Meshy's terms (CC BY 4.0) as shown at export.
+- Review (Copilot CLI, 2026-12-15): approved; `Student.Tests` 48/48. `EvoSim.Tests.EditMode` 501/505, with the same `RegressionTests.PinnedHashes` hash as T-009; `KingdomGardens` conformance and `StubsCompile` also fail, one compatibility test is skipped. The visual screenshots were inspected; interactive Edit/Play mode was not re-run by the reviewer.
+- Status: done; `KingdomGuardians` is wired to `Guardian.prefab` and the sculpted mesh in the local `Kingdoms.unity` scene change.
+- Grading item: "An asset created with a generative AI tool, plus our creativity".
+- AI assistance: Claude (Sonnet 5.5) wrote the code and this entry; I generated the model and chose the sculpt.
+
 ### 2026-12-15: Mesh sculpt brush: Sweep, volume-kept Dent, Smooth, with surface falloff, mirror and base lock (T-010)
 
 - Builds on: Lab 3's mesh deformation (`Assets/02 - Scripts/MeshDeformer.cs` + `MeshDeformerInput.cs`: Play-mode forces on click, `PushVertex` left as an exercise). Ours replaces that flow with an Edit-mode authoring tool; the course files are untouched.
