@@ -152,7 +152,7 @@ public class MeshSculptBrushEditor : Editor
     static void DrawDiscs(MeshSculptBrush brush, MeshSculpt core, Vector3 point, int tri, float r)
     {
         var tr = brush.transform;
-        Vector3 n = tri >= 0 ? core.TriangleNormal(tri) : Vector3.up;
+        Vector3 n = core.TriangleNormal(tri);
         Handles.color = brush.tool == SculptTool.Sweep ? Color.cyan : brush.tool == SculptTool.Dent ? new Color(1f, 0.6f, 0.2f) : Color.green;
         Handles.DrawWireDisc(tr.TransformPoint(point), tr.TransformDirection(n), brush.radius);
         if (!brush.mirror) return;

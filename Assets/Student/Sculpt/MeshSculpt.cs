@@ -95,12 +95,8 @@ public sealed class MeshSculpt
         foreach (var p in points) lowest = Mathf.Min(lowest, p.y);
         distance = new float[points.Length];
         for (int p = 0; p < points.Length; p++) distance[p] = float.PositiveInfinity;
-        outward = 1f;
-        outward = Volume() < 0f ? -1f : 1f;                                   // the winding, from the sign of the enclosed volume
+        outward = SignedVolume() < 0.0 ? -1f : 1f;                            // the winding, from the sign of the enclosed volume
     }
-
-    /// <summary>The number of welded points.</summary>
-    public int PointCount => points.Length;
 
     /// <summary>The current vertices, one per vertex of the mesh as given (a new array).</summary>
     public Vector3[] Vertices
@@ -113,20 +109,15 @@ public sealed class MeshSculpt
         }
     }
 
-    /// <summary>Takes the vertices back from the mesh (after an undo); the topology must be the one given at construction.</summary>
-    public void SetVertices(Vector3[] vertices)
-    {
-        if (vertices.Length != weld.Length) throw new ArgumentException($"{vertices.Length} vertices, the sculpt has {weld.Length}");
-        for (int i = 0; i < vertices.Length; i++) points[weld[i]] = start[weld[i]] + (vertices[i] - origin[i]);
-    }
-
     /// <summary>The enclosed volume (divergence theorem over the triangles), positive whatever the winding; meaningful for a closed mesh.</summary>
-    public float Volume()
+    public float Volume() => outward * (float)SignedVolume();
+
+    double SignedVolume()
     {
         double v = 0;
         for (int f = 0; f < faces.Length; f += 3)
             v += Vector3.Dot(points[faces[f]], Vector3.Cross(points[faces[f + 1]], points[faces[f + 2]]));
-        return outward * (float)(v / 6.0);
+        return v / 6.0;
     }
 
     /// <summary>The nearest triangle the ray meets (either side), with the hit point.</summary>
