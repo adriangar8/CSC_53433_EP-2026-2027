@@ -48,10 +48,12 @@ public class MeshSculptTests
         return n;
     }
 
-    [Test]
-    public void Dent_KeepsTheVolume_AndRaisesARim()
+    [TestCase(false), TestCase(true)]
+    public void Dent_KeepsTheVolume_AndRaisesARim(bool unityWinding)
     {
         var (v, t) = Sphere(Vector3.zero);
+        if (unityWinding)                                                              // Unity's front faces wind clockwise
+            for (int f = 0; f < t.Length; f += 3) (t[f + 1], t[f + 2]) = (t[f + 2], t[f + 1]);
         var sculpt = new MeshSculpt(v, t);
         float before = sculpt.Volume();
         Vector3 at = OnSphere(0.6f, 0.3f, 0.74f);
@@ -126,6 +128,21 @@ public class MeshSculptTests
             Assert.That((dj - new Vector3(-di.x, di.y, di.z)).magnitude, Is.LessThan(1e-4f), $"vertex {j} is not the mirror of vertex {i}");
         }
         Assert.That(moved, Is.GreaterThan(10), "the stroke moved vertices");
+    }
+
+    [Test]
+    public void Mirror_AStrokeOnThePlaneMovesItOnce()
+    {
+        var (v, t) = Sphere(Vector3.zero);
+        var sculpt = new MeshSculpt(v, t);
+        Vector3 at = new Vector3(0f, 0f, -1f);                                         // on the mirror plane
+        int grabbed = Nearest(v, at);
+
+        sculpt.Sweep(at, -1, 0.4f, new Vector3(0f, 0f, -0.2f), Vector3.up, 0f);
+
+        Vector3 moved = sculpt.Vertices[grabbed] - v[grabbed];
+        Assert.That(moved.z, Is.EqualTo(-0.2f).Within(0.02f), "the point under the tool follows it once, not twice");
+        Assert.That(Mathf.Abs(moved.x), Is.LessThan(1e-5f), "and stays on the plane");
     }
 
     [Test]

@@ -13,9 +13,11 @@ public enum SculptTool { Sweep, Dent, Smooth }
 /// <para><b>Welding.</b> Imported meshes split a vertex wherever its UV or normal changes (seams, poles). The core works on
 /// <i>points</i>, the vertices welded by position, so a seam neither tears nor stops a stroke; <see cref="Vertices"/> writes every
 /// point back to all its copies.</para>
-/// <para><b>Falloff over the surface.</b> A stroke weighs each point by f(d / r) = (1 − (d / r)²)², where d is the distance from the
-/// stroke's centre measured along the surface (Dijkstra on the edges of the welded mesh), not through space: a stroke never leaks
-/// into a part that is close but not connected (an arm next to the body).</para>
+/// <para><b>Falloff over the surface.</b> A stroke weighs each point by f(d / r) = (1 − (d / r)²)². Only points reached along the
+/// surface count (Dijkstra on the edges of the welded mesh), so a stroke never leaks into a part that is close in space but not
+/// connected (an arm next to the body). d = max(distance in space, surface distance / <see cref="SurfaceSlack"/>): where the surface
+/// folds back, the surface distance rules; elsewhere the straight distance does, which keeps the falloff round and smooth (edge-path
+/// distances have polygonal level sets whose kinks would crease the surface).</para>
 /// <para><b>Mirror</b> about the plane x = 0 (on by default): each point's mirror partner gets the same weight and the mirrored
 /// motion, so a symmetric mesh stays exactly symmetric. Points without a partner only get their own stroke.</para>
 /// <para><b>Base lock</b>: points less than <see cref="BaseLock"/> above the mesh's lowest point never move, so a statue keeps
@@ -30,6 +32,8 @@ public sealed class MeshSculpt
     public const float StepLimit = 0.5f;
     /// <summary>max |f'(s)| of f(s) = (1 − s²)², reached at s = 1/√3: 8 / (3√3).</summary>
     const float FalloffSlope = 1.5396f;
+    /// <summary>How much longer than the straight distance an edge path may be before the surface distance takes over.</summary>
+    public const float SurfaceSlack = 1.25f;
 
     readonly int[] weld;               // vertex -> point
     readonly int[] faces;              // triangles, on points
@@ -39,6 +43,7 @@ public sealed class MeshSculpt
     readonly Vector3[] start;          // the points as given
     readonly Vector3[] origin;         // the vertices as given: a vertex keeps its own position plus its point's displacement
     readonly float lowest;             // the lowest y of the mesh as given
+    readonly float outward;            // +1 if the triangles wind counter-clockwise seen from outside, -1 if clockwise (Unity's)
 
     readonly float[] distance;         // Dijkstra scratch, +inf outside the current stroke
     readonly List<int> touched = new List<int>();
@@ -90,6 +95,8 @@ public sealed class MeshSculpt
         foreach (var p in points) lowest = Mathf.Min(lowest, p.y);
         distance = new float[points.Length];
         for (int p = 0; p < points.Length; p++) distance[p] = float.PositiveInfinity;
+        outward = 1f;
+        outward = Volume() < 0f ? -1f : 1f;                                   // the winding, from the sign of the enclosed volume
     }
 
     /// <summary>The number of welded points.</summary>
@@ -113,13 +120,13 @@ public sealed class MeshSculpt
         for (int i = 0; i < vertices.Length; i++) points[weld[i]] = start[weld[i]] + (vertices[i] - origin[i]);
     }
 
-    /// <summary>The enclosed volume (divergence theorem over the triangles); meaningful for a closed mesh.</summary>
+    /// <summary>The enclosed volume (divergence theorem over the triangles), positive whatever the winding; meaningful for a closed mesh.</summary>
     public float Volume()
     {
         double v = 0;
         for (int f = 0; f < faces.Length; f += 3)
             v += Vector3.Dot(points[faces[f]], Vector3.Cross(points[faces[f + 1]], points[faces[f + 2]]));
-        return (float)(v / 6.0);
+        return outward * (float)(v / 6.0);
     }
 
     /// <summary>The nearest triangle the ray meets (either side), with the hit point.</summary>
@@ -146,11 +153,11 @@ public sealed class MeshSculpt
         return triangle >= 0;
     }
 
-    /// <summary>The normal of a triangle (zero for a degenerate one).</summary>
+    /// <summary>The outward normal of a triangle (zero for a degenerate one).</summary>
     public Vector3 TriangleNormal(int triangle)
     {
         int f = 3 * triangle;
-        return Vector3.Cross(points[faces[f + 1]] - points[faces[f]], points[faces[f + 2]] - points[faces[f]]).normalized;
+        return outward * Vector3.Cross(points[faces[f + 1]] - points[faces[f]], points[faces[f + 2]] - points[faces[f]]).normalized;
     }
 
     /// <summary>
@@ -170,7 +177,7 @@ public sealed class MeshSculpt
         Vector3 step = move / steps, axisN = axis.sqrMagnitude > 0f ? axis.normalized : Vector3.up;
         float turn = angle / steps;
         var seeds = Seeds(centre, triangle);
-        var delta = new Dictionary<int, Vector3>();
+        var delta = new Dictionary<int, (Vector3 move, float sum, float max)>();
         for (int k = 0; k < steps; k++)
         {
             delta.Clear();
@@ -178,11 +185,13 @@ public sealed class MeshSculpt
             {
                 float w = Falloff(d / radius);
                 if (w <= 0f) continue;
-                if (!Locked(p)) Add(delta, p, Moved(points[p], centre, axisN, w * turn, w * step));
+                if (!Locked(p)) Add(delta, p, w, Moved(points[p], centre, axisN, w * turn, w * step));
                 int m = Mirror ? mirror[p] : -1;
-                if (m >= 0 && !Locked(m)) Add(delta, m, Moved(points[m], Reflect(centre), Reflect(axisN), -w * turn, w * Reflect(step)));
+                if (m >= 0 && !Locked(m)) Add(delta, m, w, Moved(points[m], Reflect(centre), Reflect(axisN), -w * turn, w * Reflect(step)));
             }
-            foreach (var kv in delta) points[kv.Key] += kv.Value;
+            // a point moved by both the stroke and its mirror (near the plane) takes their sum scaled by max(w) / Σw: on the plane
+            // it moves as the stroke does, not twice, and the steps keep their bound
+            foreach (var kv in delta) points[kv.Key] += kv.Value.move * (kv.Value.max / kv.Value.sum);
             centre += step;
         }
     }
@@ -241,10 +250,10 @@ public sealed class MeshSculpt
     static Vector3 Moved(Vector3 p, Vector3 centre, Vector3 axis, float degrees, Vector3 move) =>
         Quaternion.AngleAxis(degrees, axis) * (p - centre) + centre + move;
 
-    void Add(Dictionary<int, Vector3> delta, int p, Vector3 to)
+    void Add(Dictionary<int, (Vector3 move, float sum, float max)> delta, int p, float w, Vector3 to)
     {
         delta.TryGetValue(p, out var d);
-        delta[p] = d + (to - points[p]);
+        delta[p] = (d.move + (to - points[p]), d.sum + w, Mathf.Max(d.max, w));
     }
 
     bool Locked(int p) => BaseLock > 0f && points[p].y < lowest + BaseLock;
@@ -259,20 +268,25 @@ public sealed class MeshSculpt
         return new[] { best };
     }
 
-    /// <summary>Dijkstra from the seeds (each starting at its distance from the centre), along the edges, up to the radius.</summary>
+    /// <summary>
+    /// The points within the radius and their falloff distance: Dijkstra from the seeds (each starting at its distance from the
+    /// centre) along the edges, up to <see cref="SurfaceSlack"/> × radius; d = max(|P − c|, surface distance / slack).
+    /// </summary>
     List<(int p, float d)> Region(int[] seeds, Vector3 centre, float radius)
     {
         var region = new List<(int, float)>();
+        float reach = SurfaceSlack * radius;
         foreach (int s in seeds) Reach(s, (points[s] - centre).magnitude);
         while (heap.Count > 0)
         {
             var (d, p) = heap.Pop();
             if (d > distance[p]) continue;                                    // a stale entry
-            region.Add((p, d));
+            float falloff = Mathf.Max((points[p] - centre).magnitude, d / SurfaceSlack);
+            if (falloff <= radius) region.Add((p, falloff));
             foreach (int n in neighbours[p])
             {
                 float nd = d + (points[n] - points[p]).magnitude;
-                if (nd <= radius && nd < distance[n]) Reach(n, nd);
+                if (nd <= reach && nd < distance[n]) Reach(n, nd);
             }
         }
         foreach (int p in touched) distance[p] = float.PositiveInfinity;
@@ -313,7 +327,7 @@ public sealed class MeshSculpt
             Vector3 c = Vector3.Cross(points[faces[f + 1]] - points[faces[f]], points[faces[f + 2]] - points[faces[f]]);   // area-weighted
             n[faces[f]] += c; n[faces[f + 1]] += c; n[faces[f + 2]] += c;
         }
-        for (int p = 0; p < n.Length; p++) n[p] = n[p].normalized;
+        for (int p = 0; p < n.Length; p++) n[p] = outward * n[p].normalized;
         if (Mirror)                                                           // the triangulation need not be symmetric: make the normals so
             for (int p = 0; p < n.Length; p++)
             {
