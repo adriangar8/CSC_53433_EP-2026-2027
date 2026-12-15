@@ -12,6 +12,10 @@ deformation functions"); it replaces the course's Play-mode `MeshDeformer` flow 
 
 ## Using it
 
+To try it: **Tools ▸ Kingdoms ▸ Sculpt Playground** builds `Assets/Student/Sculpt/Playground/SculptPlayground.unity` (a dense clay
+ball and a clay pillar with a locked base, both symmetric, matte clay, raking light; built by `../Editor/SculptPlayground.cs`; the
+generated files are not committed). Select the ball or the pillar and sculpt. No Play mode: the brush works in Edit mode.
+
 - **Left drag** on the mesh. **Alt+drag** still orbits the view. The disc under the cursor is the brush (its mirror is drawn
   faintly).
 - **Sweep**: the surface under the cursor follows the mouse; **Shift+drag** twists it about the surface normal.
