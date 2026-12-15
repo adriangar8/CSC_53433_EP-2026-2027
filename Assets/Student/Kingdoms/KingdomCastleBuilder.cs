@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Puts building models on the board's castle squares (Lab 3: objects on the terrain): a keep on each capital, a tower
-/// on each other castle, and a few houses round each capital. Exact places from the <see cref="KingdomBoard"/>, so they
+/// on each other castle, and a few houses round each capital (the capitals can be left to their own walled castles). Exact places from the <see cref="KingdomBoard"/>, so they
 /// always match the squares the simulation uses (a soldier in its castle's square is safe).
 /// </summary>
 /// <remarks>
@@ -24,6 +24,10 @@ public class KingdomCastleBuilder : MonoBehaviour
     public GameObject tower;
     [Tooltip("Round each capital (e.g. Art/Town/Quaternius_MedievalVillage/Buildings/House_1 ... House_4, Blacksmith). Empty = no houses.")]
     public GameObject[] houses = new GameObject[0];
+
+    [Header("What to place")]
+    [Tooltip("A keep and houses on each capital. Untick when the capitals have their own walled castles (Tools ▸ Kingdoms ▸ Build Capital Castles): then only the other castles get a tower.")]
+    public bool capitals = true;
 
     [Header("Size and placement")]
     [Range(0.2f, 1f), Tooltip("Longer side of the keep's footprint, as a share of the capital's square.")]

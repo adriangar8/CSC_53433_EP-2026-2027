@@ -23,6 +23,8 @@ public class KingdomGuardians : MonoBehaviour
     float tint = 0.45f;
     [SerializeField, Min(0f), Tooltip("Gap between the capital's square and the statue, in meters.")]
     float gap = 3f;
+    [SerializeField, Min(0.1f), Tooltip("Size of the statues: 1 = the prefab's own (4 m tall).")]
+    float scale = 1f;
 
     GameObject root;
     int builtVersion = -1;
@@ -129,6 +131,7 @@ public class KingdomGuardians : MonoBehaviour
             p.y = HeightAt(ground, p);
             var g = Instantiate(prefab, p, Quaternion.LookRotation(forward, Vector3.up), root.transform);
             g.name = lower ? "Guardian lower" : "Guardian upper";
+            g.transform.localScale = prefab.transform.localScale * scale;
             var color = Color.Lerp(Color.white, lower ? lowerColor : upperColor, tint);
             var block = new MaterialPropertyBlock();
             block.SetColor("_Color", color);

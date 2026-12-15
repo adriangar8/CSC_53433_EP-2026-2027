@@ -38,7 +38,7 @@ public class KingdomCastleBuilderEditor : Editor
         var board = world != null ? world.GetComponentInChildren<KingdomBoard>(true) : null;
         var terrain = world != null ? world.GetComponentInChildren<Terrain>(true) : null;
         if (board == null) return "FAILED: put this component on an object under the World (no KingdomBoard found)";
-        if (b.keep == null || b.tower == null) return "FAILED: set the Keep and Tower models";
+        if ((b.capitals && b.keep == null) || b.tower == null) return "FAILED: set the Keep and Tower models";
 
         Undo.SetCurrentGroupName("Place buildings");
         int group = Undo.GetCurrentGroup();
@@ -64,6 +64,8 @@ public class KingdomCastleBuilderEditor : Editor
             float side = Mathf.Min(rect.width, rect.height);
             float facing = Yaw(middle - centre) + b.doorYaw;
 
+            if (capital && !b.capitals)
+                continue;                                                       // the capital has its own walled castle
             if (capital)
             {
                 Put(b.keep, parent, centre, facing, b.keepFill * side, terrain, b.teamSlot, material, (lower ? "Red" : "Blue") + " keep");
