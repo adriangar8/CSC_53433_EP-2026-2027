@@ -16,7 +16,7 @@ Grading grid (out of 20, teachers' version of 2026-12-01) as a tracker. Status: 
 | Asset placement brush, custom + smart | 1 | todo | | | Nothing of ours yet. `Tools/LearnedVegetation` (5dbe4b9) and `Tools/AITerrain` (10eb0b6) are course upstream code (Aryamaan Jain, merge 75c333b), not ours |
 | Asset creation tool, custom + smart | 2 | doing | Adrian, Prakhar, Karl | | Adrian: `Assets/Student/Kingdoms/KingdomCastleBuilder.cs` + `Assets/Student/Editor/KingdomCastleBuilderEditor.cs` (f76a5a2). Prakhar: `CastleWall` fractal wall generator (`Assets/StudentLabs/Lab2 - Terrain Brushes/CastleWall/`, 0eb7922). Karl: mesh sculpt brush, Sweep / volume-kept Dent / Smooth with surface falloff, mirror and base lock (`Assets/Student/Sculpt/`, T-010, 9275b20; `Docs/Kingdoms/img/sculpt-brush.png`) |
 | Part of the terrain created with a generative AI tool, plus our creativity | 2 | todo | | | Only the course upstream tool (`Tools/AITerrain`); no use of it on our terrain found |
-| An asset created with a generative AI tool, plus our creativity | 2 | todo | Karl | siege engines at the border (T-007), waits for the model file | Target folder Assets/Student/Art/SiegeEngine (not created yet) |
+| An asset created with a generative AI tool, plus our creativity | 2 | doing | Karl | guardian statues at the capitals (T-007) | `Assets/Student/Art/Guardian/README.md`, `Docs/Kingdoms/img/guardians.png`; done once `Tools > Kingdoms > Add Guardians` is saved in `Kingdoms.unity` |
 
 ## Character animation, labs 3 & 4 (8 max, not all needed)
 
