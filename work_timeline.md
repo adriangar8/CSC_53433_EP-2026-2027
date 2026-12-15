@@ -316,7 +316,8 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 - Files and commits: `Assets/Student/Art/Guardian/` (model, `Guardian_30k.obj`, `Guardian.prefab`, `Guardian_30k_sculpted.asset`, `README.md`), `Assets/Student/Kingdoms/KingdomGuardians.cs`, `Assets/Student/Editor/GuardianBuilder.cs`, `Assets/Student/Editor/KingdomGuardiansMenu.cs`; branch `t/T-007-genai-guardian`.
 - Results and evidence: checked on a scratch copy of `Kingdoms.unity` (the shared scene is untouched): both statues stand on the terrain at (18, 6, 18) and (174, 6, 174), facing each other, in Edit and Play mode (`Docs/Kingdoms/img/guardians.png`, `guardian-sculpt.png`); batch EditMode `Student.Tests` 48/48.
 - References: lecture 3 p. 33; Meshy's terms (CC BY 4.0) as shown at export.
-- Status: done in code; the scene has not been changed: `Tools > Kingdoms > Add Guardians` on `Kingdoms.unity` once Adrian knows.
+- Review (Copilot CLI, 2026-12-15): approved; `Student.Tests` 48/48. `EvoSim.Tests.EditMode` 501/505, with the same `RegressionTests.PinnedHashes` hash as T-009; `KingdomGardens` conformance and `StubsCompile` also fail, one compatibility test is skipped. The visual screenshots were inspected; interactive Edit/Play mode was not re-run by the reviewer.
+- Status: done; `KingdomGuardians` is wired to `Guardian.prefab` and the sculpted mesh in the local `Kingdoms.unity` scene change.
 - Grading item: "An asset created with a generative AI tool, plus our creativity".
 - AI assistance: Claude (Sonnet 5.5) wrote the code and this entry; I generated the model and chose the sculpt.
 

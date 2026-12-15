@@ -38934,6 +38934,7 @@ GameObject:
   - component: {fileID: 1018909491}
   - component: {fileID: 1018909496}
   - component: {fileID: 1018909497}
+  - component: {fileID: 1018909498}
   m_Layer: 0
   m_Name: Run views
   m_TagString: Untagged
@@ -39105,6 +39106,25 @@ MonoBehaviour:
     height: 0.8
   growSeconds: 1.2
   showInEditMode: 1
+--- !u!114 &1018909498
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1018909490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fd5b57db1f8b6945842164ebb633b2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Student::KingdomGuardians
+  world: {fileID: 1819779173}
+  prefab: {fileID: 6259190892437225949, guid: d2725d2583eecb649ab8ac2ede518892, type: 3}
+  upperMesh: {fileID: 4300000, guid: dfd8cc73261a16f41bdc6f68eb4dc402, type: 2}
+  lowerColor: {r: 0.75, g: 0.15, b: 0.12, a: 1}
+  upperColor: {r: 0.15, g: 0.25, b: 0.75, a: 1}
+  tint: 0.45
+  gap: 3
 --- !u!1 &1020496176
 GameObject:
   m_ObjectHideFlags: 0
