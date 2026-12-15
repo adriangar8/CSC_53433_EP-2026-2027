@@ -44,6 +44,14 @@ public class KingdomBoardView : MonoBehaviour
     bool drawGardens = true;
     [SerializeField, Tooltip("The border line.")]
     bool drawBorder = true;
+    [SerializeField, Tooltip("One guardian statue in front of each capital, on the side of the border, facing the other capital (needs the prefab).")]
+    bool drawGuardians = true;
+    [SerializeField, Tooltip("The statue (its front faces +Z, its feet on y = 0). Empty = none drawn.")]
+    GameObject guardianPrefab;
+    [SerializeField, Tooltip("The sculpted mesh the upper kingdom's statue wears instead of the prefab's own (empty = the same statue twice).")]
+    Mesh upperGuardianMesh;
+    [SerializeField, Min(0f), Tooltip("Gap between the capital's wall and the statue, in meters.")]
+    float guardianGap = 3f;
     [SerializeField, Min(0.5f), Tooltip("Edit mode on a terrain: spacing of the preview mesh's vertices, in meters.")]
     float previewStep = 2f;
     [SerializeField, Min(0f), Tooltip("Edit mode on a terrain: height of the preview above the terrain, in meters.")]
@@ -163,6 +171,7 @@ public class KingdomBoardView : MonoBehaviour
             foreach (var (r, _) in board.Gardens)
                 Walls(r, fenceColor, fenceHeight, 0.15f, ground);
         if (drawBorder) Border(board, ground);
+        if (drawGuardians && guardianPrefab != null) Guardians(board, ground);
         if (!playing && drawTerritories && ground != null) GroundPreview(board, ground);
         builtVersion = board.LayoutVersion;
     }
@@ -281,6 +290,54 @@ public class KingdomBoardView : MonoBehaviour
                     int px = x - Mathf.RoundToInt(b.xMin), pz = z - Mathf.RoundToInt(b.yMin);
                     if (px >= 0 && pz >= 0 && px < w && pz < h) pixels[pz * w + px] = c;
                 }
+    }
+
+    /// <summary>
+    /// One statue per capital (each kingdom's first castle), just outside its square on the side of the other capital, facing it.
+    /// The upper kingdom's is the half-turn image of the lower one's because the castles are. Tinted with the kingdom's colour.
+    /// </summary>
+    void Guardians(KingdomBoard board, Ground ground)
+    {
+        var capitals = new List<(RectInt rect, string owner)>();
+        string previous = null;
+        foreach (var (r, owner) in board.Castles)
+        {
+            if (owner != previous) capitals.Add((r, owner));
+            previous = owner;
+        }
+        if (capitals.Count != 2) return;
+        for (int i = 0; i < 2; i++)
+        {
+            var r = capitals[i].rect;
+            var c = new Vector3(r.center.x, 0f, r.center.y);
+            var other = capitals[1 - i].rect;
+            var d = new Vector3(other.center.x - c.x, 0f, other.center.y - c.y);
+            if (d.sqrMagnitude < 1e-6f) continue;
+            d.Normalize();
+            float t = Mathf.Min(r.width * 0.5f / Mathf.Max(Mathf.Abs(d.x), 1e-4f), r.height * 0.5f / Mathf.Max(Mathf.Abs(d.z), 1e-4f));
+            var p = c + d * (t + guardianGap);
+            p.y = HeightAt(ground, p);
+            bool lower = capitals[i].owner == board.LowerKingdom;
+            var g = Instantiate(guardianPrefab, p, Quaternion.LookRotation(d, Vector3.up), root.transform);
+            g.name = "Guardian " + capitals[i].owner;
+            var block = new MaterialPropertyBlock();
+            var color = Color.Lerp(Color.white, lower ? lowerColor : upperColor, 0.55f);   // tint the stone, keep it stone
+            block.SetColor("_Color", color);
+            block.SetColor("_BaseColor", color);
+            foreach (var t2 in g.GetComponentsInChildren<Transform>(true))
+            {
+                t2.gameObject.hideFlags = HideFlags.HideAndDontSave;
+                t2.gameObject.layer = ViewPool.IgnoreRaycastLayer;
+            }
+            foreach (var col in g.GetComponentsInChildren<Collider>(true)) Kill(col);
+            foreach (var mf in g.GetComponentsInChildren<MeshFilter>(true))
+                if (!lower && upperGuardianMesh != null) mf.sharedMesh = upperGuardianMesh;
+            foreach (var rd in g.GetComponentsInChildren<Renderer>(true))
+            {
+                rd.SetPropertyBlock(block);
+                rd.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            }
+        }
     }
 
     void Border(KingdomBoard board, Ground ground)
