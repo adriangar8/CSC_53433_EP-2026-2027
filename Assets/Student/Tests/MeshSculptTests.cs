@@ -32,6 +32,22 @@ public class MeshSculptTests
         return (v.ToArray(), t.ToArray());
     }
 
+    /// <summary>An open, flat grid in the plane y = 0, its front faces up as Unity winds them (clockwise seen from +y).</summary>
+    static (Vector3[] vertices, int[] triangles) Grid(int n = 40, float size = 2f)
+    {
+        var v = new List<Vector3>();
+        for (int i = 0; i <= n; i++)
+            for (int j = 0; j <= n; j++) v.Add(new Vector3(size * (i / (float)n - 0.5f), 0f, size * (j / (float)n - 0.5f)));
+        var t = new List<int>();
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+            {
+                int a = i * (n + 1) + j, b = a + n + 1, c = a + 1, d = b + 1;      // b: next x, c: next z
+                t.AddRange(new[] { a, b, c, b, d, c });
+            }
+        return (v.ToArray(), t.ToArray());
+    }
+
     /// <summary>Two meshes in one, as one asset with two parts.</summary>
     static (Vector3[] vertices, int[] triangles) Join((Vector3[] v, int[] t) a, (Vector3[] v, int[] t) b) =>
         (a.v.Concat(b.v).ToArray(), a.t.Concat(b.t.Select(i => i + a.v.Length)).ToArray());
@@ -165,6 +181,45 @@ public class MeshSculptTests
         }
         Assert.That(locked, Is.GreaterThan(0));
         Assert.That(moved, Is.GreaterThan(0), "vertices above the lock still move");
+    }
+
+    [Test]
+    public void BaseLock_GoesByTheOriginalHeight()
+    {
+        var (v, t) = Sphere(Vector3.zero);
+        var sculpt = new MeshSculpt(v, t) { BaseLock = 0.4f, Mirror = false };      // locked: y < -0.6 in the mesh as given
+        Vector3 at = OnSphere(0.7f, -0.45f, -0.55f);
+        int k = Nearest(v, at);
+        Assume.That(v[k].y, Is.GreaterThan(-0.6f));
+
+        sculpt.Sweep(at, -1, 0.3f, new Vector3(0f, -0.3f, 0f), Vector3.up, 0f);
+        var mid = sculpt.Vertices;
+        Assert.That(mid[k].y, Is.LessThan(-0.6f), "swept below the lock height");
+        sculpt.Sweep(mid[k], -1, 0.3f, new Vector3(0f, 0.3f, 0f), Vector3.up, 0f);
+
+        var after = sculpt.Vertices;
+        Assert.That(after[k].y, Is.GreaterThan(mid[k].y + 0.1f), "a point that started above the lock is not locked by its new height");
+        for (int i = 0; i < v.Length; i++)
+            if (v[i].y < -0.6f) Assert.That(after[i], Is.EqualTo(v[i]), $"locked vertex {i} moved");
+    }
+
+    [Test]
+    public void Dent_OnAnOpenMesh_PushesIn_AndKeepsTheSweptVolume()
+    {
+        var (v, t) = Grid();
+        var sculpt = new MeshSculpt(v, t) { Mirror = false };
+        Assert.That(sculpt.Closed, Is.False);
+        int centre = Nearest(v, Vector3.zero);
+
+        sculpt.Dent(Vector3.zero, -1, 0.4f, 0.1f);
+
+        var after = sculpt.Vertices;
+        Assert.That(after[centre].y, Is.LessThan(-0.05f), "the centre goes in, away from the front faces");
+        Assert.That(after.Max(p => p.y), Is.GreaterThan(1e-4f), "a rim comes out");
+        float net = after.Sum(p => p.y), gross = after.Sum(p => Mathf.Abs(p.y));     // equal cells: Σ y is the volume under the plane
+        Assert.That(Mathf.Abs(net), Is.LessThan(0.01f * gross), "the volume between the old and the new surface is kept");
+        for (int i = 0; i < v.Length; i++)
+            if (Mathf.Abs(v[i].x) > 0.9f || Mathf.Abs(v[i].z) > 0.9f) Assert.That(after[i], Is.EqualTo(v[i]), $"vertex {i} far from the stroke moved");
     }
 
     [Test]

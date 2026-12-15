@@ -19,7 +19,7 @@ public class MeshSculptBrush : MonoBehaviour
     public float strength = 0.5f;
     [Tooltip("Mirror every stroke about the mesh's local plane x = 0.")]
     public bool mirror = true;
-    [Min(0f), Tooltip("Points less than this height above the mesh's lowest point never move (world units; 0 = off).")]
+    [Min(0f), Tooltip("Points that were less than this height above the lowest point of the source mesh never move (world units; 0 = off).")]
     public float baseLock;
 
     [SerializeField, HideInInspector, Tooltip("The mesh before the first stroke.")]
@@ -37,7 +37,12 @@ public class MeshSculptBrush : MonoBehaviour
     /// <summary>The deformation core of <paramref name="mesh"/>, built again when the mesh changed outside the brush (undo).</summary>
     public MeshSculpt Core(Mesh mesh)
     {
-        if (core == null || coreMesh != mesh) { core = new MeshSculpt(mesh.vertices, mesh.triangles); coreMesh = mesh; }
+        if (core == null || coreMesh != mesh)
+        {
+            var original = source != null && source.vertexCount == mesh.vertexCount ? source.vertices : null;   // the base lock goes by the source
+            core = new MeshSculpt(mesh.vertices, mesh.triangles, original: original);
+            coreMesh = mesh;
+        }
         core.Mirror = mirror;
         core.BaseLock = ToLocal(baseLock);
         return core;

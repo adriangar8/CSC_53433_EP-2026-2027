@@ -20,8 +20,11 @@ public enum SculptTool { Sweep, Dent, Smooth }
 /// distances have polygonal level sets whose kinks would crease the surface).</para>
 /// <para><b>Mirror</b> about the plane x = 0 (on by default): each point's mirror partner gets the same weight and the mirrored
 /// motion, so a symmetric mesh stays exactly symmetric. Points without a partner only get their own stroke.</para>
-/// <para><b>Base lock</b>: points less than <see cref="BaseLock"/> above the mesh's lowest point never move, so a statue keeps
-/// standing flat on the ground.</para>
+/// <para><b>Base lock</b>: points that were less than <see cref="BaseLock"/> above the mesh's lowest point in the mesh as first given
+/// (the <c>original</c> of the constructor) never move, so a statue keeps standing flat on the ground; a point pushed below that
+/// height later stays free.</para>
+/// <para><b>Winding.</b> Unity's front faces wind clockwise. A closed mesh's winding is read from the sign of its volume (either works);
+/// an open mesh is taken to be wound as Unity winds it.</para>
 /// <para>The three tools follow lecture 2 (Expressive design, p. 11–15): <see cref="Sweep"/> is Angelidis et al. 2004
 /// (Sweepers), <see cref="Dent"/> is Ferley et al. 2001 (a push tool makes a hole surrounded by bulges) with the volume kept as in
 /// Dewaele and Cani 2004, <see cref="Smooth"/> is weighted Laplacian smoothing. No randomness.</para>
@@ -43,12 +46,16 @@ public sealed class MeshSculpt
     readonly Vector3[] points;
     readonly Vector3[] start;          // the points as given
     readonly Vector3[] origin;         // the vertices as given: a vertex keeps its own position plus its point's displacement
-    readonly float lowest;             // the lowest y of the mesh as given
+    readonly float[] lockHeight;       // point -> its y in the original mesh (base lock)
+    readonly float lowest;             // the lowest y of the original mesh
     readonly float outward;            // +1 if the triangles wind counter-clockwise seen from outside, -1 if clockwise (Unity's)
 
     readonly float[] distance;         // Dijkstra scratch, +inf outside the current stroke
     readonly List<int> touched = new List<int>();
     readonly Heap heap = new Heap();
+
+    /// <summary>True when every edge (welded) has exactly two triangles: the mesh encloses a volume.</summary>
+    public bool Closed { get; }
 
     /// <summary>Mirror every stroke about the plane x = 0.</summary>
     public bool Mirror = true;
@@ -59,8 +66,10 @@ public sealed class MeshSculpt
     /// <param name="triangles">The mesh's triangles, three vertex indices each.</param>
     /// <param name="weldTolerance">Vertices closer than this are one point.</param>
     /// <param name="mirrorTolerance">A point's mirror partner must lie this close to its mirror image.</param>
-    public MeshSculpt(Vector3[] vertices, int[] triangles, float weldTolerance = 1e-5f, float mirrorTolerance = 1e-4f)
+    /// <param name="original">The same mesh before any sculpting (same vertices, in order), for the base lock; null: <paramref name="vertices"/>.</param>
+    public MeshSculpt(Vector3[] vertices, int[] triangles, float weldTolerance = 1e-5f, float mirrorTolerance = 1e-4f, Vector3[] original = null)
     {
+        if (original != null && original.Length != vertices.Length) throw new ArgumentException("original has another vertex count");
         weld = new int[vertices.Length];
         var unique = new List<Vector3>();
         var grid = new SpatialGrid(weldTolerance);
@@ -75,6 +84,21 @@ public sealed class MeshSculpt
         origin = (Vector3[])vertices.Clone();
         faces = new int[triangles.Length];
         for (int i = 0; i < triangles.Length; i++) faces[i] = weld[triangles[i]];
+
+        var edgeUses = new Dictionary<(int, int), int>();
+        for (int f = 0; f < faces.Length; f += 3)
+        {
+            if (faces[f] == faces[f + 1] || faces[f + 1] == faces[f + 2] || faces[f] == faces[f + 2]) continue;   // collapsed by welding (poles)
+            for (int k = 0; k < 3; k++)
+            {
+                int a = faces[f + k], b = faces[f + (k + 1) % 3];
+                var key = a < b ? (a, b) : (b, a);
+                edgeUses.TryGetValue(key, out int uses);
+                edgeUses[key] = uses + 1;
+            }
+        }
+        Closed = faces.Length > 0;
+        foreach (int uses in edgeUses.Values) if (uses != 2) { Closed = false; break; }
 
         var sets = new HashSet<int>[points.Length];
         for (int p = 0; p < points.Length; p++) sets[p] = new HashSet<int>();
@@ -98,11 +122,13 @@ public sealed class MeshSculpt
         for (int p = 0; p < points.Length; p++) mirrorGrid.Add(points[p], p);
         for (int p = 0; p < points.Length; p++) mirror[p] = mirrorGrid.Find(Reflect(points[p]), points);
 
+        lockHeight = new float[points.Length];
+        for (int i = 0; i < weld.Length; i++) lockHeight[weld[i]] = (original ?? vertices)[i].y;
         lowest = float.PositiveInfinity;
-        foreach (var p in points) lowest = Mathf.Min(lowest, p.y);
+        foreach (float y in lockHeight) lowest = Mathf.Min(lowest, y);
         distance = new float[points.Length];
         for (int p = 0; p < points.Length; p++) distance[p] = float.PositiveInfinity;
-        outward = SignedVolume() < 0.0 ? -1f : 1f;                            // the winding, from the sign of the enclosed volume
+        outward = !Closed || SignedVolume() < 0.0 ? -1f : 1f;                 // closed: the sign of the volume; open: Unity's winding
     }
 
     /// <summary>The current vertices, one per vertex of the mesh as given (a new array).</summary>
@@ -126,11 +152,16 @@ public sealed class MeshSculpt
         return v / 6.0;
     }
 
-    /// <summary>The volume share of the given triangles (index of their first corner); the rest of the mesh adds a constant.</summary>
-    double SignedVolume(IEnumerable<int> triangles)
+    /// <summary>
+    /// The volume of the cone from <paramref name="apex"/> over the given triangles (index of their first corner). When only points
+    /// inside the set move and the set's border stays put, its change is the volume between the old and the new surface whatever the
+    /// apex: on a closed mesh, the change of the enclosed volume; on an open one, the volume swept under the stroke.
+    /// </summary>
+    double SignedVolume(IEnumerable<int> triangles, Vector3 apex)
     {
         double v = 0;
-        foreach (int f in triangles) v += Signed(f);
+        foreach (int f in triangles)
+            v += Vector3.Dot(points[faces[f]] - apex, Vector3.Cross(points[faces[f + 1]] - apex, points[faces[f + 2]] - apex));
         return v / 6.0;
     }
 
@@ -219,15 +250,15 @@ public sealed class MeshSculpt
         var touched = new HashSet<int>();
         foreach (int p in moved) foreach (int f in pointFaces[p]) touched.Add(f);
         var normals = PointNormals(moved);
-        double before = SignedVolume(touched);
+        double before = SignedVolume(touched, centre);
         foreach (var kv in push) points[kv.Key] -= depth * kv.Value * normals[kv.Key];
 
         var area = PointAreas(moved);
-        double whole = Math.Abs(SignedVolume());
+        double pushed = Math.Abs(before - SignedVolume(touched, centre));
         for (int it = 0; it < 4; it++)
         {
-            float gap = outward * (float)(before - SignedVolume(touched));
-            if (Mathf.Abs(gap) <= 1e-6f * whole) break;
+            float gap = outward * (float)(before - SignedVolume(touched, centre));
+            if (Mathf.Abs(gap) <= 1e-4 * pushed) break;
             float sum = 0f;
             foreach (var kv in restore) sum += kv.Value * area[kv.Key];
             if (sum <= 0f) break;
@@ -268,7 +299,7 @@ public sealed class MeshSculpt
         delta[p] = (d.move + (to - points[p]), d.sum + w, Mathf.Max(d.max, w));
     }
 
-    bool Locked(int p) => BaseLock > 0f && points[p].y < lowest + BaseLock;
+    bool Locked(int p) => BaseLock > 0f && lockHeight[p] < lowest + BaseLock;
 
     /// <summary>The points the stroke starts from: the corners of the triangle under it, or the nearest point.</summary>
     int[] Seeds(Vector3 centre, int triangle)

@@ -46,13 +46,16 @@ generated files are not committed). Select the ball or the pillar and sculpt. No
 - **Smooth**: Laplacian smoothing weighted by f: each point moves towards the mean of its neighbours.
 - **Mirror** about the mesh's local x = 0 (on by default): a point's partner gets the same weight and the mirrored motion, so a
   symmetric mesh stays symmetric; on the plane itself a point moves once, not twice.
-- **Base lock**: points less than the set height above the mesh's lowest point never move (a statue keeps standing flat).
+- **Base lock**: points that were less than the set height above the lowest point *in the source mesh* never move (a statue keeps
+  standing flat). It goes by the source heights, so a point you push down below that height later is still free to move.
 - No randomness. Lengths are in world units; the object is assumed to be scaled uniformly.
 
 ## Limits
 
-No topology changes (no subdivision, no adding or removing material). The volume is meaningful only for a closed mesh (on an open
-one Dent still pushes and restores, but against a volume the open boundary distorts). Very deep dents on a coarse mesh come out
-pointed: the falloff's peak is finer than the mesh.
+No topology changes (no subdivision, no adding or removing material). **Open meshes** (with holes or loose edges, as gen-AI meshes
+often are) work too: Dent keeps the volume between the old and the new surface under the stroke (measured from the stroke's centre),
+which is the enclosed volume's change on a closed mesh. An open mesh is taken to be wound as Unity winds it (front faces clockwise); a
+closed one may be wound either way. A stroke that reaches a hole's edge keeps that volume only approximately. Very deep dents on a
+coarse mesh come out pointed: the falloff's peak is finer than the mesh.
 
 ![Before and after](../../../Docs/Kingdoms/img/sculpt-brush.png)
