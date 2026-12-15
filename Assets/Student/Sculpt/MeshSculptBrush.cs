@@ -15,7 +15,7 @@ public class MeshSculptBrush : MonoBehaviour
     public SculptTool tool = SculptTool.Sweep;
     [Min(0.001f), Tooltip("Brush radius, measured along the surface, in world units.")]
     public float radius = 0.25f;
-    [Range(0f, 1f), Tooltip("Dent: depth of one dab (up to a fifth of the radius). Smooth: how far one dab relaxes. Sweep: twist speed.")]
+    [Range(0f, 1f), Tooltip("Dent: depth of one dab (up to 0.6 × the radius). Smooth: how far one dab relaxes. Sweep: twist speed.")]
     public float strength = 0.5f;
     [Tooltip("Mirror every stroke about the mesh's local plane x = 0.")]
     public bool mirror = true;

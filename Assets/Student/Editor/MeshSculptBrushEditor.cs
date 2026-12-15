@@ -9,6 +9,10 @@ using UnityEngine;
 [CustomEditor(typeof(MeshSculptBrush))]
 public class MeshSculptBrushEditor : Editor
 {
+    /// <summary>Dabs of a drag are this far apart, in brush radii.</summary>
+    const float DabSpacing = 0.15f;
+    /// <summary>A dragged dab's share of a clicked one: about 1 / DabSpacing dabs overlap each point, so a groove is about one dent deep.</summary>
+    const float DragShare = DabSpacing;
     const string SavedFolder = "Assets/Student/Sculpt/Meshes";      // for sources that are not project assets (built-in primitives)
 
     static bool sculpting = true;
@@ -52,7 +56,6 @@ public class MeshSculptBrushEditor : Editor
         if (!sculpting || filter.sharedMesh == null) return;
         Event e = Event.current;
         int id = GUIUtility.GetControlID(FocusType.Passive);
-        if (e.type == EventType.Layout) HandleUtility.AddDefaultControl(id);
         if (e.alt) return;                                                   // Alt+drag orbits
 
         var toLocal = brush.transform.worldToLocalMatrix;
@@ -61,6 +64,7 @@ public class MeshSculptBrushEditor : Editor
         var core = brush.Core(filter.sharedMesh);
         float r = brush.ToLocal(brush.radius);
         bool hit = core.Raycast(local, out var point, out int tri);
+        if (e.type == EventType.Layout) HandleUtility.AddDefaultControl(id);
 
         switch (e.GetTypeForControl(id))
         {
@@ -71,13 +75,17 @@ public class MeshSculptBrushEditor : Editor
                 triangle = tri;
                 lastWorld = brush.transform.TransformPoint(point);
                 dragPlane = new Plane(-SceneView.currentDrawingSceneView.camera.transform.forward, lastWorld);
-                if (brush.tool != SculptTool.Sweep) Dab(brush, filter, core, point, tri, r, e.shift);
+                if (brush.tool != SculptTool.Sweep) Dab(brush, filter, core, point, tri, r, e.shift, 1f);
                 GUIUtility.hotControl = id;
+                e.Use();
+                break;
+            case EventType.MouseDown when e.button == 0:                     // off the mesh: select what is under the cursor, as usual
+                Selection.activeGameObject = HandleUtility.PickGameObject(e.mousePosition, false);
                 e.Use();
                 break;
             case EventType.MouseDrag when dragging:
                 if (brush.tool == SculptTool.Sweep) Sweep(brush, filter, core, world, r, e);
-                else if (hit && (point - centre).magnitude > 0.25f * r) { centre = point; Dab(brush, filter, core, point, tri, r, e.shift); }
+                else if (hit && (point - centre).magnitude > DabSpacing * r) { centre = point; Dab(brush, filter, core, point, tri, r, e.shift, DragShare); }
                 e.Use();
                 break;
             case EventType.MouseUp when dragging:
@@ -111,20 +119,20 @@ public class MeshSculptBrushEditor : Editor
             filter.sharedMesh = copy;
         }
         Undo.SetCurrentGroupName("Sculpt stroke");
+        Undo.RegisterCompleteObjectUndo(filter.sharedMesh, "Sculpt stroke");   // one copy of the mesh per stroke, not one per dab
         return brush.Core(filter.sharedMesh);
     }
 
-    void Dab(MeshSculptBrush brush, MeshFilter filter, MeshSculpt core, Vector3 at, int tri, float r, bool shift)
+    /// <summary>One Dent or Smooth dab; <paramref name="share"/> is 1 for a click, less for the dabs of a drag.</summary>
+    void Dab(MeshSculptBrush brush, MeshFilter filter, MeshSculpt core, Vector3 at, int tri, float r, bool shift, float share)
     {
-        Undo.RecordObject(filter.sharedMesh, "Sculpt stroke");
-        if (brush.tool == SculptTool.Dent) core.Dent(at, tri, r, (shift ? -0.2f : 0.2f) * brush.strength * r);
-        else core.Smooth(at, tri, r, brush.strength);
+        if (brush.tool == SculptTool.Dent) core.Dent(at, tri, r, (shift ? -0.6f : 0.6f) * share * brush.strength * r);
+        else core.Smooth(at, tri, r, share * brush.strength);
         Write(filter, core);
     }
 
     void Sweep(MeshSculptBrush brush, MeshFilter filter, MeshSculpt core, Ray world, float r, Event e)
     {
-        Undo.RecordObject(filter.sharedMesh, "Sculpt stroke");
         if (e.shift)
             core.Sweep(centre, triangle, r, Vector3.zero, core.TriangleNormal(triangle), e.delta.x * 2f * brush.strength);
         else

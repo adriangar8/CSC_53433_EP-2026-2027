@@ -19,12 +19,14 @@ generated files are not committed). Select the ball or the pillar and sculpt. No
 - **Left drag** on the mesh. **Alt+drag** still orbits the view. The disc under the cursor is the brush (its mirror is drawn
   faintly).
 - **Sweep**: the surface under the cursor follows the mouse; **Shift+drag** twists it about the surface normal.
-- **Dent**: pushes in, keeping the volume; **Shift** pulls out.
+- **Dent**: pushes in, keeping the volume; **Shift** pulls out. A click dents up to 0.6 × strength × radius; a drag lays dabs every
+  0.15 radius at a matching fraction, so a groove is about as deep as one click.
 - **Smooth**: relaxes the surface (gen-AI meshes are noisy).
 - **Ctrl+Z** undoes a whole stroke. The first stroke replaces the mesh by a copy: the source asset is never written.
 - **Save sculpted mesh** writes `<source name>_sculpted.asset` next to the source (built-in meshes: `Assets/Student/Sculpt/Meshes/`)
   and puts it on the object; saving again overwrites it. **Revert to source** puts the source mesh back.
-- Untick **Sculpt in Scene view** to select and move objects as usual.
+- A click off the sculpted object selects what is under the cursor, so you can switch objects by clicking them. Untick
+  **Sculpt in Scene view** to use the move / rotate / scale handles.
 
 ## How it works, and where each tool comes from (lecture 2, Expressive design, p. 11–15)
 

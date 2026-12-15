@@ -38,6 +38,7 @@ public sealed class MeshSculpt
     readonly int[] weld;               // vertex -> point
     readonly int[] faces;              // triangles, on points
     readonly int[][] neighbours;       // point -> points sharing an edge with it
+    readonly int[][] pointFaces;       // point -> the triangles (index of their first corner in faces) that use it
     readonly int[] mirror;             // point -> its mirror partner about x = 0, -1 if none
     readonly Vector3[] points;
     readonly Vector3[] start;          // the points as given
@@ -85,6 +86,12 @@ public sealed class MeshSculpt
             }
         neighbours = new int[points.Length][];
         for (int p = 0; p < points.Length; p++) { neighbours[p] = new int[sets[p].Count]; sets[p].CopyTo(neighbours[p]); }
+        var byPoint = new List<int>[points.Length];
+        for (int p = 0; p < points.Length; p++) byPoint[p] = new List<int>();
+        for (int f = 0; f < faces.Length; f += 3)
+            for (int k = 0; k < 3; k++) if (!byPoint[faces[f + k]].Contains(f)) byPoint[faces[f + k]].Add(f);
+        pointFaces = new int[points.Length][];
+        for (int p = 0; p < points.Length; p++) pointFaces[p] = byPoint[p].ToArray();
 
         mirror = new int[points.Length];
         var mirrorGrid = new SpatialGrid(mirrorTolerance);
@@ -115,10 +122,19 @@ public sealed class MeshSculpt
     double SignedVolume()
     {
         double v = 0;
-        for (int f = 0; f < faces.Length; f += 3)
-            v += Vector3.Dot(points[faces[f]], Vector3.Cross(points[faces[f + 1]], points[faces[f + 2]]));
+        for (int f = 0; f < faces.Length; f += 3) v += Signed(f);
         return v / 6.0;
     }
+
+    /// <summary>The volume share of the given triangles (index of their first corner); the rest of the mesh adds a constant.</summary>
+    double SignedVolume(IEnumerable<int> triangles)
+    {
+        double v = 0;
+        foreach (int f in triangles) v += Signed(f);
+        return v / 6.0;
+    }
+
+    double Signed(int f) => Vector3.Dot(points[faces[f]], Vector3.Cross(points[faces[f + 1]], points[faces[f + 2]]));
 
     /// <summary>The nearest triangle the ray meets (either side), with the hit point.</summary>
     public bool Raycast(Ray ray, out Vector3 point, out int triangle)
@@ -198,15 +214,20 @@ public sealed class MeshSculpt
         var region = Region(Seeds(centre, triangle), centre, 2f * radius);
         var push = Field(region, d => d < radius ? Falloff(d / radius) : 0f);
         var restore = Field(region, d => Falloff(d / (2f * radius)));
-        var normals = PointNormals();
-        float before = Volume();
+        // only the triangles around the moved points change the volume: work on those (a dab costs the brush's size, not the mesh's)
+        var moved = new List<int>(restore.Keys);
+        var touched = new HashSet<int>();
+        foreach (int p in moved) foreach (int f in pointFaces[p]) touched.Add(f);
+        var normals = PointNormals(moved);
+        double before = SignedVolume(touched);
         foreach (var kv in push) points[kv.Key] -= depth * kv.Value * normals[kv.Key];
 
-        var area = PointAreas();
+        var area = PointAreas(moved);
+        double whole = Math.Abs(SignedVolume());
         for (int it = 0; it < 4; it++)
         {
-            float gap = before - Volume();
-            if (Mathf.Abs(gap) <= 1e-6f * Mathf.Abs(before)) break;
+            float gap = outward * (float)(before - SignedVolume(touched));
+            if (Mathf.Abs(gap) <= 1e-6f * whole) break;
             float sum = 0f;
             foreach (var kv in restore) sum += kv.Value * area[kv.Key];
             if (sum <= 0f) break;
@@ -310,23 +331,28 @@ public sealed class MeshSculpt
         return w;
     }
 
-    Vector3[] PointNormals()
+    /// <summary>The outward, area-weighted normals of the given points (indexed by point; others are zero).</summary>
+    Vector3[] PointNormals(List<int> of)
     {
         var n = new Vector3[points.Length];
-        for (int f = 0; f < faces.Length; f += 3)
+        foreach (int p in of)
         {
-            Vector3 c = Vector3.Cross(points[faces[f + 1]] - points[faces[f]], points[faces[f + 2]] - points[faces[f]]);   // area-weighted
-            n[faces[f]] += c; n[faces[f + 1]] += c; n[faces[f + 2]] += c;
+            Vector3 sum = Vector3.zero;
+            foreach (int f in pointFaces[p])
+                sum += Vector3.Cross(points[faces[f + 1]] - points[faces[f]], points[faces[f + 2]] - points[faces[f]]);
+            n[p] = outward * sum.normalized;
         }
-        for (int p = 0; p < n.Length; p++) n[p] = outward * n[p].normalized;
         if (Mirror)                                                           // the triangulation need not be symmetric: make the normals so
-            for (int p = 0; p < n.Length; p++)
+        {
+            var set = new HashSet<int>(of);
+            foreach (int p in of)
             {
                 int m = mirror[p];
-                if (m < p) continue;                                          // no partner, or the pair is done
+                if (m < 0 || m < p || !set.Contains(m)) continue;              // no partner in the set, or the pair is done
                 Vector3 avg = (n[p] + Reflect(n[m])).normalized;
                 n[p] = avg; n[m] = Reflect(avg);
             }
+        }
         return n;
     }
 
@@ -349,14 +375,13 @@ public sealed class MeshSculpt
         foreach (var kv in sym) if (!Locked(kv.Key)) points[kv.Key] += kv.Value;
     }
 
-    float[] PointAreas()
+    /// <summary>Each given point's share of its triangles' areas (a third of each).</summary>
+    float[] PointAreas(List<int> of)
     {
         var a = new float[points.Length];
-        for (int f = 0; f < faces.Length; f += 3)
-        {
-            float third = Vector3.Cross(points[faces[f + 1]] - points[faces[f]], points[faces[f + 2]] - points[faces[f]]).magnitude / 6f;
-            a[faces[f]] += third; a[faces[f + 1]] += third; a[faces[f + 2]] += third;
-        }
+        foreach (int p in of)
+            foreach (int f in pointFaces[p])
+                a[p] += Vector3.Cross(points[faces[f + 1]] - points[faces[f]], points[faces[f + 2]] - points[faces[f]]).magnitude / 6f;
         return a;
     }
 
