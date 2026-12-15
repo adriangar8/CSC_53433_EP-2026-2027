@@ -308,6 +308,18 @@ Group: Adrián Garcia, Karl Zeeny, Prakhar.
 
 ## Karl Zeeny
 
+### 2026-12-15: Audit of Adrián's and Prakhar's commits of 2026-12-14, merge into master, crop cycles 20/7 (not a ticket; checks of T-009)
+
+- Builds on: the 4 commits on origin/master of 2026-12-14 (Adrián: terrain and knights; Prakhar: animals, crops, trees, `KingdomGardens` timed cycles) and the T-009 phase B evidence (`Docs/Kingdoms/EVOLUTION.md` section 7).
+- What I added: a check whether those commits change the simulation, so whether T-009's numbers still hold on the final board; the merge into local master (`a34c694`); a fix of the crop cycles in `Kingdoms.unity` (`cfe3c51`); the evolution scenes rebuilt from the merged scene (`4ee4339`); a caveat in section 7 and the tag `t009-evidence` on `07ea365` (`9785417`).
+- How it works: only two of the changes reach the simulation: 882 trees in `KingdomsTerrainData.asset` (6.5 % of the cells become unwalkable and the trees block the ray senses) and the timed crop cycles (75-100 ticks to grow, 25-50 to ripen). Everything else is view-only. Test: old scene + merged code with the tree footprint switched off gives the same event hashes as phase B on 6 of 6 runs, so the code merge itself changes nothing; the merged scene is deterministic (4 of 4 identical). Takeoff over seeds 1-21 (any army, full and no-mutation): T-009 baseline 10 of 21 and 10 of 21; merged 0 and 0; cycles off 7 and 6; trees ignored 1 and 1; cycles 20/7 8 and 4. So Prakhar's cycles stopped all learning: a wait longer than about 17 ticks is slower than the random regrowth the agents evolved with. 20/7 keeps that mean wait (17 ticks) and takeoff came back. `KingdomsNeuralScene` now enforces 20/7 on the evolution scenes.
+- Files and commits: `Assets/Student/Scenes/Kingdoms.unity` and `Assets/Student/Editor/KingdomsNeuralScene.cs` (`cfe3c51`), `KingdomsBoardGarden.unity`, `KingdomsNeural.unity`, `KingdomsTournament.unity` (`4ee4339`), `Docs/Kingdoms/EVOLUTION.md` section 7 (`9785417`, `d4984c5`); logs in `Logs/EvoSim/audit-20261215/` and `validate-final/` (592 runs, 0 failures) in the `-runs` worktree.
+- Results and evidence: final board, tournament a100000 against founders: 1.00 (10 of 10 sources) with full, 0.89 with no mutation, control 0.50; contact w10/w25 1.00 (10 of 10), controls 0.47 and 0.67; garden run level 0.51 (full, 10 of 10) and 0.55 (no mutation, 8 of 10). T-009's results hold on the final board without a rerun. Takeoff is weaker than in T-009 (8 of 21 and 4 of 21 against 10 of 21), reported as a caveat in section 7.
+- References: nothing new (EvoSim and T-009).
+- Status: done; not pushed. The numbers of section 7 replay exactly only from the tag `t009-evidence` (the trees changed the walkable grid since); Adrián and Prakhar must pull before they edit `Kingdoms.unity` (cycles 20/7). The cycles in `Kingdoms.unity` are Prakhar's design changed by me: tell him.
+- Grading item: "Agents learning new behaviors with genetic algorithms" (keeps its evidence valid on the shared board).
+- AI assistance: Claude (Opus 5.5) ran the audit, the runs and drafted this entry; I decided the 20/7 fix and the caveat.
+
 ### 2026-12-15: Gen-AI asset: guardian statues at the capitals, one sculpted with our brush (T-007)
 
 - Builds on: lecture 3 (`3_DeepCreation.pdf`, p. 33): meshy.ai as the image/text-to-3D tool; our sculpt brush (T-010) for the "plus our creativity" half.
